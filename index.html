@@ -1,362 +1,942 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>일일새 - 일찍 일어나는 새</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>굿모닝복지센터</title>
+  <meta name="description" content="굿모닝복지센터(유성점/괴정점) 공식 홈페이지" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+  <!-- Open Graph (미리보기) -->
+  <link rel="canonical" href="https://goodmorning-welfare.example/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="굿모닝복지센터" />
+  <meta property="og:title" content="굿모닝복지센터" />
+  <meta property="og:description" content="굿모닝복지센터(유성점/괴정점) 공식 홈페이지" />
+  <meta property="og:url" content="https://goodmorning-welfare.example/" />
+  <meta property="og:image" content="https://goodmorning-welfare.example/og-main.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+
   <style>
-    body {
-      margin: 0;
-      font-family: 'Arial', sans-serif;
-      background-color: #fefbea;
-      color: #333;
+    :root{
+      --bg:#ffffff;
+      --bg-muted:#f6f8fb;
+      --ink:#111827;
+      --ink-muted:#6b7280;
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --brand:#1e40af;
+      --accent:#2563eb;
+      --accent-2:#0ea5e9;
+      --ok:#16a34a;
+      --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:"Noto Sans KR","Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.6;
+    }
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    /* Header */
+    header{
+      position:fixed;top:0;left:0;right:0;z-index:9999;
+      background:transparent;
+      border-bottom:none;
+      transition:background-color .25s ease, backdrop-filter .25s ease, border-color .25s ease;
+    }
+    header.scrolled{
+      background:rgba(10,14,20,.78);
+      backdrop-filter:saturate(140%) blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.12);
+    }
+    header .container{max-width:100%}
+    .header-inner{
+      display:flex;align-items:center;gap:14px;
+      padding:12px 0;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;
+      padding-left:16px;
+      min-width: 240px;
+    }
+    .brand a{display:inline-flex;align-items:center;text-decoration:none}
+    .logo{height:46px;width:auto;object-fit:contain}
+    .brand-title{
+      display:flex;flex-direction:column;gap:0;
+      color:#fff;
+      line-height:1.1;
+    }
+    .brand-title strong{font-size:1rem;font-weight:900;letter-spacing:.2px}
+    .brand-title span{font-size:.82rem;color:rgba(255,255,255,.75)}
+    header nav{margin-left:auto}
+    nav ul{display:flex;gap:10px;list-style:none;margin:0;padding:0;justify-content:flex-end}
+    nav a{
+      padding:8px 12px;border-radius:999px;
+      border:1px solid transparent;
+      color:#fff;
+      font-weight:700;
+      font-size:.95rem;
+    }
+    nav a:hover{background:rgba(255,255,255,.12);text-decoration:none}
+    nav a.active{background:rgba(255,255,255,.12)}
+    .actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+
+    .menu-toggle{
+      display:none;
+      align-items:center;gap:8px;
+      background:rgba(15,22,33,.92);
+      border:1px solid rgba(255,255,255,.14);
+      color:#fff;
+      padding:10px 12px;border-radius:10px;
+      font-weight:800;
+      cursor:pointer;
     }
 
-    header {
-      background-color: #ffda6a;
-      padding: 20px;
-      text-align: center;
-    }
-
-    header img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin: 0 auto;
-    }
-
-    header h1 {
-      font-size: 2.5rem;
-      margin: 0;
-    }
-
-    nav {
-      background-color: #ffefb0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-      padding: 15px 0;
-      font-weight: bold;
-    }
-
-    nav a {
-      text-decoration: none;
-      color: #333;
-    }
-
-    nav a:hover {
-      color: #0077cc;
-    }
-
-    main {
-      padding: 40px 20px;
-      text-align: center;
-    }
-
-    section {
-      max-width: 1000px;
-      margin: 40px auto;
-      background-color: #fff8cc;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.05);
-    }
-
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-    }
-
-    .gallery-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .gallery-item span {
-      font-size: 0.9rem;
-      line-height: 1.3;
-      margin-bottom: 5px;
-    }
-
-    .gallery img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    footer {
-      background-color: #ffda6a;
-      text-align: center;
-      padding: 10px;
-      font-size: 0.9rem;
-    }
-
-    #imgModal {
-      display: none;
-      position: fixed;
-      z-index: 999;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: rgba(0,0,0,0.7);
-    }
-
-    #imgModal img {
-      margin: 5% auto;
-      display: block;
-      max-width: 90%;
-      max-height: 80vh;
-      border-radius: 10px;
-    }
-
-    #imgModal span {
-      position: absolute;
-      top: 30px;
-      right: 50px;
-      color: white;
-      font-size: 40px;
-      cursor: pointer;
-    }
-
-    @media (max-width: 600px) {
-      .gallery {
-        grid-template-columns: repeat(2, 1fr);
+    /* Mobile nav */
+    @media (max-width: 860px){
+      .brand-title{display:none}
+      .menu-toggle{display:inline-flex}
+      header{background:rgba(10,14,20,.86);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(255,255,255,.12)}
+      nav#site-nav{
+        display:none;
+        position:absolute;top:100%;left:12px;right:12px;
+        background:rgba(15,22,33,.98);
+        border:1px solid rgba(255,255,255,.12);
+        border-radius:12px;
+        padding:8px;
       }
+      nav#site-nav.open{display:block}
+      nav#site-nav ul{flex-direction:column;gap:6px;padding:8px 0}
+      nav#site-nav a{display:block;padding:12px 14px;border-radius:10px}
     }
+
+    main{padding-top:84px}
+
+    /* Hero */
+    .hero{
+      position:relative;
+      min-height:90vh;
+      background:url('hero-bg.jpg') center/cover no-repeat;
+      color:#fff;
+    }
+    .hero::after{
+      content:'';
+      position:absolute;inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.65));
+    }
+    .hero > *{position:relative;z-index:1}
+    .hero .container{
+      min-height:90vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      padding:0 20px 110px;
+    }
+    @media (max-width: 768px){
+      .hero .container{padding-bottom:78px}
+    }
+    .kicker{
+      margin:0 0 10px;
+      font-family:'Inter','Noto Sans KR',sans-serif;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      font-weight:600;
+      font-size:clamp(14px,2.4vw,20px);
+      color:rgba(255,255,255,.9);
+    }
+    .hero-title{
+      font-family:'Inter','Noto Sans KR',sans-serif;
+      font-weight:900;
+      font-size:clamp(38px,6.2vw,80px);
+      line-height:1.05;
+      margin:0 0 14px;
+    }
+    .hero-underline{width:160px;height:4px;background:#fff;border-radius:999px;margin:10px 0 12px}
+    .hero-subtitle{
+      font-size:1.15rem;
+      color:rgba(255,255,255,.85);
+      max-width:920px;
+      margin:0;
+    }
+    .cta{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 16px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.18);
+      font-weight:900;
+      cursor:pointer;
+      text-decoration:none;
+    }
+    .btn.primary{background:rgba(37,99,235,.92);color:#fff}
+    .btn.primary:hover{filter:brightness(1.05);text-decoration:none}
+    .btn.secondary{background:rgba(255,255,255,.10);color:#fff}
+    .btn.secondary:hover{background:rgba(255,255,255,.14);text-decoration:none}
+
+    /* Sections */
+    section{scroll-margin-top:100px}
+    .section{padding:64px 0;border-top:1px solid var(--border)}
+    .section.muted{background:var(--bg-muted)}
+    .section h2{
+      margin:0 0 18px;
+      position:relative;
+      padding-left:22px;
+      font-size:clamp(34px,4.2vw,54px);
+      font-weight:900;
+      line-height:1.1;
+    }
+    .section h2::before{
+      content:"";
+      position:absolute;left:0;top:.15em;bottom:.15em;
+      width:6px;background:var(--brand);border-radius:2px;
+    }
+    .lead{color:var(--ink-muted);max-width:980px;margin:0 0 18px}
+
+    /* Cards / Grid */
+    .grid{display:grid;gap:16px}
+    .grid.cards{grid-template-columns:repeat(12,1fr)}
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.03);
+      transition:transform .2s ease;
+    }
+    .card:hover{transform:translateY(-2px)}
+    @media (min-width:700px){
+      .card.sm-6{grid-column:span 6}
+      .card.sm-4{grid-column:span 4}
+      .card.sm-3{grid-column:span 3}
+    }
+
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--ink);
+      font-size:.88rem;
+      font-weight:700;
+    }
+    .pill .dot{width:10px;height:10px;border-radius:50%}
+    .dot.ok{background:var(--ok)}
+    .dot.warn{background:var(--warn)}
+    .dot.brand{background:var(--brand)}
+
+    .two-col{display:grid;gap:18px;grid-template-columns:1fr}
+    @media (min-width:900px){.two-col{grid-template-columns:1.1fr .9fr}}
+
+    /* Welcome block */
+    .welcome-title{
+      position:relative;padding-left:14px;margin:0 0 16px;
+      font-size:clamp(34px,4.2vw,54px);
+      font-weight:900;color:var(--ink);
+    }
+    .welcome-title::before{
+      content:"";
+      position:absolute;left:0;top:.1em;bottom:.1em;
+      width:5px;background:var(--accent);border-radius:2px;
+    }
+    .welcome-grid{display:grid;gap:24px;grid-template-columns:420px minmax(0,1fr);align-items:start}
+    @media (max-width: 900px){.welcome-grid{grid-template-columns:1fr}}
+    .welcome-logo{width:100%;max-width:420px;height:auto;display:block;border-radius:16px;border:1px solid var(--border)}
+    .alert{
+      grid-column:1 / -1;
+      background:linear-gradient(90deg, rgba(37,99,235,.12), rgba(14,165,233,.08));
+      border:1px solid rgba(37,99,235,.35);
+      padding:14px;border-radius:14px;
+    }
+    .alert strong{font-weight:900}
+    .small-muted{font-size:.92rem;color:var(--ink-muted)}
+
+    /* Program list */
+    .program{
+      display:flex;gap:14px;align-items:flex-start;
+    }
+    .program img{
+      width:96px;height:96px;border-radius:14px;object-fit:cover;border:1px solid var(--border);
+      flex:0 0 auto;
+      background:#f3f4f6;
+    }
+    .program h3{margin:0 0 4px;font-size:1.05rem}
+    .program p{margin:0;color:var(--ink-muted)}
+    .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:999px;font-size:.85rem;color:var(--ink-muted);font-weight:700}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;margin:14px 0 18px;flex-wrap:wrap}
+    .tab{
+      padding:9px 13px;border:1px solid var(--border);
+      background:#fff;border-radius:999px;cursor:pointer;font-weight:900;color:var(--ink);
+    }
+    .tab.active{background:var(--accent);color:#fff;border-color:rgba(37,99,235,.55);cursor:default;pointer-events:none}
+    .tab:hover{background:#f3f4f6}
+
+    /* Branch cards */
+    .branch{
+      display:grid;gap:12px;
+    }
+    .branch .heroimg{
+      width:100%;
+      aspect-ratio: 16/9;
+      border-radius:14px;
+      border:1px solid var(--border);
+      object-fit:cover;
+      background:#f3f4f6;
+    }
+    .meta-list{padding-left:18px;margin:6px 0 0}
+    .meta-list li{margin:6px 0}
+    .map-embed{
+      width:100%;
+      height:280px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+      background:#f3f4f6;
+    }
+    .map-embed iframe{width:100%;height:100%;border:0}
+
+    /* Notice / News */
+    .news-list{display:flex;flex-direction:column;gap:10px}
+    .news-item{
+      padding:14px;border:1px solid var(--border);border-radius:14px;background:#fff;
+      display:grid;gap:6px;
+    }
+    .news-item .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .news-item time{color:var(--ink-muted);font-weight:700;font-size:.92rem}
+    .news-item strong{font-weight:900}
+    .badge{
+      display:inline-block;padding:4px 8px;border:1px solid var(--border);
+      border-radius:999px;font-size:.75rem;color:var(--ink-muted);font-weight:800;
+      background:#fff;
+    }
+    .badge.blue{border-color:rgba(37,99,235,.35);color:rgba(37,99,235,.95)}
+    .badge.green{border-color:rgba(22,163,74,.35);color:rgba(22,163,74,.95)}
+
+    /* Footer */
+    footer{padding:44px 0;background:#fff;color:#000;border-top:1px solid var(--border)}
+    hr.sep{border:0;height:1px;background:var(--border);margin:18px 0}
+    footer .small{font-size:.95rem}
+    footer a{color:var(--accent)}
+    footer a:hover{text-decoration:underline}
+
+    /* Back to top */
+    .top-button{
+      position:fixed;right:16px;bottom:16px;
+      padding:10px 12px;border-radius:999px;border:1px solid var(--border);
+      background:#fff;color:var(--ink);
+      display:none;cursor:pointer;
+      box-shadow:0 10px 24px rgba(0,0,0,.06);
+    }
+    .top-button.show{display:block}
+
+    /* Skip link */
+    .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{
+      left:10px;top:10px;width:auto;height:auto;
+      background:var(--accent);color:#fff;
+      padding:8px 12px;border-radius:10px;
+      font-weight:900;
+    }
+
+    /* Hide helper */
+    [hidden]{display:none !important;}
   </style>
 </head>
+
 <body>
+  <a href="#main" class="skip-link">본문 바로가기</a>
+
   <header>
-    <img src="baby_phoenix.png" alt="일일새 로고" />
-    <h1>일일새<br><span style="font-size: 1.5rem;">- 일찍 일어나는 새 -</span></h1>
-  </header>
-
-<nav>
-  <a href="#weekly-ranking">금주의 일일새</a>
-  <a href="#miracle-calendar">미라클모닝 현황판</a>
-  <a href="#goals">2025 일일새 상점 영수증</a>
-</nav>
-
-  <main>
-    <section>
-      <h2>🌟 환영합니다! 🌟</h2>
-      <p><strong>일일새</strong>는 스스로 정한 목표 시간에 맞춰 아침을 여는 이들의 모임입니다.<br>각자의 기상 목표를 지키고, 함께 기상 미션을 수행하며 서로를 독려합니다.<br>또한 ‘오할일(오늘의 할 일)’을 공유하고 하나하나 실천해나가며 의미 있는 하루를 함께 만들어갑니다.</p>
-
-    </section>
-<section id="weekly-ranking">
-  <h2>🏆 금주의 일일새 🏆</h2>
-  <div class="gallery">
-    <div class="gallery-item">
-      <span style="font-size: 1.2rem; font-weight: bold;">🥇 방장</span>
-      <img src="winner1.png"/>
-      <span>+🟢 초록불 8일 연속!</span>
-    </div>
-    <div class="gallery-item">
-      <span style="font-size: 1.2rem; font-weight: bold;">🥈 달려라하니</span>
-            <img src="winner2.png"/>
-      <span>+🟢 초록불 4일 연속!</span>
-    </div>
-    <div class="gallery-item">
-      <span style="font-size: 1.2rem; font-weight: bold;">🥉 나태지옥에서벗어나자</span>
-            <img src="winner3.png"/>
-      <span>+🟢 초록불 3일 연속!</span>
-    </div>
-  </div>
-</section>
-
-<section id="miracle-calendar">
-  <h2>📅 미라클모닝 현황판</h2>
-  <div class="calendar-nav">
-    <button onclick="showMonth('april')">4월</button>
-    <button onclick="showMonth('may')">5월</button>
-    <button onclick="showMonth('june')">6월</button>
-    <button onclick="showMonth('july')">7월</button>
-    <button onclick="showMonth('august')">8월</button>
-    <button onclick="showMonth('september')">9월</button>
-    <button onclick="showMonth('october')">10월</button>
-    <button onclick="showMonth('november')">11월</button>
-    <button onclick="showMonth('december')">12월</button>
-  </div>
-  <div id="calendar-container">
-    <!-- 달력은 각 월별로 별도 ID로 구성되며, 자바스크립트로 보여줍니다. -->
-    <!-- 각 달력 표는 자바스크립트를 통해 생성되며, 요일 위치와 day 숫자가 함께 표시됩니다. -->
-  </div>
-</section>
-
-<script>
-  const months = [
-    { id: 'april', year: 2025, month: 4, startDay: 2, endDate: 30 },
-    { id: 'may', year: 2025, month: 5, startDay: 4, endDate: 31 },
-    { id: 'june', year: 2025, month: 6, startDay: 7, endDate: 30 },
-    { id: 'july', year: 2025, month: 7, startDay: 2, endDate: 31 },
-    { id: 'august', year: 2025, month: 8, startDay: 5, endDate: 31 },
-    { id: 'september', year: 2025, month: 9, startDay: 1, endDate: 30 },
-    { id: 'october', year: 2025, month: 10, startDay: 3, endDate: 31 },
-    { id: 'november', year: 2025, month: 11, startDay: 6, endDate: 30 },
-    { id: 'december', year: 2025, month: 12, startDay: 1, endDate: 31 }
-  ];
-
-  function showMonth(monthId) {
-    let target = document.getElementById(monthId);
-    if (!target) {
-      createCalendar(monthId);
-      target = document.getElementById(monthId);
-    }
-
-    document.querySelectorAll('.calendar').forEach(el => el.style.display = 'none');
-    target.style.display = 'block';
-  }
-function getColumnIndexFromStartDay(startDay) {
-  if (startDay >= 1 && startDay <= 5) return startDay - 1;
-  return 0; // 토/일이면 월요일부터 시작
-}
-
-function createCalendar(id) {
-  const monthData = months.find(m => m.id === id);
-  const container = document.getElementById('calendar-container');
-
-  const section = document.createElement('div');
-  section.className = 'calendar';
-  section.id = id;
-  section.style.display = 'none';
-
-  const heading = document.createElement('h3');
-  heading.textContent = `${monthData.month}월`;
-  heading.style.fontSize = '1.8rem';
-  heading.style.margin = '20px 0';
-  section.appendChild(heading);
-
-  const table = document.createElement('table');
-  table.className = 'calendar-table';
-  const thead = document.createElement('thead');
-  thead.innerHTML = '<tr><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr>';
-  table.appendChild(thead);
-
-  const tbody = document.createElement('tbody');
-  let row = document.createElement('tr');
-
-  let currentDate = new Date(monthData.year, monthData.month - 1, 1);
-  const endDate = monthData.endDate;
-
-  // 시작 위치 설정
-  const startColumn = getColumnIndexFromStartDay(monthData.startDay);
-  for (let i = 0; i < startColumn; i++) {
-    row.appendChild(document.createElement('td'));
-  }
-
-  while (currentDate.getMonth() === monthData.month - 1 && currentDate.getDate() <= endDate) {
-    const dayOfWeek = currentDate.getDay(); // 0=일 ~ 6=토
-    if (dayOfWeek >= 1 && dayOfWeek <= 5) { // 월~금만 출력
-      if (row.children.length === 5) {
-        tbody.appendChild(row);
-        row = document.createElement('tr');
-      }
-
-      const day = currentDate.getDate();
-      const cell = document.createElement('td');
-
-      const paddedMonth = String(monthData.month).padStart(2, '0');
-      const paddedDay = String(day).padStart(2, '0');
-      const dateCode = `25${paddedMonth}${paddedDay}`;
-
-      const img = document.createElement('img');
-      img.src = `miraclelist/${dateCode}.png`;
-      img.alt = `${monthData.month}/${day}`;
-      img.onerror = function () { this.src = '000000.png'; };
-      img.onclick = function () { openModal(this.src); };
-
-      const label = document.createElement('div');
-      label.textContent = `${day}일`;
-      label.style.fontSize = '0.75rem';
-      label.style.marginBottom = '3px';
-
-      const wrapper = document.createElement('div');
-      wrapper.appendChild(label);
-      wrapper.appendChild(img);
-      cell.appendChild(wrapper);
-
-      row.appendChild(cell);
-    }
-
-    currentDate.setDate(currentDate.getDate() + 1);
-  }
-
-  if (row.children.length > 0) tbody.appendChild(row);
-  table.appendChild(tbody);
-  section.appendChild(table);
-  container.appendChild(section);
-}
-
-</script>
-
-
-
-<style>
-  .calendar-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-  }
-  .calendar-table th, .calendar-table td {
-    border: 1px solid #ddd;
-    padding: 5px;
-    text-align: center;
-    vertical-align: top;
-  }
-  .calendar-table img {
-    width: 100%;
-    max-width: 80px;
-    border-radius: 5px;
-    cursor: pointer;
-    display: block;
-    margin: 0 auto;
-  }
-</style>
-
-    <section id="goals">
-      <h2>🏪2025 일일새 상점 영수증🧾</h2>
-      <div class="gallery">
-       <div class="gallery-item"><span>방장🎸</span><img src="purpose1.JPG" alt="purpose1" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>달려라하니🐰</span><img src="purpose5.JPG" alt="purpose5" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>여름꽃필무렵🌼</span><img src="purpose6.JPG" alt="purpose6" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>으랏차차늦잠안돼💪</span><img src="purpose2.JPG" alt="purpose2" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>나태지옥벗어나자🔥</span><img src="purpose4.JPG" alt="purpose4" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>먹히는벌레🐛</span><img src="purpose3.JPG" alt="purpose3" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>눈쾌흔삶🐥</span><img src="purpose7.JPG" alt="purpose7" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>일찍일어나자⏰</span><img src="purpose8.JPG" alt="purpose8" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>떵쿠노🦦</span><img src="purpose9.JPG" alt="purpose9" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>아자자✨</span><img src="purpose10.JPG" alt="purpose10" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>일찍일어나는고양이🐱</span><img src="purpose11.JPG" alt="purpose11" onclick="openModal(this.src)" /></div>
-       <div class="gallery-item"><span>넌재수생📚</span><img src="purpose12.JPG" alt="purpose12" onclick="openModal(this.src)" /></div>
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="#home" aria-label="홈으로 이동 - 굿모닝복지센터 로고">
+          <!-- 로고 파일명은 나중에 교체 -->
+          <img src="gm-logo.png" alt="굿모닝복지센터 로고" class="logo">
+        </a>
+        <div class="brand-title" aria-hidden="true">
+          <strong>굿모닝복지센터</strong>
+          <span>Good Morning Welfare Center</span>
+        </div>
       </div>
 
-  <div id="imgModal">
-    <span onclick="closeModal()">&times;</span>
-    <img id="modalImg" src="" alt="확대 이미지">
-  </div>
+      <div class="actions">
+        <button class="menu-toggle" aria-controls="site-nav" aria-expanded="false" onclick="toggleMenu()">menu</button>
+        <nav id="site-nav" aria-label="주요 메뉴">
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">센터소개</a></li>
+            <li><a href="#programs">주요활동</a></li>
+            <li><a href="#branches">지점안내</a></li>
+            <li><a href="#notice">공지/소식</a></li>
+            <li><a href="#contact">문의</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
 
+  <main id="main">
 
-</script>
+    <!-- ===== HOME / HERO ===== -->
+    <section id="home" class="hero">
+      <div class="container">
+        <p class="kicker">Good Morning Welfare Center</p>
+        <h2 class="hero-title">굿모닝복지센터</h2>
+        <div class="hero-underline"></div>
+        <p class="hero-subtitle">
+          지역사회와 함께, 아동·청소년 및 가족의 일상에 “안전한 아침”을 만들겠습니다.<br/>
+          유성점 · 괴정점 2개 지점 운영
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#branches">지점 오시는 길</a>
+          <a class="btn secondary" href="#contact">상담/문의하기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WELCOME (Home Sub) ===== -->
+    <section id="welcome" class="section muted">
+      <div class="container">
+        <h2 class="welcome-title">Welcome</h2>
+
+        <div class="welcome-grid">
+          <div class="welcome-left">
+            <!-- 센터 대표 이미지(나중에 교체) -->
+            <img src="welcome-photo.jpg" alt="굿모닝복지센터 전경(예시)" class="welcome-logo">
+          </div>
+
+          <div class="welcome-right">
+            <p><strong>굿모닝복지센터 방문을 환영합니다.</strong></p>
+            <p class="lead" style="margin:0;">
+              굿모닝복지센터는 지역사회 기반의 복지 서비스를 통해
+              아동·청소년 및 가족이 더 안전하고 건강한 일상을 유지할 수 있도록 돕습니다.
+              개인의 상황을 존중하는 맞춤형 상담과 프로그램 운영을 바탕으로,
+              예방-개입-연계가 자연스럽게 이어지는 지원 체계를 만들어갑니다.
+            </p>
+
+            <div class="tagrow">
+              <span class="tag">개별·가족상담</span>
+              <span class="tag">정서·행동 지원</span>
+              <span class="tag">학습·진로 지원</span>
+              <span class="tag">지역자원 연계</span>
+              <span class="tag">위기 개입</span>
+            </div>
+          </div>
+
+          <div class="alert">
+            <p style="margin:0;">
+              <strong>상담 및 프로그램 참여 안내</strong><br/>
+              초기 상담(전화/방문)을 통해 대상과 필요를 확인한 뒤, 적합한 프로그램 또는 연계 서비스를 제안드립니다.<br/>
+              <span class="small-muted">운영시간/접수 방식 등은 지점별로 다를 수 있습니다. 자세한 내용은 문의 섹션을 확인해주세요.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section id="about" class="section" hidden>
+      <div class="container">
+        <h2>센터소개</h2>
+        <p class="lead">
+          굿모닝복지센터는 “아침이 편안해야 하루가 달라진다”는 믿음으로,
+          정서·행동·관계·학습의 어려움을 겪는 아동·청소년과 가족을 지원합니다.
+          (아래 내용은 예시 문구이며, 필요 시 실제 정보로 교체해주세요.)
+        </p>
+
+        <div class="grid cards">
+          <div class="card sm-6">
+            <div class="pill"><span class="dot brand"></span> 설립 목적</div>
+            <ul class="meta-list">
+              <li>지역사회 기반의 예방 중심 복지 서비스 제공</li>
+              <li>아동·청소년의 정서 안정 및 건강한 성장 지원</li>
+              <li>가족 기능 회복과 돌봄 부담 완화</li>
+              <li>학교·의료·지자체·민간기관과 연계 강화</li>
+            </ul>
+          </div>
+
+          <div class="card sm-6">
+            <div class="pill"><span class="dot ok"></span> 핵심 가치</div>
+            <ul class="meta-list">
+              <li><strong>존중</strong>: 개인의 속도와 선택을 존중</li>
+              <li><strong>안전</strong>: 신뢰 기반의 안전한 개입</li>
+              <li><strong>지속</strong>: 단기 해결이 아니라 지속 가능한 변화</li>
+              <li><strong>연계</strong>: 필요한 자원을 빠르게 연결</li>
+            </ul>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot warn"></span> 대표자</div>
+            <p style="margin:10px 0 0;">
+              <strong>대표:</strong> 홍길동 (예시)<br/>
+              <span class="small-muted">자격/경력/학력은 실제 정보로 교체해주세요.</span>
+            </p>
+            <hr style="border:0;height:1px;background:var(--border);margin:14px 0;">
+            <p style="margin:0" class="small-muted">
+              “도움이 필요한 순간에, 가장 먼저 열려 있는 문이 되겠습니다.”
+            </p>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot brand"></span> 운영 대상</div>
+            <ul class="meta-list">
+              <li>아동·청소년</li>
+              <li>양육자/가족</li>
+              <li>학교·지역기관 의뢰 사례</li>
+              <li>위기/긴급 개입이 필요한 사례</li>
+            </ul>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot ok"></span> 지원 방식</div>
+            <ul class="meta-list">
+              <li>초기상담 → 평가/계획</li>
+              <li>개별/집단 프로그램</li>
+              <li>가정·학교·지역 연계</li>
+              <li>사후관리/재평가</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROGRAMS ===== -->
+    <section id="programs" class="section muted" hidden>
+      <div class="container">
+        <h2>주요활동</h2>
+        <p class="lead">
+          굿모닝복지센터는 “상담-프로그램-연계”가 끊기지 않도록 설계합니다.
+          아래는 예시 구성입니다. 센터 실제 운영에 맞게 항목/문구/횟수 등을 수정하세요.
+        </p>
+
+        <div class="grid cards">
+          <div class="card sm-6">
+            <div class="program">
+              <img src="program-counsel.jpg" alt="상담 프로그램 이미지(예시)">
+              <div>
+                <h3>개별·가족 상담</h3>
+                <p>정서·행동·관계·양육 어려움에 대해 초기상담과 목표 설정 후 맞춤형 상담을 제공합니다.</p>
+                <div class="tagrow">
+                  <span class="tag">초기면담</span><span class="tag">심리평가(선택)</span><span class="tag">가족상담</span><span class="tag">부모코칭</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="program">
+              <img src="program-emotion.jpg" alt="정서 지원 프로그램 이미지(예시)">
+              <div>
+                <h3>정서·행동 지원 프로그램</h3>
+                <p>불안·우울·분노조절·주의집중 등 어려움에 대해 집단/개별 프로그램을 운영합니다.</p>
+                <div class="tagrow">
+                  <span class="tag">자기조절</span><span class="tag">사회성</span><span class="tag">또래관계</span><span class="tag">감정코칭</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="program">
+              <img src="program-study.jpg" alt="학습 지원 프로그램 이미지(예시)">
+              <div>
+                <h3>학습·진로 지원</h3>
+                <p>학습동기/습관 형성, 진로탐색을 돕고 필요한 경우 교육 자원과 연계합니다.</p>
+                <div class="tagrow">
+                  <span class="tag">학습코칭</span><span class="tag">진로탐색</span><span class="tag">자기주도</span><span class="tag">멘토링(선택)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="program">
+              <img src="program-link.jpg" alt="연계 지원 이미지(예시)">
+              <div>
+                <h3>지역자원 연계·사례관리</h3>
+                <p>학교/의료/복지/지자체 등 필요한 서비스로 연결하고, 진행 상황을 함께 점검합니다.</p>
+                <div class="tagrow">
+                  <span class="tag">사례회의</span><span class="tag">기관연계</span><span class="tag">사후관리</span><span class="tag">위기개입</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot ok"></span> 진행 흐름(예시)</div>
+            <ol class="meta-list" style="margin-top:10px;">
+              <li>전화/온라인 접수</li>
+              <li>초기상담(필요 파악)</li>
+              <li>평가 및 계획 수립</li>
+              <li>프로그램/상담 진행</li>
+              <li>연계 및 사후관리</li>
+            </ol>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot brand"></span> 협력 기관(예시)</div>
+            <ul class="meta-list" style="margin-top:10px;">
+              <li>지역 학교/교육지원청</li>
+              <li>보건소/의료기관</li>
+              <li>지자체 및 복지관</li>
+              <li>상담/치료 전문기관</li>
+            </ul>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot warn"></span> 안내(예시)</div>
+            <p style="margin:10px 0 0;" class="small-muted">
+              프로그램 참여 조건/비용/회기/연령은 지점별 운영에 따라 달라질 수 있습니다.<br/>
+              정확한 안내는 상담 후 제공됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BRANCHES ===== -->
+    <section id="branches" class="section" hidden>
+      <div class="container">
+        <h2>지점안내</h2>
+        <p class="lead">
+          굿모닝복지센터는 <strong>유성점</strong>과 <strong>괴정점</strong> 2개 지점을 운영합니다.
+          아래 주소/전화/지도는 예시입니다. 실제 정보로 교체해주세요.
+        </p>
+
+        <div class="tabs" role="tablist" aria-label="지점 선택">
+          <button class="tab active" role="tab" aria-selected="true" data-target="branch-yuseong">유성점</button>
+          <button class="tab" role="tab" aria-selected="false" data-target="branch-goejeong">괴정점</button>
+        </div>
+
+        <!-- 유성점 -->
+        <div id="branch-yuseong" class="grid cards branch-panel" aria-live="polite">
+          <div class="card sm-6">
+            <div class="branch">
+              <img class="heroimg" src="branch-yuseong.jpg" alt="유성점 센터 사진(예시)">
+              <div>
+                <div class="pill"><span class="dot brand"></span> 유성점</div>
+                <ul class="meta-list">
+                  <li><strong>주소:</strong> 대전광역시 유성구 ○○로 00 (예시)</li>
+                  <li><strong>전화:</strong> 042-000-0000 (예시)</li>
+                  <li><strong>운영시간:</strong> 평일 09:00–18:00 / 토요일(예약제) (예시)</li>
+                  <li><strong>주차:</strong> 건물 지하주차장 이용 가능 (예시)</li>
+                </ul>
+                <div class="tagrow">
+                  <span class="tag">초기상담</span><span class="tag">가족상담</span><span class="tag">집단프로그램</span><span class="tag">사례관리</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="pill"><span class="dot ok"></span> 오시는 길</div>
+            <p class="small-muted" style="margin:10px 0 10px;">
+              대중교통/자가용 안내 문구를 실제 동선에 맞게 수정하세요.<br/>
+              예) “○○역 2번 출구에서 도보 8분”, “○○초등학교 맞은편” 등
+            </p>
+
+            <div class="map-embed" aria-label="유성점 지도(예시)">
+              <!-- 실제 지도는 아래 iframe에 구글/카카오 지도 embed로 교체 -->
+              <iframe
+                title="유성점 지도"
+                src="about:blank"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn primary" href="#" onclick="alert('지도 링크를 실제 URL로 교체해주세요.'); return false;">길찾기 링크</a>
+              <a class="btn secondary" href="tel:0420000000">전화하기</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 괴정점 -->
+        <div id="branch-goejeong" class="grid cards branch-panel" hidden>
+          <div class="card sm-6">
+            <div class="branch">
+              <img class="heroimg" src="branch-goejeong.jpg" alt="괴정점 센터 사진(예시)">
+              <div>
+                <div class="pill"><span class="dot brand"></span> 괴정점</div>
+                <ul class="meta-list">
+                  <li><strong>주소:</strong> 대전광역시 서구 ○○로 00 (예시)</li>
+                  <li><strong>전화:</strong> 042-111-1111 (예시)</li>
+                  <li><strong>운영시간:</strong> 평일 10:00–19:00 / 토요일(예약제) (예시)</li>
+                  <li><strong>주차:</strong> 인근 공영주차장 이용 (예시)</li>
+                </ul>
+                <div class="tagrow">
+                  <span class="tag">정서지원</span><span class="tag">학습코칭</span><span class="tag">위기개입</span><span class="tag">연계</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="pill"><span class="dot ok"></span> 오시는 길</div>
+            <p class="small-muted" style="margin:10px 0 10px;">
+              예) “괴정네거리에서 ○○방면 300m”, “버스 ○○번 하차 후 도보 3분” 등 실제로 수정하세요.
+            </p>
+
+            <div class="map-embed" aria-label="괴정점 지도(예시)">
+              <iframe
+                title="괴정점 지도"
+                src="about:blank"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn primary" href="#" onclick="alert('지도 링크를 실제 URL로 교체해주세요.'); return false;">길찾기 링크</a>
+              <a class="btn secondary" href="tel:0421111111">전화하기</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== NOTICE ===== -->
+    <section id="notice" class="section muted" hidden>
+      <div class="container">
+        <h2>공지/소식</h2>
+        <p class="lead">
+          센터 공지, 모집 안내, 프로그램 일정, 휴무 안내 등을 게시합니다.
+          (아래는 예시 데이터이며, 원하시면 “카드형 캐러셀”로도 바꿔드릴게요.)
+        </p>
+
+        <div class="grid cards">
+          <div class="card sm-8">
+            <div class="news-list">
+              <div class="news-item">
+                <div class="row">
+                  <span class="badge blue">공지</span>
+                  <time datetime="2026-02-01">2026.02.01</time>
+                </div>
+                <strong>2026년 상반기 정서·사회성 집단 프로그램 모집 안내 (예시)</strong>
+                <div class="small-muted">대상/기간/시간/참여방법 등을 여기에 작성하세요.</div>
+              </div>
+
+              <div class="news-item">
+                <div class="row">
+                  <span class="badge green">소식</span>
+                  <time datetime="2026-01-12">2026.01.12</time>
+                </div>
+                <strong>지역 연계기관 협약(MOU) 체결 소식 (예시)</strong>
+                <div class="small-muted">협약 목적과 기대효과 등을 간단히 정리하세요.</div>
+              </div>
+
+              <div class="news-item">
+                <div class="row">
+                  <span class="badge blue">휴무</span>
+                  <time datetime="2025-12-24">2025.12.24</time>
+                </div>
+                <strong>연말 휴무 안내 (예시)</strong>
+                <div class="small-muted">휴무 기간과 긴급 연락 안내를 적어주세요.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sm-4">
+            <div class="pill"><span class="dot brand"></span> 빠른 안내</div>
+            <ul class="meta-list" style="margin-top:10px;">
+              <li>프로그램은 사전 접수 후 참여 가능합니다.</li>
+              <li>상담은 예약제로 운영됩니다.</li>
+              <li>지점별 운영 시간이 다를 수 있습니다.</li>
+            </ul>
+            <hr style="border:0;height:1px;background:var(--border);margin:14px 0;">
+            <a class="btn primary" href="#contact">문의 바로가기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact" class="section" hidden>
+      <div class="container">
+        <h2>문의</h2>
+        <p class="lead">
+          상담/프로그램/연계 문의는 아래 채널로 연락주세요.
+          (이메일/카카오 채널/네이버 폼 등 실제 운영 채널에 맞게 교체)
+        </p>
+
+        <div class="grid cards">
+          <div class="card sm-6">
+            <div class="pill"><span class="dot brand"></span> 대표 연락처</div>
+            <ul class="meta-list" style="margin-top:10px;">
+              <li><strong>대표전화:</strong> 042-000-0000 (예시)</li>
+              <li><strong>이메일:</strong> <a href="mailto:goodmorning@example.com">goodmorning@example.com</a> (예시)</li>
+              <li><strong>카카오채널:</strong> @굿모닝복지센터 (예시)</li>
+            </ul>
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn primary" href="mailto:goodmorning@example.com">이메일 보내기</a>
+              <a class="btn secondary" href="tel:0420000000">전화하기</a>
+            </div>
+          </div>
+
+          <div class="card sm-6">
+            <div class="pill"><span class="dot ok"></span> 방문/상담 안내</div>
+            <p class="small-muted" style="margin:10px 0 0;">
+              <strong>권장 흐름(예시):</strong><br/>
+              ① 전화/온라인 접수 → ② 초기상담(방문) → ③ 평가/계획 → ④ 프로그램/상담 진행 → ⑤ 연계/사후관리<br/><br/>
+              <strong>준비물(예시):</strong> 보호자 신분증, (필요 시) 의뢰서/진단서/학교 상담 기록 등
+            </p>
+          </div>
+
+          <div class="card sm-12">
+            <div class="pill"><span class="dot warn"></span> (선택) 온라인 문의 폼 자리</div>
+            <p class="small-muted" style="margin:10px 0 0;">
+              구글폼/네이버폼/자체 폼을 사용할 경우 이 영역에 iframe 또는 폼 UI를 넣으시면 됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="container">
+    <hr class="sep">
+    <p><strong>굿모닝복지센터 · Good Morning Welfare Center</strong></p>
+    <p class="small">
+      유성점 · 괴정점 운영<br/>
+      <span class="small-muted">E-mail: <a href="mailto:goodmorning@example.com">goodmorning@example.com</a> (예시)</span>
+    </p>
+    <p class="small-muted">© <span id="year"></span> Good Morning Welfare Center. All rights reserved.</p>
+  </footer>
+
+  <button class="top-button" id="toTop" aria-label="맨 위로" onclick="window.scrollTo({top:0, behavior:'smooth'})">▲</button>
+
   <script>
-    function openModal(src) {
-      const modal = document.getElementById("imgModal");
-      const modalImg = document.getElementById("modalImg");
-      modal.style.display = "block";
-      modalImg.src = src;
+    // Mobile nav toggle
+    function toggleMenu(){
+      const nav = document.getElementById('site-nav');
+      nav.classList.toggle('open');
+      const toggler = document.querySelector('.menu-toggle');
+      const expanded = toggler.getAttribute('aria-expanded') === 'true';
+      toggler.setAttribute('aria-expanded', (!expanded).toString());
+    }
+    window.toggleMenu = toggleMenu;
+
+    // Back to top
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', ()=>{ toTop.classList.toggle('show', window.scrollY > 300); });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Header background: Home(hero)에서만 스크롤에 따라 투명/불투명
+    const headerEl = document.querySelector('header');
+
+    function updateHeaderBg(){
+      const heroEl = document.getElementById('home');
+      if(!headerEl || !heroEl) return;
+      const headerH = headerEl.offsetHeight || 0;
+      const rect = heroEl.getBoundingClientRect();
+      const scrolledPastHero = (rect.bottom - headerH) <= 0;
+      headerEl.classList.toggle('scrolled', scrolledPastHero);
     }
 
-    function closeModal() {
-      document.getElementById("imgModal").style.display = "none";
+    function updateHeaderBgForPage(page){
+      if(page !== 'home'){
+        headerEl.classList.add('scrolled');
+        window.removeEventListener('scroll', updateHeaderBg);
+        window.removeEventListener('resize', updateHeaderBg);
+      } else {
+        window.addEventListener('scroll', updateHeaderBg);
+        window.addEventListener('resize', updateHeaderBg);
+        updateHeaderBg();
+      }
     }
+
+    // ===== Tabs (Branches) =====
+    const tabs = document.querySelectorAll('.tabs .tab');
+    tabs.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const section = btn.closest('section');
+        const targetId = btn.dataset.target;
+
+        // toggle active + aria-selected within this tabs group only
+        btn.parentElement.querySelectorAll('.tab').forEach(b=>{
+          b.classList.remove('active');
+          b.setAttribute('aria-selected','false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected','true');
+
+        // branch panels toggle
+        const branchPanels = section.querySelectorAll('.branch-panel');
+        branchPanels.forEach(panel=>{
+          panel.hidden = panel.id !== targetId;
+        });
+      });
+    });
+
+    // ===== Single-page Routing (menu → page sections) =====
+    const PAGES = {
+      home: ["home","welcome"],
+      about: ["about"],
+      programs: ["programs"],
+      branches: ["branches"],
+      notice: ["notice"],
+      contact: ["contact"]
+    };
+
+    function pageFromHash(){
+      const raw = (location.hash || '#home').replace('#','');
+      return PAGES[raw] ? raw : 'home';
+    }
+
+    function setActiveNav(page){
+      document.querySelectorAll('nav a').forEach(a=>{
+        const target = (a.getAttribute('href')||'').replace('#','');
+        a.classList.toggle('active', target === page);
+      });
+    }
+
+    function showPage(page){
+      // 1) hide all sections
+      document.querySelectorAll('main > section').forEach(sec => sec.hidden = true);
+      // 2) show only page sections
+      (PAGES[page] || []).forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.hidden = false;
+      });
+      // 3) nav highlight
+      setActiveNav(page);
+      // 4) header background
+      updateHeaderBgForPage(page);
+      // 5) scroll top
+      window.scrollTo({top:0, behavior:'auto'});
+    }
+
+    // Hash route
+    window.addEventListener('hashchange', ()=> showPage(pageFromHash()));
+
+    // Close mobile menu on click
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const nav = document.getElementById('site-nav');
+      nav.querySelectorAll('a').forEach(a=>{
+        a.addEventListener('click', ()=> nav.classList.remove('open'));
+      });
+      showPage(pageFromHash());
+    });
   </script>
-
 </body>
 </html>
