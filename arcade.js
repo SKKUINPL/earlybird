@@ -477,15 +477,12 @@ function openGame(i, join = "") {
   scrollTo(0, 0);
   $(".stage").dataset.kind=cat(i);$(".stage").dataset.game=i;
   $(".stage").style.setProperty("--hot",Arena.colors[(i+cat(i))%7]);
+  if(i===58)$(".stage em").textContent="포인트오목";
   installInvite(i,join);
-  if(i===58){
-    $(".stage em").textContent="포인트오목";
-    if(join){panel().innerHTML='<button class="primary" id="join">친구와 포인트오목 시작</button>';$("#join").onclick=()=>connect(join);return}
-    recent=[i,...recent.filter(x=>x!==i)];save("recent",recent);
-    return PointMatch(panel())
-  }
   if(i>=58){
-    recent=[i,...recent.filter(x=>x!==i)].slice(0,65);save("recent",recent);
+    if(join){panel().innerHTML='<button class="primary" id="join">친구와 대전 시작</button>';$("#join").onclick=()=>connect(join);return}
+    recent=[i,...recent.filter(x=>x!==i)];save("recent",recent);
+    if(i===58)return PointMatch(panel());
     return Arena.run(i-58,panel());
   }
   panel().innerHTML =
@@ -515,7 +512,7 @@ async function copy(x, b) {
 }
 async function connect(id, match = false,token) {
   gen++;
-  if(g===58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
+  if(g>=58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
   $(".invite button:first-child")?.remove();
   $(".invite output").textContent=match?"상대를 찾고 있어요.":id?"친구의 입장을 기다려요.":"친구에게 아래 링크를 보내세요.";
   if(match)$(".invite").hidden=true;
@@ -567,9 +564,9 @@ async function connect(id, match = false,token) {
   play();
 }
 async function play() {
-  if(g===58){
+  if(g>=58){
     gen++;$(".invite").hidden=true;
-    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return PointMatch(panel())
+    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g===58?PointMatch(panel()):Arena.run(g-58,panel())
   }
   if(room)$(".invite").hidden=true;
   gen++;
@@ -581,7 +578,7 @@ async function play() {
   step = 0;
   info = "";
   show(txt("준비 중…"));
-  if (g < 25) await solo();
+  if(g<25){$(".sendRecord").hidden=true;await solo()}
   else await duel();
 }
 const who = (i) => "<b>" + nicks[i] + "</b>",
@@ -2251,7 +2248,8 @@ function resultImage(str) {
   pic.onload = () => {
     c.fillStyle = "#16181d";
     c.fillRect(0, 0, 1000, 900);
-    c.drawImage(pic, 0, 0, 1000, 460);
+    if(g===58&&panel().saveBoard)panel().saveBoard(c);
+    else c.drawImage(pic, 0, 0, 1000, 460);
     c.textAlign = "center";
     c.fillStyle = "#bcff48";
     c.font = "bold 32px sans-serif";

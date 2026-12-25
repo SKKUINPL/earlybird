@@ -43,6 +43,7 @@ function showResult(box,t){
  let d=document.createElement('dialog');d.className='report';
  d.innerHTML='<small>한판각　/　'+names[g]+'</small><h2></h2><button class="hot">한 판 더</button><button>결과 이미지 저장</button><button>친구 초대</button><button>기록 보기</button><button>게임 목록</button>';
  d.querySelector('h2').textContent=t;
+ if(room)d.querySelector('button').textContent='친구와 재대결';
  const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>$('.invite').scrollIntoView({block:'center'}),()=>{},()=>home()];
  d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)d.close();actions[i]()});
  rating(d);box.parentElement.append(d);d.onclose=()=>d.remove();d.showModal()
@@ -50,13 +51,17 @@ function showResult(box,t){
 function complete(box,t,modal=false){
  guard();box.classList.add('cool');
  const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
- if(challenge)reportScore(label);
+ if(room){$('.invite').remove();installInvite(g,'')}
+ if(challenge){
+  const share=$('.invite .sendRecord');
+  if(share){share.hidden=false;share.textContent='내 기록 비교하기';share.onclick=()=>{share.hidden=true;reportScore(label)}}
+ }
  if(!modal)rating(box);
  setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('cool');if(modal)showResult(box,label)},1100)
 }
 async function reportScore(t){
  const id=challenge,who=participant,el=$('.invite output');
- if(!el||!id)return;
+ if(!el||!id)return;el.textContent='친구 기록을 기다리는 중…';
  try{
  let rows=await postGame(id,who,t);
  for(let k=0;k<60&&el.isConnected&&id===challenge;k++){
@@ -67,7 +72,7 @@ async function reportScore(t){
  }catch{el.textContent='친구 기록을 불러오지 못했어요.'}
 }
 function installInvite(id,join){
- const versus=id>=25&&id<=58,token=join||uid(),base=location.origin+location.pathname;
+ const versus=id>=25,token=join||uid(),base=location.origin+location.pathname;
  challenge=versus?'':'duel_'+id+'_'+token;participant=uid();
  inviteUrl=base+'#'+id+'-'+token;
  const el=document.createElement('div');el.className='invite';
@@ -79,7 +84,10 @@ function installInvite(id,join){
   const host=document.createElement('button');host.textContent='초대 방 열기';
   el.prepend(host);host.onclick=()=>{connect('',false,token)};
   out.textContent='초대 방을 열고 링크를 보내세요. 진행 중인 판은 종료돼요.'
- }else if(!versus)out.textContent='링크로 같은 게임을 열고, 각자 끝낸 결과를 여기서 비교해요.';
+ }else if(!versus){
+  out.textContent='링크를 보낸 뒤 두 사람 모두 게임을 끝내고 내 기록 비교하기를 누르세요.';
+  const send=document.createElement('button');send.className='sendRecord';send.hidden=true;el.append(send)
+ }
  const copyLink=async()=>{try{await navigator.clipboard.writeText(field.value);out.textContent='링크 복사 완료'}catch{field.select();out.textContent='선택한 주소를 복사해 주세요.'}};
  copyBtn.onclick=copyLink;
  talk.onclick=async()=>{

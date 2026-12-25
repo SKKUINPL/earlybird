@@ -8,6 +8,23 @@ function PointMatch(box){
  const btn=(id,t,on=true,c='')=>`<button data-p="${id}" class="${c}" ${on?'':'disabled'}>${t}</button>`;
  const orb=p=>`<i class="orb s${p}"></i>`;
  box.className='panel point';
+ box.saveBoard=c=>{
+  c.save();c.translate(290,26);
+  const x=i=>i%15*30,y=i=>Math.floor(i/15)*30;
+  c.lineWidth=1;c.strokeStyle='#505567';
+  for(let j=0;j<15;j++){
+   c.beginPath();c.moveTo(0,j*30);c.lineTo(420,j*30);c.moveTo(j*30,0);c.lineTo(j*30,420);c.stroke()
+  }
+  board.forEach((p,i)=>{
+   if(!p)return;
+   let fill=c.createRadialGradient(x(i)-4,y(i)-6,1,x(i),y(i),14);
+   fill.addColorStop(0,p===1?'#656f88':'white');fill.addColorStop(1,p===1?'#070914':'#b1bddd');
+   c.fillStyle=fill;c.beginPath();c.arc(x(i),y(i),13,0,2*Math.PI);c.fill();c.stroke()
+  });
+  c.lineCap='round';c.strokeStyle='#ff6895';c.shadowColor='#ff4b85';c.shadowBlur=9;c.lineWidth=5;
+  win.forEach(a=>{c.beginPath();c.moveTo(x(a[0]),y(a[0]));c.lineTo(x(a[4]),y(a[4]));c.stroke()});
+  c.restore()
+ };
  function weight(i){
   let w=1;
   for(const line of lines)if(line.includes(i)){
@@ -65,6 +82,7 @@ function PointMatch(box){
   transition('result',3)
  }
  function finish(t){
+  pts=[];
   result=t;phase='over';clearInterval(clock);draw();complete(box,t+' · '+r+'라운드',true)
  }
  function tick(){
@@ -87,7 +105,7 @@ function PointMatch(box){
   const h=hist[0],action={pick:'세 점을 고르세요',think:'AI가 세 점을 고르는 중',bet:'포인트를 나눠 거세요',result:'라운드 결과',wait:'친구를 기다리는 중',over:result}[phase];
   let control='';
   if(phase==='pick')control=`<div class="spread">세 점 선택 <b>${pts.length} / 3</b></div>가로, 세로, 대각선으로 이어지는 빈 세 점을 차례로 눌러요.<div class="flex">${btn('clear','다시')}${btn('ok','세 점 확정',pts.length===3,'hot')}</div>`;
-  if(phase==='bet')control=`<div class="spread">베팅 ${sum(bid)}P · 남음 ${left()}P <b>이월 +${carry(left())}P</b></div><div class="chips">${Array.from({length:bank[self]},(_,i)=>`<i class="${i<sum(bid)?'used':i<sum(bid)+carry(left())?'saved':''}"></i>`).join('')}</div>${bid.map((x,j)=>`<div class="betrow"><small>${j+1} · ${coord(pts[j])}</small>${btn('-'+j,'−',x>1)}<strong>${x}</strong>${btn('+'+j,'+',left()>0)}${btn('a'+j,'전부',left()>0)}</div>`).join('')}<div class="flex">${btn('min','1·1·1')}${btn('even','균등')}${btn('send','베팅 확정',true,'hot')}</div>점마다 최소 1P · 잔여 점수의 절반을 버림 계산해 이월해요.`;
+  if(phase==='bet')control=`<div class="spread">베팅 ${sum(bid)}P · 남음 ${left()}P <b>이월 +${carry(left())}P</b></div><div class="chips">${Array.from({length:bank[self]},(_,i)=>`<i class="${i<sum(bid)?'used':i<sum(bid)+carry(left())?'saved':''}"></i>`).join('')}</div>${bid.map((x,j)=>`<div class="betrow"><small>${j+1} · ${coord(pts[j])}</small>${btn('-'+j,'−',x>1)}<strong>${x}</strong>${btn('+'+j,'+',left()>0)}${btn('a'+j,'전부',left()>0)}</div>`).join('')}<div class="flex">${btn('min','1·1·1')}${btn('even','균등')}${btn('send','베팅 확정',true,'hot')}</div>점마다 최소 1P · 남은 점수의 절반을 이월해요. 소수점은 버려요.`;
   if(phase==='result')control='잠시 후 다음 라운드가 시작돼요.';
   if(phase==='over')control=btn('show','결과 보기',true,'hot');
   if(phase==='think'||phase==='wait')control=action+'…';

@@ -78,3 +78,36 @@
 .sides small{font-size:11px}
 }
 .invite[hidden]{display:none}.panel.cool [data-act=next]{visibility:hidden}
+
+.invite [hidden]{display:none}
+.stage[data-game="58"]>h2{display:none}
+.stage[data-game="58"] .row{margin-bottom:10px}
+.stage[data-game="58"] .row em{font-size:20px;color:#fff;font-weight:800}
+.stage[data-game="58"] .row em:after{content:'   /   POINT';white-space:pre;color:#ff7199;font:700 11px monospace}
+.stage[data-game="58"] .row em{font-style:normal}
+.stage[data-game="58"] .panel:not(.point){display:flex}
+.stage[data-kind="3"] .tug button{background:radial-gradient(ellipse at top,#ff9d8a,#d73363);color:#fff;border:1px solid #ffa492;box-shadow:inset 0 -9px #65093180,0 7px 30px #fe51612e}
+.stage[data-kind="3"] .tug button.primary{background:radial-gradient(ellipse at top,#bbfff9,#39d4bf);color:#051d31;border-color:#63f3e0;box-shadow:inset 0 -9px #08646580,0 7px 30px #43edd32e}
+.stage .panel .primary.big{background:radial-gradient(ellipse at top,#fff9,transparent 72%),var(--hot);border-radius:22px;box-shadow:inset 0 -8px #040e2a30,0 6px 32px #08091580}
+.stage .panel .primary.big:active,.stage .panel .tug button:active{transform:translateY(4px);box-shadow:inset 0 4px 15px #0003}
+.panel.arena .tiles.isles{background:linear-gradient(155deg,#293753,#161d36);border:4px solid #344161}
+.arena .isles .mine,.arena .isles .foe{font-size:0}
+.isles .mine:before,.isles .foe:before{content:'';width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 18%,#ffe7c2,#ff9651 40%,#b33324 88%);box-shadow:0 4px 0 #73211c,0 8px 9px #0008}
+.isles .foe:before{background:radial-gradient(circle at 33% 18%,#f8ffff,#70cdff 40%,#3467bb 88%);box-shadow:0 4px 0 #182a63,0 8px 9px #0008}
+.arena .tiles.isles .hint{background:radial-gradient(#ffb36929,transparent);box-shadow:inset 0 0 0 2px #ffbc8988}
+.arena .paths i{box-shadow:0 0 10px color-mix(in srgb,var(--ink) 40%,transparent)}
+.arena .paths b{box-shadow:inset 0 3px 3px #ffffff59,inset 0 -4px 4px #05152940,0 0 17px color-mix(in srgb,var(--ink) 44%,transparent)}
+.arena .royal .gold b{background:linear-gradient(145deg,#fff3c5,#ffb554);color:#502714}
+.arena .royal .blue b{background:linear-gradient(145deg,#c9f3ff,#65a6fa);color:#122a5f}
+.royal b{outline:1px solid #652c204d;outline-offset:-6px;font-family:serif}
+.arena .felt{background:radial-gradient(ellipse,#177365,#0b3137);box-shadow:inset 0 0 48px #07101f99,0 15px 25px #0003}
+.arena .fan b,.arena .tilecard{position:relative;outline:1px solid #8d7d714f;outline-offset:-5px}
+.arena .fan b:nth-child(odd){transform:rotate(-5deg)}
+.arena .fan b:nth-child(even){transform:rotate(4deg)}
+.arena .hand .tilecard:hover{transform:translateY(-7px)}
+.arena .tilecard.white,.arena .fan b:not(.backcard){background:linear-gradient(140deg,#fff,#eddcc5);color:#202644}
+.arena .fan .backcard,.arena .tilecard:not(.white){background:repeating-linear-gradient(45deg,#9facdc18 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,#9facdc18 0 2px,#14192d 2px 8px);color:#fff}
+.arena .strip{flex-wrap:wrap}
+.stage .arena .note{line-height:1.7}
+@media(max-width:500px){.stage[data-game="58"] .row em:after{display:none}.stage[data-game="58"] .row em{font-size:17px}.stage .row button{padding:7px}.rail .log{max-height:155px}}
+@media(min-width:761px) and (max-height:920px){.stage[data-game="58"]{max-width:clamp(820px,calc(100vh + 20px),940px)}}
