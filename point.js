@@ -85,8 +85,11 @@ function PointMatch(box){
   pts=[];
   result=t;phase='over';clearInterval(clock);draw();complete(box,t+' · '+r+'라운드',true)
  }
+ let pausedAt=0;
  function tick(){
   if(!box.isConnected||result){clearInterval(clock);return}
+  if(!online&&document.querySelector('dialog.account[open]')){pausedAt ||= Date.now();return}
+  if(pausedAt){until+=Date.now()-pausedAt;pausedAt=0}
   let ms=until-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));
   const el=box.querySelector('.timer');
   el.textContent=phase==='wait'?'대기 중':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');

@@ -42,7 +42,7 @@ function account(){
  <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
  <button class="guest">${name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
- <details><summary>계정 정보 안내</summary>카카오 앱별 회원번호로 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인 표시는 이 탭에서 유지되며, 즐겨찾기와 플레이 기록은 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
+ <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인 표시는 이 탭에서 유지되며, 즐겨찾기와 플레이 기록은 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
  const close=()=>dialog.close(),out=dialog.querySelector('output'),go=dialog.querySelector('.talk');
  dialog.querySelector('.close').onclick=dialog.querySelector('.guest').onclick=close;
@@ -55,11 +55,13 @@ function account(){
   try{
    let r=await fetch(service+'/kakao',{method:'POST',body:'{}',signal:AbortSignal.timeout(6000)});
    if(!(await r.json()).ready)throw Error();
+   if(!dialog.open)return;
    const state=uid()+uid();sessionStorage.setItem('hp-state',state);
    sessionStorage.setItem('hp-back',location.hash);
    Kakao.Auth.authorize({redirectUri:location.origin+'/kakao.html',state})
   }catch{out.textContent='카카오 가입 연결을 준비 중이에요. 지금은 게스트로 플레이해 주세요.';go.disabled=false}
  };
+ if(room&&location.hash){out.textContent='온라인 경기 중에는 로그인하면 대전에서 나가게 돼요.'}
  dialog.showModal()
 }
 function readyExperience(){
