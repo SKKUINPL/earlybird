@@ -91,8 +91,10 @@ const art = [
   18, 29, 23, 46, 28, 1, 3, 35, 25, 8, 5, 41, 44, 16, 20, 10, 58, 13, 2, 47, 52,
   49, 37, 59, 31, 40, 14, 38, 57, 9, 42, 43, 53, 4, 50, 56, 27, 55,
 ];
-const cat = (i) => (i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
-  order = [
+names.push(...Arena.titles);
+cats.push("보드 · 퍼즐");ci.push("Puzzle");
+const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
+  order = [58,59,60,61,62,63,64,
     13,
     25,
     38,
@@ -194,21 +196,21 @@ function search(v) {
   catalog();
 }
 function hero() {
-  let i = [41, 26, 4][slide];
+  let i = [58, 60, 59][slide];
   $("#hero").innerHTML =
     nav || q
       ? ""
       : '<div class="hero hero' +
         slide +
-        '"><div class="tag">' +
+        '"><img class="leadart" alt="" src="' + Arena.art[i-58] + '"><div class="tag">' +
         I("Flame") +
         " 오늘의 추천</div><h1>" +
         names[i] +
         "</h1><p>" +
         [
-          "잡거나, 도망치거나! 친구와 벌이는 추격전",
-          "100개의 코인으로 펼치는 5라운드 심리전",
-          "내 눈은 얼마나 정확할까? 감각에 도전해 봐!",
+          "세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요.",
+          "선을 겹치지 않고 모든 색을 연결하세요.",
+          "한 걸음 먼저 길을 막고 별을 차지하세요.",
         ][slide] +
         '</p><button class="start" onclick="openGame(' +
         i +
@@ -296,14 +298,13 @@ function catalog() {
           '<article><button class="card" onclick="openGame(' +
           i +
           ')"><img src="' +
-          art[i] +
-          '.webp" alt=""><strong>' +
+          (i>=58?Arena.art[i-58]:art[i]+".webp") + '" alt="">'+(i>=58?'<span class="new">NEW</span>':"")+'<strong>' +
           names[i] +
           '</strong><small class="c' +
           cat(i) +
           '">' +
           I(ci[cat(i)]) +
-          cats[cat(i)] +
+          (i>=58?([60,64].includes(i)?"퍼즐 · 혼자":"전략 · AI 대전"):cats[cat(i)]) +
           '</small></button><button aria-label="즐겨찾기" class="heart ' +
           (favs.includes(i) ? "liked" : "") +
           '" onclick="fav(' +
@@ -475,6 +476,12 @@ function openGame(i, join = "") {
     names[g] +
     '</h2><div class="panel"></div></div>';
   scrollTo(0, 0);
+  $(".stage").dataset.kind=cat(i);$(".stage").dataset.game=i;
+  $(".stage").style.setProperty("--hot",Arena.colors[(i+cat(i))%7]);
+  if(i>=58){
+    recent=[i,...recent.filter(x=>x!==i)].slice(0,65);save("recent",recent);
+    return Arena.run(i-58,panel());
+  }
   panel().innerHTML =
     '<img alt="" src="' +
     art[i] +
@@ -704,11 +711,11 @@ async function tap(label) {
 }
 async function stopwatch(t) {
   await next(
-    title(t + "초 맞추기") + txt("시작을 누른 순간부터 시간을 세세요."),
+    '<div class="chrono">'+t+'s</div>' + title(t + "초 맞추기") + txt("시작을 누른 순간부터 시간을 세세요."),
     "시작",
   );
   let start = now();
-  await choose(title(t + "초가 되면"), ["멈춰!"], 0, 30000);
+  await choose('<div class="chrono">?</div>' + title(t + "초가 되면"), ["멈춰!"], 0, 30000);
   return Math.round(now() - start);
 }
 async function aim(type = 0) {
@@ -952,9 +959,10 @@ async function solo() {
       let held = false,
         limit = 8 + rnd(80),
         v = 0;
-      show(title("언제 멈출까?") + btn("챙기기", "big primary"));
+      show('<div class="risk"><i></i></div>'+title("언제 멈출까?") + btn("챙기기", "big primary"));
       $(".big").onclick = () => (held = true);
       while (!held && v < limit) {
+        $(".risk i").style.width=(v/87*100)+"%";
         $(".big").innerText = ++v * 10 + "점 챙기기";
         await wait(100);
       }
@@ -1086,7 +1094,7 @@ async function solo() {
       v = A(k)
         .map(() => rnd(10))
         .join("");
-    show(title(v));
+    show('<div class="digits">'+v.split("").map(d=>"<b>"+d+"</b>").join("")+"</div>");
     await wait(1800);
     return end(
       (await input(title("숫자를 복원하세요"))) == v ? k * 100 + "점" : "실패!",
@@ -1101,7 +1109,7 @@ async function solo() {
       ["🍜 라면", 1200],
       ["🧸 인형", 15900],
     ])) {
-      let x = await input(title(p), "가상 판매가 (원)", 0, 999999);
+      let x = await input('<div class="storefront">'+p.split(" ")[0]+'</div>'+title(p.slice(p.indexOf(" ")+1)), "가상 판매가 (원)", 0, 999999);
       a.push(Math.abs(x - c) / c);
       await next(title(c + "원") + txt("오차 " + pct(last(a))));
     }
@@ -2252,7 +2260,7 @@ function resultImage(str) {
 }
 function init() {
   let m = location.hash.match(/^#(\d+)(?:-([a-f0-9]{32}))?$/);
-  if (m && +m[1] < 58) openGame(+m[1], m[2]);
+  if (m && +m[1] < names.length) openGame(+m[1], m[2]);
   else home();
 }
 window.addEventListener("hashchange", init);
