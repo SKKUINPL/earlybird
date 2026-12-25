@@ -1,0 +1,138 @@
+const service='https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/api';
+const kakaoKey='';
+if(kakaoKey){
+ const sdk=document.createElement('script');
+ sdk.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js';
+ sdk.onload=()=>Kakao.init(kakaoKey);document.head.append(sdk)
+}
+let blockedUntil=0,statsMap={},challenge='',participant='',inviteUrl='';
+function guard(ms=1100){blockedUntil=Math.max(blockedUntil,performance.now()+ms)}
+for(const type of ['pointerdown','mousedown','click','keydown','touchstart']){
+ document.addEventListener(type,e=>{
+  if(performance.now()<blockedUntil){
+   if(type==='pointerdown'||type==='keydown'&&e.repeat)guard(220);
+   e.preventDefault();e.stopImmediatePropagation()
+  }
+ },{capture:true,passive:false})
+}
+async function postGame(channel,slot,payload,match){
+ const res=await fetch(service,{method:'POST',body:JSON.stringify({channel,slot,payload,match}),credentials:'omit',signal:AbortSignal.timeout(13000)});
+ if(!res.ok)throw Error('offline');
+ return res.json()
+}
+async function scores(id,value,out){
+ try{
+  let voter=get('voter','')||uid();save('voter',voter);
+  const rows=await postGame('stars_v1',value?id+'_'+voter:undefined,value);
+  statsMap=Object.fromEntries(rows.map(x=>[+x.game,x]));
+  if(out)out.textContent='별점 반영 완료 · 평균 '+(+statsMap[id].rating).toFixed(1);
+  if($('#catalog'))catalog()
+ }catch{if(out)out.textContent='이 기기에만 저장됐어요.'}
+}
+function rating(el){
+ const id=g,wrap=document.createElement('div');
+ wrap.className='rating';
+ wrap.innerHTML='<strong>이번 게임은 어땠나요?</strong><div>'+[1,2,3,4,5].map(n=>`<button aria-label="${n}점" data-rate="${n}">★</button>`).join('')+'</div><small></small>';
+ function paint(n){wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('gold',+b.dataset.rate<=n))}
+ paint(get('star'+id,0));
+ wrap.onclick=e=>{let n=+e.target.dataset.rate;if(!n)return;save('star'+id,n);paint(n);scores(id,n,wrap.querySelector('small'))};
+ el.append(wrap)
+}
+function showResult(box,t){
+ if(!box.isConnected||document.querySelector('dialog[open]'))return;
+ let d=document.createElement('dialog');d.className='report';
+ d.innerHTML='<small>한판각　/　'+names[g]+'</small><h2></h2><button class="hot">한 판 더</button><button>결과 이미지 저장</button><button>친구 초대</button><button>기록 보기</button><button>게임 목록</button>';
+ d.querySelector('h2').textContent=t;
+ const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>$('.invite').scrollIntoView({block:'center'}),()=>{},()=>home()];
+ d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)d.close();actions[i]()});
+ rating(d);box.parentElement.append(d);d.onclose=()=>d.remove();d.showModal()
+}
+function complete(box,t,modal=false){
+ guard();box.classList.add('cool');
+ const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
+ if(challenge)reportScore(label);
+ if(!modal)rating(box);
+ setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('cool');if(modal)showResult(box,label)},1100)
+}
+async function reportScore(t){
+ const id=challenge,who=participant,el=$('.invite output');
+ if(!el||!id)return;
+ try{
+ let rows=await postGame(id,who,t);
+ for(let k=0;k<60&&el.isConnected&&id===challenge;k++){
+  el.textContent=rows.slice(-5).map(([key,value])=>(key===who?'나':'친구')+' · '+String(value).slice(0,120)).join('\n');
+  if(rows.length>=2)return;
+  await wait(2500);rows=await postGame(id)
+ }
+ }catch{el.textContent='친구 기록을 불러오지 못했어요.'}
+}
+function installInvite(id,join){
+ const versus=id>=25&&id<=58,token=join||uid(),base=location.origin+location.pathname;
+ challenge=versus?'':'duel_'+id+'_'+token;participant=uid();
+ inviteUrl=base+'#'+id+'-'+token;
+ const el=document.createElement('div');el.className='invite';
+ el.innerHTML=`<strong>${versus?'친구와 1대1':'친구와 기록 비교'}</strong><input aria-label="초대 링크" readonly><button>링크 복사</button><button class="talk">카카오톡 공유</button><output></output>`;
+ $('.stage').append(el);
+ const field=el.querySelector('input'),out=el.querySelector('output'),[copyBtn,talk]=el.querySelectorAll('button');
+ field.value=inviteUrl;field.onclick=()=>field.select();
+ if(versus&&!join){
+  const host=document.createElement('button');host.textContent='초대 방 열기';
+  el.prepend(host);host.onclick=()=>{connect('',false,token)};
+  out.textContent='초대 방을 열고 링크를 보내세요. 진행 중인 판은 종료돼요.'
+ }else if(!versus)out.textContent='링크로 같은 게임을 열고, 각자 끝낸 결과를 여기서 비교해요.';
+ const copyLink=async()=>{try{await navigator.clipboard.writeText(field.value);out.textContent='링크 복사 완료'}catch{field.select();out.textContent='선택한 주소를 복사해 주세요.'}};
+ copyBtn.onclick=copyLink;
+ talk.onclick=async()=>{
+  const url=field.value,text='한판각 · '+names[id]+' 같이 할래?';
+  try{
+   if(window.Kakao?.isInitialized())return Kakao.Share.sendDefault({objectType:'text',text,link:{webUrl:url,mobileWebUrl:url}});
+   if(navigator.share){out.textContent='공유 목록에서 카카오톡을 선택하세요.';return await navigator.share({title:'한판각',text,url})}
+  }catch(e){if(e.name==='AbortError')return}
+  await copyLink();out.textContent+=' · 카카오톡 대화창에 붙여넣어 주세요.'
+ }
+ if(!kakaoKey)talk.textContent=navigator.share?'공유 · 카카오톡 등':'카톡용 링크 복사'
+}
+const gallery=[];
+function poster(i){
+ if(i>=58)return Arena.art[i-58];
+ if(gallery[i])return gallery[i];
+ const c=Arena.colors[(i+Math.floor(i/5))%7],ink='#131c36';
+ const kinds='people map cards push target coin flag cards mask time cards tug coin time people drop map mask wheel coin rock tower pen chat cards wine coin wave push bomb mind aim tower lock map people steps aim tug time target cat bridge eye wave line arrows bomb map maze cards chat pen eye cards mask time maze'.split(' ');
+ const k=kinds[i],repeat=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('');
+ const path=(d,w=12,col=ink)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const circ=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+ const label=(s,y=24,z=72,col=ink)=>`<text x="0" y="${y}" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" font-size="${z}" fill="${col}">${s}</text>`;
+ const group=(x,y,a,s,body)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${body}</g>`;
+ const ivory='#fff6df',dark='#222e51',lit='url(#shine)';
+ const slab=(w,h,r,f)=>`<rect x="${-w/2}" y="${-h/2+10}" width="${w}" height="${h}" rx="${r}" fill="#070d20"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#ffffff65" stroke-width="3"/>`;
+ const disc=circ(0,9,108,'#060e21')+circ(0,0,108,lit)+circ(0,0,93,dark)+circ(0,0,86,c);
+ const arrow=path('M-75 0H75M35 -40L75 0L35 40',17);
+ const figurine=circ(0,-35,32,ivory)+path('M-39 49Q-39 -2 0 0Q39 -2 39 49Z',18,ivory);
+ let body=disc;
+ if(k==='cards')body=repeat(3,j=>group((j-1)*109,j===1?-15:16,(j-1)*17,1,slab(134,185,18,[ivory,dark,c][j])+label(({2:'DNA',7:'AB?',10:'375',24:'123',50:'729',54:'◆◆◇'})[i][j],24,78,j===1?c:ink)));
+ else if(['time','target','aim','wheel','coin','push','eye'].includes(k)){
+  if(k==='time')body+=repeat(12,j=>group(0,0,30*j,1,path('M0 -77v9',5)))+path('M0 -52V0L40 18')+circ(0,0,10,ink)+label(i===9?'10':i===56?'₩':'',50,28);
+  if(k==='coin')body=group(-107,28,-20,.78,disc)+group(102,-28,25,.8,disc)+disc+label(({5:'×2',12:'₩',19:'½',26:'100'})[i],20,61);
+  if(k==='aim'||k==='target')body+=circ(0,0,61,ink)+circ(0,0,42,ivory)+circ(0,0,19,ink)+group(66,-63,-44,1,path('M-86 0H95M30 0L70 -25M30 0L70 25',12,'#ff6688'));
+  if(k==='push')body=group(0,0,0,'1 .65',disc+circ(0,-22,79,ink)+circ(0,-36,67,'#be2948')+circ(0,-58,67,'#ff5371')+label('!',-32,76,ivory));
+  if(k==='eye')body=`<path d="M-185 0Q0 -193 185 0Q0 193 -185 0" fill="${ivory}"/>`+circ(0,0,85,c)+circ(0,0,48,ink)+circ(-17,-22,16,ivory);
+  if(k==='wheel')body+=circ(0,0,78,dark)+path('M-70 -22L0 0L70 -22M0 0V77',23,c)+circ(0,0,30,ivory)
+ }else if(['map','maze','steps','bridge','tower','flag','line'].includes(k)){
+  body=group(0,0,-29,'1 .68',repeat(25,j=>{
+    let x=j%5,y=Math.floor(j/5),h=k==='tower'||k==='steps'?Math.max(0,4-x-y)*34:0;
+    return group((x-2)*62,(y-2)*62-h,0,1,slab(56,56,8,(j+i)%4===0?ivory:(j*7+i)%5<2?dark:c))
+  })+(k==='maze'?path('M-120 120V0H-60V-120H60V60H120',14,'#ff718a'):''));
+  if(k==='map'||k==='flag')body+=path('M0 22V-104L90 -76L0 -50',15,ivory)+circ(0,25,17,'#ff6b8d')
+ }else if(k==='people'||k==='mind')body=repeat(3,j=>group((j-1)*118,j===1?-12:15,0,j===1?1.2:.84,slab(128,162,55,j===1?dark:c)+(j===1?label('?',30,88,c):figurine)));
+ else if(k==='tug')body=path('M-220 18Q0 -22 220 18',22,ivory)+group(-120,0,0,.74,disc+arrow)+group(120,0,180,.74,disc+arrow);
+ else if(k==='wine')body=repeat(3,j=>group((j-1)*113,0,(j-1)*12,1,path('M-45 -83Q-50 15 0 15Q50 15 45 -83ZM0 15V88M-34 88H34',9,ivory)+path('M-28 -49Q0 42 28 -49Z',18,j===1?'#ff557d':c)));
+ else if(k==='pen')body=slab(252,185,15,ivory)+path('M-80 31Q-59 -46 -30 15T15 11',10,dark)+group(83,-25,36,1,slab(48,197,9,c)+path('M-18 98L0 125L18 98Z',10));
+ else if(k==='bomb')body=path('M0 -60Q30 -180 111 -81',12,ivory)+circ(110,-85,23,'#ff9460')+disc+label(i===47?'?':'!',30,91);
+ else if(k==='lock')body=path('M-65 -30V-65A65 65 0 0 1 65 -65V-30',23,ivory)+group(0,37,0,1,slab(218,151,25,lit)+circ(0,-15,26,ink)+path('M0 0V36',23));
+ else if(k==='arrows')body=group(0,-51,0,1,slab(250,84,18,c)+arrow)+group(0,51,180,1,slab(250,84,18,ivory)+arrow);
+ else if(k==='wave')body=slab(324,165,34,dark)+repeat(17,j=>group((j-8)*17,0,0,1,slab(10,16+Math.abs(Math.sin((j+i)*.72))*98,5,j%3?c:ivory)));
+ else if(k==='chat')body=group(-70,-30,-7,1,slab(184,121,38,ivory)+label('…',5))+group(72,32,9,1,slab(173,123,38,c)+label('?',25));
+ else body=(k==='cat'?path('M-81 -42L-92 -105L-28 -69M81 -42L92 -105L28 -69',29,c):'')+(k==='rock'?slab(195,157,65,lit):disc)+circ(-39,-10,13,ink)+circ(39,-10,13,ink)+path(k==='mask'?'M-24 42L24 23':'M-24 24Q0 49 24 24',9);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320"><defs><linearGradient id="shine" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="600" height="320" fill="#151d36"/><g opacity=".21" stroke="${c}" fill="none">${repeat(10,j=>`<circle cx="300" cy="160" r="${125+j*24}"/>`)}</g>${group(300,163,(i%5-2)*5,.96,body)}</svg>`;
+ return gallery[i]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}

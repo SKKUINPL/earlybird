@@ -92,7 +92,7 @@ const art = [
   49, 37, 59, 31, 40, 14, 38, 57, 9, 42, 43, 53, 4, 50, 56, 27, 55,
 ];
 names.push(...Arena.titles);
-cats.push("보드 · 퍼즐");ci.push("Puzzle");
+cats.push("보드 · 퍼즐");ci.push("Puzzle"); cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   order = [58,59,60,61,62,63,64,
     13,
@@ -250,12 +250,13 @@ function fav(i) {
 function catalog() {
   let ids = [order, favs, recent][nav].filter(
     (i) =>
-      (!filter || cat(i) == filter) &&
+      (!filter || cat(i) == filter || filter===6&&i>=58) &&
       names[i]
         .replaceAll(" ", "")
         .toLowerCase()
         .includes(q.replaceAll(" ", "").toLowerCase()),
   );
+  if(!sort&&!nav)ids.sort((a,b)=>(statsMap[b]?.rating||get("star"+b,0))-(statsMap[a]?.rating||get("star"+a,0)));
   if (sort) ids.sort((a, b) => names[a].localeCompare(names[b], "ko"));
   $("#catalog").innerHTML =
     '<div class="filters">' +
@@ -298,8 +299,8 @@ function catalog() {
           '<article><button class="card" onclick="openGame(' +
           i +
           ')"><img src="' +
-          (i>=58?Arena.art[i-58]:art[i]+".webp") + '" alt="">'+(i>=58?'<span class="new">NEW</span>':"")+'<strong>' +
-          names[i] +
+          poster(i) + '" alt="">'+(i>=58?'<span class="new">NEW</span>':"")+'<strong>' +
+          names[i] + (statsMap[i]?' · ★ '+Number(statsMap[i].rating).toFixed(1):get("star"+i,0)?' · ★ '+get("star"+i,0):'') +
           '</strong><small class="c' +
           cat(i) +
           '">' +
@@ -391,7 +392,7 @@ function choose(s, labels, cols = 0, ms = 0) {
       }, ms);
   });
 }
-const next = (s, l = "계속") => choose(s, [l]),
+const next = (s, l = "계속") => {if(panel().querySelector(".big,.tug,.field")||cat(g)===3)guard(1050);return choose(s,[l])},
   grid = (s, n, fn = (i) => i + 1) => choose(s, A(n * n).map(fn), n);
 function input(s, hint = "", min = null, max = 100, ms = 0) {
   let v = gen;
@@ -442,16 +443,14 @@ async function api(channel, slot, payload, match) {
   let v = gen;
   for (;;) {
     try {
-      let res = await fetch("/api", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ channel, slot, payload, match }),
-      });
-      if (v !== gen) return new Promise(() => {});
-      if (res.ok) return await res.json();
+      let rows=await postGame(channel,slot,payload,match);
+      if(v===gen){$(".retry")?.remove();return rows}
     } catch {}
     if (v !== gen) return new Promise(() => {});
-    show(txt("연결을 다시 시도하고 있어요…"));
+    if(!$(".retry")){
+      panel().insertAdjacentHTML('beforeend','<div class="retry">연결 재시도 중… <button>온라인 사이트에서 열기</button></div>');
+      $(".retry button").onclick=()=>location.assign(service.replace("/api","/")+"#"+g+(me===1?"-"+room:""))
+    }
     await wait(2000);
   }
 }
@@ -478,14 +477,21 @@ function openGame(i, join = "") {
   scrollTo(0, 0);
   $(".stage").dataset.kind=cat(i);$(".stage").dataset.game=i;
   $(".stage").style.setProperty("--hot",Arena.colors[(i+cat(i))%7]);
+  installInvite(i,join);
+  if(i===58){
+    $(".stage em").textContent="포인트오목";
+    if(join){panel().innerHTML='<button class="primary" id="join">친구와 포인트오목 시작</button>';$("#join").onclick=()=>connect(join);return}
+    recent=[i,...recent.filter(x=>x!==i)];save("recent",recent);
+    return PointMatch(panel())
+  }
   if(i>=58){
     recent=[i,...recent.filter(x=>x!==i)].slice(0,65);save("recent",recent);
     return Arena.run(i-58,panel());
   }
   panel().innerHTML =
     '<img alt="" src="' +
-    art[i] +
-    '.webp">' +
+    poster(i) +
+    '">' +
     txt(rules[i]) +
     (i < 25
       ? '<button class="primary" onclick="play()">게임 시작</button>'
@@ -494,10 +500,10 @@ function openGame(i, join = "") {
         '"><div class="choices">' +
         (join
           ? '<button class="primary" id="join">초대 방 입장</button>'
-          : '<button class="primary" onclick="play()">한 기기로 둘이</button><button onclick="onlineGame()">온라인 대전 · 초대 및 랜덤 매칭</button>') +
+          : '<button class="primary" onclick="play()">한 기기로 둘이</button><button onclick="connect(null,true)">랜덤 매칭</button>') +
         "</div>" +
-        txt("온라인 대전은 한판각 온라인 사이트에서 이어집니다."));
-  if (join) $("#join").onclick = () => onlineGame("-" + join);
+        txt("친구 대전은 아래에서 초대 방을 열어 주세요."));
+  if (join) $("#join").onclick = () => connect(join);
 }
 async function copy(x, b) {
   try {
@@ -507,11 +513,16 @@ async function copy(x, b) {
     prompt("복사할 내용", x);
   }
 }
-async function connect(id, match = false) {
+async function connect(id, match = false,token) {
+  gen++;
+  if(g===58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
+  $(".invite button:first-child")?.remove();
+  $(".invite output").textContent=match?"상대를 찾고 있어요.":id?"친구의 입장을 기다려요.":"친구에게 아래 링크를 보내세요.";
+  if(match)$(".invite").hidden=true;
   let name = $("#nick")?.value.trim() || get("nick", "");
   save("nick", name);
   me = id ? 1 : 0;
-  room = id || uid();
+  room = id || token || uid();
   show(txt("방을 준비하고 있어요…"));
   if (match) {
     show(title("상대 찾는 중…") + txt("같은 게임에 참가한 상대를 기다려요."));
@@ -555,11 +566,12 @@ async function connect(id, match = false) {
   nicks = [0, 1].map((i) => esc(rows.find((a) => a[0] == "p" + i)[1][0]));
   play();
 }
-function onlineGame(suffix = "") {
-  location.assign("https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/#" + g + suffix);
-}
 async function play() {
-  if ([0,2,3,6,7,8,11,14,15,16,17,18,19,21,22,23,24].includes(g)) return onlineGame();
+  if(g===58){
+    gen++;$(".invite").hidden=true;
+    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return PointMatch(panel())
+  }
+  if(room)$(".invite").hidden=true;
   gen++;
   recent = [g, ...recent.filter((i) => i != g)];
   save("recent", recent);
@@ -624,6 +636,7 @@ function end(message, sub = "") {
       I("Share2") +
       ' 결과 공유</button><button id="saveimg">결과 이미지 저장</button><button id="exit">목록</button></div>',
   );
+  complete(panel(),records[g]);
   $("#exit").onclick = () => home();
   $("#saveimg").onclick = () => resultImage(records[g]);
   $("#again").onclick = () => {
@@ -2256,7 +2269,7 @@ function resultImage(str) {
     a.href = canvas.toDataURL();
     a.click();
   };
-  pic.src =  art[g] + ".webp";
+  pic.src = poster(g);
 }
 function init() {
   let m = location.hash.match(/^#(\d+)(?:-([a-f0-9]{32}))?$/);
@@ -2265,3 +2278,4 @@ function init() {
 }
 window.addEventListener("hashchange", init);
 init();
+scores();

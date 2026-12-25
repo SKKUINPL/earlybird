@@ -4,7 +4,7 @@ const join=(arr,fn)=>arr.map(fn).join(''),pickOne=a=>a[Math.floor(Math.random()*
 const titles=['포인트오목','벽바둑','컬러링크','십이장기','힛스테이','흑과백','한붓길'];
 const colors=['#60ead5','#ff9870','#b39bff','#ffce79','#70e4aa','#f7badb','#94cbff'];
 const rules=[
-'빈 교차점을 눌러 세 자리를 고른 뒤 10점을 나눠 걸어요. 높은 쪽이 돌을 얻고 동점이면 빈자리로 남아요. 남긴 점수는 최대 4점까지 이월됩니다. 다음 판의 후보는 AI가 골라요. 다섯 돌 이상 연결하면 승리, 동시 달성은 무승부. 24라운드 뒤에는 돌 개수로 결정해요.',
+'선택한 세 점에 각각 1P 이상을 걸어 다섯 돌을 이으세요.',
 '내 주황 말을 상하좌우 두 칸 안에서 옮겨요. 제자리도 가능해요. 이동 후 이웃 칸을 누르면 사이에 벽이 생겨요. 두 말의 길이 끊기면 각자 갈 수 있는 땅을 비교해요. 별이 있는 땅은 2점!',
 '같은 기호 두 개를 상하좌우로 이어 빈칸을 모두 채워요. 선을 겹칠 수 없어요. 시작점을 다시 누르면 그 선만 지워져요.',
 '내 금색 말을 선택하면 갈 수 있는 칸이 나타나요. 왕은 모든 방향, 차는 직선, 상은 대각선, 졸은 앞으로 한 칸. 끝에 간 졸은 왕처럼 움직여요. 잡은 말은 상대 끝줄 외의 빈칸에 놓을 수 있어요. 왕을 잡거나 상대 끝줄에서 한 턴 버티면 승리. 60수는 무승부.',
@@ -24,14 +24,14 @@ body=join(k===2?['M154 90V230H217V153H247','M226 90H408V226H324','M298 154H275V2
 if(k===6)body=body.replace('H165Z','H165')
 body+=join(k===2?[[154,90],[247,153],[226,90],[324,226],[298,154],[449,264]]:[[165,82],[427,226],[243,153],[165,226]],([x,y],i)=>`<circle cx="${x}" cy="${y}" r="25" fill="#151b33" stroke="white" stroke-width="6"/>`+mark(x,y+9,k===2?'◆●▲'[Math.floor(i/2)]:i+1,26,'white'))
 }else body=join(seq(3),i=>`<g transform="translate(${200+i*100},${160+(i===1?-16:10)}) rotate(${(i-1)*17})"><rect x="-64" y="-85" width="128" height="182" rx="17" fill="#090e21"/><rect x="-64" y="-94" width="128" height="182" rx="17" fill="${i===1?'#202a46':i===0?'#fff6e0':c}" stroke="#fff9" stroke-width="4"/>${mark(0,20,[['車','王','象'],['3','♠','6'],['7','4','?']][k-3][i],68,i===1?c:'#172038')}</g>`);
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320"><defs>${join([['#565b73','#101322'],['#fff','#bac5db']],([a,b],p)=>`<radialGradient id="s${k}${p}" cx=".32" cy=".25" r=".76"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`)}</defs><rect width="600" height="320" fill="#151d36"/>${join(seq(10),i=>`<circle cx="300" cy="160" r="${125+i*24}" fill="none" stroke="${c}" opacity=".22"/>`)}${body}</svg>`
+return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320"><defs>${join([['#565b73','#101322'],['#fff','#bac5db']],([a,b],p)=>`<radialGradient id="s${k}${p}" cx=".32" cy=".25" r=".76"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`)}</defs><rect width="600" height="320" fill="#151d36"/>${join(seq(10),i=>`<circle cx="300" cy="160" r="${125+i*24}" fill="none" stroke="${c}" opacity=".22"/>`)}${body}</svg>`
 }
 const art=titles.map((_,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cover(i)));
 function run(k,box){
 let n=7,done=false,act,render,level=1;
 const button=(t,id,cl='')=>`<button type="button" class="${cl}" data-act="${id}">${t}</button>`,note=t=>'<div class="note">'+t+'</div>',line=(...xs)=>'<div class="strip">'+xs.map(x=>'<span>'+x+'</span>').join('')+'</div>';
 const board=(len,cell,cl='')=>`<div class="tiles ${cl}" style="--n:${n}">${join(seq(len),i=>{let [v='',cls='',extra='']=cell(i);return `<button aria-label="${i%n+1}열 ${1+Math.floor(i/n)}행 ${v.replace(/<[^>]*>/g,'')}" data-act="${i}" class="${cls}" style="${extra}">${v}</button>`})}</div>`;
-const end=t=>{done=t;tone(820)};
+const end=t=>{if(done)return;done=t;tone(820);complete(box,t,true)};
 box.classList.add('arena');box.style.setProperty('--hot',colors[k]);
 box.innerHTML='<div class="playzone"></div><details><summary>게임 방법</summary>'+rules[k]+'</details>';
 const zone=box.querySelector('.playzone');
@@ -45,28 +45,6 @@ box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
 const adj=(i,j)=>Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1;
 const near=i=>[i-n,i+n,i-1,i+1].filter(j=>j>=0&&j<n*n&&adj(i,j));
 
-if(k===0){
-n=11;let cells=seq(n*n).map(()=>0),pts=[],bets=[0,0,0],bank=10,other=10,round=1,msg='',last=[],dir=0;
-function chain(i,p){return Math.max(...[[1,0],[0,1],[1,1],[1,-1]].map(([dx,dy])=>1+sum([-1,1].map(s=>{let x=i%n,y=Math.floor(i/n),l=0;while(true){x+=s*dx;y+=s*dy;if(x<0||x>=n||y<0||y>=n||cells[y*n+x]!==p)return l;l++}}))))}
-const rate=i=>Math.pow(4,chain(i,2))+Math.pow(3.9,chain(i,1))+Math.random()*5;
-function trio(i,d){let step=[1,n,n+1,n-1][d];for(let a of [0,-1,1]){let t=[-1,0,1].map(v=>i+(a+v)*step);if(t.every(j=>cells[j]===0&&Math.abs(j%n-i%n)<=2))return t}return []}
-const choices=()=>seq(n*n).flatMap(i=>seq(4).map(d=>trio(i,d))).filter(t=>t.length);
-function resolve(){
-if(!pts.length||!sum(bets)){msg='먼저 한 점 이상 배분하세요';return}
-let ai=[0,0,0],w=pts.map(rate);for(let t=0;t<other;t++){let v=w.map((x,i)=>x*(.6+Math.random())/(1+ai[i])**2);ai[v.indexOf(Math.max(...v))]++}
-last=pts.slice();pts.forEach((i,j)=>cells[i]=bets[j]===ai[j]?0:bets[j]>ai[j]?1:2);
-msg='직전 입찰 · 나 '+bets.join(' · ')+'　/　AI '+ai.join(' · ');bank=10+Math.min(4,bank-sum(bets));
-let win=[1,2].map(p=>pts.some(i=>cells[i]===p&&chain(i,p)>=5));pts=[];bets=[0,0,0];
-if(win.some(Boolean))return end(win.every(Boolean)?'동시 오목 · 무승부':win[0]?'오목 완성! 승리':'AI 오목 · 패배');
-let opts=choices();if(++round>24||!opts.length){let diff=sum(cells.map(x=>x===1?1:x===2?-1:0));return end(diff===0?'무승부':diff>0?'돌 개수 승리':'AI 승리')}
-if(!(round%2)){let best=-1;for(let t of opts){let v=sum(t.map(rate));if(v>best){best=v;pts=t}}}
-}
-act=v=>{if(typeof v==='number'&&round%2){let t=trio(v,dir);if(!t.length){msg='이 방향으로 빈 세 자리가 필요해요';return}pts=t;bets=[0,0,0]}
-else if(v==='dir'){dir=(dir+1)%4;pts=[];bets=[0,0,0]}
-else if(v==='bid')resolve();else if(v==='even'&&pts.length)bets=bets.map((_,j)=>Math.floor((bank+j)/3));
-else if(typeof v==='string'&&pts.length){let j=+v[1];if(v[0]==='+'&&sum(bets)<bank)bets[j]++;if(v[0]==='-'&&bets[j])bets[j]--}};
-render=()=>line('● 나 '+cells.filter(x=>x===1).length,'R '+Math.min(24,round)+'/24','○ AI '+cells.filter(x=>x===2).length)+board(n*n,i=>[cells[i]?'':pts.includes(i)?'ABC'[pts.indexOf(i)]:'',cells[i]?'stone p'+cells[i]+(last.includes(i)?' fresh':''):pts.includes(i)?'spot':''],'wood')+(!done?line(round%2?button(['가로 ↔','세로 ↕','대각선 ↘','대각선 ↙'][dir],'dir'):'AI가 고른 세 자리','남은 점수 '+(bank-sum(bets))):'')+(!done&&pts.length?'<div class="bids">'+join(bets,(x,j)=>'<div><b>'+'ABC'[j]+' · '+x+'</b>'+button('−','-'+j)+button('+','+'+j)+'</div>')+'</div>'+line(button('균등 배분','even'),button('입찰 확정','bid','go')):done?'':note('방향을 정하고 빈 교차점을 선택하세요'))+note(msg||'다섯 돌을 먼저 이으세요. 동점은 빈자리예요.')
-}
 if(k===1){
 n=6;let pos=[30,5],walls=new Map(),dest=null,msg='',stars=[8,15,20,27];
 const key=(i,j)=>Math.min(i,j)*100+Math.max(i,j),free=i=>near(i).filter(j=>!walls.has(key(i,j)));
@@ -115,7 +93,7 @@ if(paths.flat().length===n*n&&(k===6||paths.every(complete))){end('스테이지 
 act=v=>{if(v==='undo'&&history.length){paths=JSON.parse(history.pop());active=k===6?0:-1;mark=''}
 if(v==='hint'){paths=k===6?[[path[0]]]:sets.map(()=>[]);history=[];active=0;mark='첫 길을 표시했어요';paths[0]=(k===6?path:sets[0]).slice(0,k===6?4:sets[0].length)}
 if(v==='clear')reset();if(v==='next'){level++;make()}if(typeof v==='number')move(v,true)};
-function track(e,start){let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tiles button');if(!el||!box.contains(el))return;let i=+el.dataset.act;if(!start&&paths[active]?.at(-1)===i)return;move(i,start);draw()}
+function track(e,start){if(done)return;let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tiles button');if(!el||!box.contains(el))return;let i=+el.dataset.act;if(!start&&paths[active]?.at(-1)===i)return;move(i,start);draw()}
 box.onpointerdown=e=>{if(e.target.closest('.tiles button')){drag=true;box.setPointerCapture(e.pointerId);track(e,true)}};
 box.onpointermove=e=>{if(drag)track(e,false)};box.onpointerup=box.onpointercancel=()=>drag=false;
 const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#ff82ad','#80baff'];
