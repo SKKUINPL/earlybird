@@ -1,0 +1,2259 @@
+const icons = {
+  Gamepad2:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gamepad2 lucide-gamepad-2" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"></line><line x1="8" x2="8" y1="9" y2="13"></line><line x1="15" x2="15.01" y1="12" y2="12"></line><line x1="18" x2="18.01" y1="10" y2="10"></line><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg>',
+  House:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>',
+  Heart:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>',
+  History:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>',
+  Search:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>',
+  Volume2:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2 lucide-volume-2" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></svg>',
+  VolumeX:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><line x1="22" x2="16" y1="9" y2="15"></line><line x1="16" x2="22" y1="9" y2="15"></line></svg>',
+  User: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+  Users:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>',
+  Swords:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-swords" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" x2="19" y1="19" y2="13"></line><line x1="16" x2="20" y1="16" y2="20"></line><line x1="19" x2="21" y1="21" y2="19"></line><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline><line x1="5" x2="9" y1="14" y2="18"></line><line x1="7" x2="4" y1="17" y2="20"></line><line x1="3" x2="5" y1="19" y2="21"></line></svg>',
+  Brain:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain" aria-hidden="true"><path d="M12 18V5"></path><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"></path><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"></path><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"></path><path d="M18 18a4 4 0 0 0 2-7.464"></path><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"></path><path d="M6 18a4 4 0 0 1-2-7.464"></path><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"></path></svg>',
+  Zap: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"></path></svg>',
+  Dices:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dices" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"></rect><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"></path><path d="M6 18h.01"></path><path d="M10 14h.01"></path><path d="M15 6h.01"></path><path d="M18 9h.01"></path></svg>',
+  LayoutGrid:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>',
+  Play: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>',
+  X: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>',
+  ChevronRight:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',
+  ChevronLeft:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',
+  ChevronDown:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>',
+  Timer:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>',
+  Share2:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-share2 lucide-share-2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line></svg>',
+  RotateCcw:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>',
+  Copy: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>',
+  Star: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></svg>',
+  Trophy:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trophy" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"></path><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"></path><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"></path><path d="M4 22h16"></path><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"></path><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"></path></svg>',
+  Target:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
+  Shuffle:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shuffle" aria-hidden="true"><path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"></path><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"></path><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path></svg>',
+  Flame:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>',
+  Ghost:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ghost" aria-hidden="true"><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path></svg>',
+  Puzzle:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-puzzle" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"></path></svg>',
+  Clock3:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3 lucide-clock-3" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6h4"></path></svg>',
+  Check:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
+  Grid2X2:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grid2x2 lucide-grid-2x2" aria-hidden="true"><path d="M12 3v18"></path><path d="M3 12h18"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>',
+  Globe:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>',
+  ArrowLeft:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>',
+};
+const $ = (s) => document.querySelector(s),
+  app = $("#app"),
+  I = (k) => icons[k],
+  A = (n) => Array.from({ length: n }, (_, i) => i),
+  esc = (s) =>
+    String(s)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;"),
+  uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,"0")).join(""),
+  get = (k, d) => JSON.parse(localStorage.getItem(k) || "null") ?? d,
+  save = (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  user = get("id", uid()),
+  day = () => Math.floor((Date.now() + 32400000) / 86400000);
+save("id", user);
+const cats = ["전체", "싱글 게임", "심리 1대1", "피지컬 1대1", "두뇌 1대1"],
+  ci = ["LayoutGrid", "Gamepad2", "Swords", "Zap", "Brain"];
+const names =
+  "대한민국 평균인 찾기|인간 GPS|취향 DNA|절대 누르지 마세요|눈대중 올림픽|인간의 욕심|지역 대항전|오늘의 소수파|가짜 인간 찾기|10초의 인생|기억력 경매|전국민 줄다리기|가격 감각 테스트|인간 시계|세상에서 가장 외로운 선택|모두의 생명체|인터넷 땅따먹기|인류 평균 얼굴|전 국민 운전대|50%를 피하라|돌멩이 키우기|100만 층 엘리베이터|끝없는 그림|인류의 마지막 한마디|대한민국 눈치게임|독이 든 와인|100원 전쟁|거짓말 탐지기|배신의 버튼|폭탄 돌리기|상대의 생각 읽기|마지막 한 발|욕심의 탑|금고 도둑|함정 설계자|너는 나를 얼마나 잘 알아?|배신의 계단|서부의 결투|클릭 줄다리기|인간 스톱워치|눈대중 대결|커서 술래잡기|흔들리는 다리|동체시력 대결|리듬 복사|선 넘지 마세요|반대로 하세요|기억력 폭탄|땅따먹기|미로 설계 대결|숫자 훔치기|단어 지뢰|그림 이어 그리기|보이지 않는 추격자|가짜 그림 찾기|기억력 도둑|시간 경매|제한된 시야".split(
+    "|",
+  );
+const art = [
+  30, 33, 24, 6, 12, 21, 34, 26, 22, 15, 19, 48, 32, 0, 17, 7, 11, 36, 54, 39,
+  18, 29, 23, 46, 28, 1, 3, 35, 25, 8, 5, 41, 44, 16, 20, 10, 58, 13, 2, 47, 52,
+  49, 37, 59, 31, 40, 14, 38, 57, 9, 42, 43, 53, 4, 50, 56, 27, 55,
+];
+const cat = (i) => (i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
+  order = [
+    13,
+    25,
+    38,
+    26,
+    53,
+    20,
+    37,
+    2,
+    3,
+    49,
+    ...A(58).filter((i) => ![13, 25, 38, 26, 53, 20, 37, 2, 3, 49].includes(i)),
+  ];
+let nav = 0,
+  filter = 0,
+  sort = 0,
+  q = "",
+  slide = 0,
+  favs = get("fav", []),
+  recent = get("recent", []),
+  sound = get("sound", true),
+  audio,
+  gen = 0,
+  g,
+  room,
+  me,
+  seed,
+  nicks,
+  step,
+  info;
+function tone(f = 540, t = 0.06) {
+  if (!sound) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume();
+    let o = audio.createOscillator(),
+      a = audio.createGain();
+    a.gain.value = 0.04;
+    o.frequency.value = f;
+    o.connect(a);
+    a.connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + t);
+  } catch {}
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("button")) tone();
+});
+const logo =
+  '<svg width="39" height="32" viewBox="0 0 13 10" fill="currentColor"><path fill-rule="evenodd" d="M2 1h2V0h1v1h3V0h1v1h2v1h1v2h1v5h-1v1h-2V9H9V8H4v1H3v1H1V9H0V4h1V2h1z M3 3v1H2v1h1v1h1V5h1V4H4V3z M8 5v1h1V5z M10 3v1h1V3z"/></svg>';
+function header() {
+  return (
+    '<header><div class="wrap bar"><button class="logo" onclick="home(0)">' +
+    logo +
+    "한판각</button><nav>" +
+    ["게임 홈", "즐겨찾기", "최근 플레이"]
+      .map(
+        (v, i) =>
+          '<button class="' +
+          (i == nav ? "on" : "") +
+          '" onclick="home(' +
+          i +
+          ')">' +
+          I(["House", "Heart", "History"][i]) +
+          v +
+          "</button>",
+      )
+      .join("") +
+    "</nav><label>" +
+    I("Search") +
+    '<input placeholder="게임 검색" aria-label="게임 검색" value="' +
+    esc(q) +
+    '" oninput="search(this.value)"></label><button class="mute" aria-label="소리 전환" onclick="sound=!sound;save(\'sound\',sound);this.innerHTML=I(sound?\'Volume2\':\'VolumeX\')">' +
+    I(sound ? "Volume2" : "VolumeX") +
+    "</button></div></header>"
+  );
+}
+function home(n = nav) {
+  gen++;
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  nav = n;
+  filter = 0;
+  q = "";
+  sort = 0;
+  app.innerHTML =
+    header() +
+    '<div class="wrap"><div id="hero"></div><section id="catalog"></section></div>';
+  hero();
+  catalog();
+  scrollTo(0, 0);
+}
+function search(v) {
+  if (!$("#catalog")) {
+    home(0);
+    $("label input").value = v;
+    $("label input").focus();
+  }
+  q = v;
+  hero();
+  catalog();
+}
+function hero() {
+  let i = [41, 26, 4][slide];
+  $("#hero").innerHTML =
+    nav || q
+      ? ""
+      : '<div class="hero hero' +
+        slide +
+        '"><div class="tag">' +
+        I("Flame") +
+        " 오늘의 추천</div><h1>" +
+        names[i] +
+        "</h1><p>" +
+        [
+          "잡거나, 도망치거나! 친구와 벌이는 추격전",
+          "100개의 코인으로 펼치는 5라운드 심리전",
+          "내 눈은 얼마나 정확할까? 감각에 도전해 봐!",
+        ][slide] +
+        '</p><button class="start" onclick="openGame(' +
+        i +
+        ')">' +
+        I("Play") +
+        ' 바로 플레이</button><div class="dots">' +
+        A(3)
+          .map(
+            (j) =>
+              '<button aria-label="추천 ' +
+              (j + 1) +
+              '" onclick="slide=' +
+              j +
+              ';hero()" class="' +
+              (j == slide ? "selected" : "") +
+              '"></button>',
+          )
+          .join("") +
+        '</div><div class="switch">' +
+        [-1, 1]
+          .map(
+            (j) =>
+              '<button aria-label="추천 전환" onclick="slide=(slide+3+' +
+              j +
+              ')%3;hero()">' +
+              I(j < 0 ? "ChevronLeft" : "ChevronRight") +
+              "</button>",
+          )
+          .join("") +
+        "</div></div>";
+}
+function fav(i) {
+  favs = favs.includes(i) ? favs.filter((v) => v != i) : [i, ...favs];
+  save("fav", favs);
+  catalog();
+}
+function catalog() {
+  let ids = [order, favs, recent][nav].filter(
+    (i) =>
+      (!filter || cat(i) == filter) &&
+      names[i]
+        .replaceAll(" ", "")
+        .toLowerCase()
+        .includes(q.replaceAll(" ", "").toLowerCase()),
+  );
+  if (sort) ids.sort((a, b) => names[a].localeCompare(names[b], "ko"));
+  $("#catalog").innerHTML =
+    '<div class="filters">' +
+    cats
+      .map(
+        (v, i) =>
+          '<button onclick="filter=' +
+          i +
+          ';catalog()" class="' +
+          (filter == i ? "active" : "") +
+          '">' +
+          I(ci[i]) +
+          v +
+          "</button>",
+      )
+      .join("") +
+    '<button class="random" onclick="openGame(' +
+    ids[Math.floor(Math.random() * ids.length)] +
+    ')" ' +
+    (!ids.length ? "disabled" : "") +
+    ">" +
+    I("Shuffle") +
+    ' 랜덤 게임</button></div><div class="heading"><h2>' +
+    (q
+      ? "검색 결과"
+      : nav
+        ? ["", "즐겨찾기", "최근 플레이"][nav]
+        : filter
+          ? cats[filter]
+          : "전체 게임") +
+    " <b>" +
+    ids.length +
+    '</b></h2><button onclick="sort=1-sort;catalog()">' +
+    (sort ? "가나다순" : nav ? "최근순" : "추천순") +
+    I("ChevronDown") +
+    '</button></div><div class="cards">' +
+    ids
+      .map(
+        (i) =>
+          '<article><button class="card" onclick="openGame(' +
+          i +
+          ')"><img src="' +
+          art[i] +
+          '.webp" alt=""><strong>' +
+          names[i] +
+          '</strong><small class="c' +
+          cat(i) +
+          '">' +
+          I(ci[cat(i)]) +
+          cats[cat(i)] +
+          '</small></button><button aria-label="즐겨찾기" class="heart ' +
+          (favs.includes(i) ? "liked" : "") +
+          '" onclick="fav(' +
+          i +
+          ')">' +
+          I("Heart") +
+          "</button></article>",
+      )
+      .join("") +
+    "</div>" +
+    (!ids.length ? '<p class="empty">표시할 게임이 없어요.</p>' : "");
+}
+
+const rules =
+  "참여자들이 더 많이 고른 답을 예측하세요. 동점은 보류!|그림 속 랜드마크가 있는 곳을 세계 좌표판에서 찍으세요.|20문항에 답하고 같은 취향을 가진 참가자를 찾아요.|누군가 누르면 24시간이 다시 시작돼요. 모두가 참을 수 있을까요?|원의 중심과 선의 중점, 각도를 맞혀요.|점수가 사라지기 전에 챙기세요. 3번 도전!|우리 지역을 선택하고 5초간 탭해서 오늘의 영토를 넓혀요.|오늘 투표에서 적은 쪽을 골라 보세요. 내일 결과 공개!|사람의 답과 AI가 쓴 예시를 구별해요.|매번 10초 안에 결정하세요. 어떤 인생이 기다릴까요?|기억할 숫자 개수를 걸고 잠깐 보인 숫자를 복원하세요.|진영을 골라 5초간 줄을 당겨요. 모두의 기록이 합산됩니다.|물건의 가상 판매가를 추측하세요. 오차가 작을수록 고득점!|시간 표시 없이 목표 시간에 멈추세요.|하루 한 번, 100칸 중 나만 선택할 칸을 찾아요. 내일 결과 공개!|먹이고 놀아주며 모두 함께 슬라임을 키워요.|하루 한 칸을 내 색으로 바꿀 수 있어요.|눈과 코, 입의 위치를 찍어 모두의 평균 얼굴을 만들어요.|5초마다 투표로 자동차의 방향을 정해요.|두 팀이 정확히 50%가 되면 라운드가 끝나요.|쓰다듬을수록 돌이 진화해요. 이 기기에 저장됩니다.|다 같이 100만 층까지! 10층마다 보너스가 열려요.|마지막 그림 옆에 내 그림을 이어 붙여요.|한 번에 한 문장만 남아요. 가장 오래 살아남을 문장을 쓰세요.|혼자 고른 숫자 중 가장 작은 수가 승리! 내일 결과 공개.|각자 두 잔에 독을 숨기세요. 상대가 독을 넣은 잔을 마시면 패배! 각자 한 번 감별 가능.|코인 100개로 5판 승부! 더 많이 낸 쪽이 1승, 쓴 코인은 사라져요.|진실 둘과 거짓 하나를 써서 상대를 속이세요.|협력하면 둘 다 3점, 혼자 배신하면 5점, 둘 다 배신하면 1점. 5판 승부!|폭탄을 넘길 때마다 대기 시간이 길어져요. 터질 때 들고 있으면 패배!|서로 숨긴 칸을 찾아요. 3번의 추측 중 가장 가까운 쪽이 승리!|총알 1개로 시작. 공격은 장전을 이기고 방어에 막혀요. 최대 12턴!|5판 중 높은 숫자가 더 많이 이기면 승리. 합계가 100을 넘으면 즉시 탈락!|서로 3자리 암호를 정하고 8턴 안에 푸세요. 같은 위치의 숫자 개수를 알려줘요.|각자 3개 함정을 심어요. 상대의 함정을 피해 위에서 아래로 한 줄에 한 칸씩 이동하세요.|10개 질문에 나의 답과 상대가 고를 답을 입력하세요.|협력하면 둘 다 +3층, 혼자 배신하면 +5층과 상대 −3층, 둘 다 배신하면 −2층. 100층 먼저 도착! 100턴 후에는 높은 쪽이 승리해요.|초록 신호에 가장 빠르게 반응하세요. 미리 누르면 실격!|5초간 더 많이 눌러 줄을 당기세요.|목표 시간에 가깝게 멈추세요.|더 정확하게 원의 중심을 찾아요.|제한 시간 안에 도망가는 고양이를 최대한 많이 잡으세요.|좌우 버튼으로 균형을 잡아요. 오래 버티면 승리!|처음 빛난 공이 어디로 갔을까요? 세 번 추적해요.|각자 만든 박자를 상대가 따라 해요. 간격 오차가 작으면 승리!|100%를 넘지 않게 최대한 늦게 멈추세요.|화살표의 반대 방향을 누르세요. 7번의 속도와 정확도를 겨뤄요.|이전 숫자를 기억하고 한 자리씩 추가하세요. 틀리면 패배!|모서리부터 인접한 칸으로 확장해요. 상대의 길을 막고 더 넓게 차지하세요.|상대의 길을 막는 벽을 8개까지 놓아요. 상대 미로를 더 빨리 탈출하세요.|상대 카드와 내 카드를 3번씩 교환해 합계를 30에 가깝게 만드세요.|서로 비밀 단어를 정하고 대화 중 상대가 말하게 유도하세요. 각 6번 발언!|제시어를 그려 상대가 맞히면 둘 다 점수를 얻어요. 번갈아 도전하세요.|박동이 빨라지면 상대가 가까워요. 추격자는 12턴 안에 한 칸 이내로 접근하세요. 역할을 바꿔 재도전해요.|각자 한 칸을 바꿔요. 원본과 비교해 더 빨리 찾으세요.|상대가 하나를 치워요. 잠깐 본 물건 중 사라진 물건을 맞히세요.|계산에 필요한 시간을 입찰하세요. 짧게 부른 쪽이 성공하면 득점, 실패하면 상대 득점!|주변 한 칸만 보이는 미로에서 상대 위치를 먼저 찾아 이동하세요.".split(
+    "|",
+  );
+const panel = () => $(".panel"),
+  btn = (s, c = "") => '<button class="' + c + '">' + s + "</button>",
+  title = (s) => "<h2>" + s + "</h2>",
+  txt = (s) => "<p>" + s + "</p>",
+  show = (s = "") => {
+    panel().innerHTML = DOMPurify.sanitize(s, {
+      FORBID_TAGS: [
+        "style",
+        "iframe",
+        "object",
+        "embed",
+        "math",
+        "foreignObject",
+      ],
+    });
+  },
+  wait = (ms) => {
+    let v = gen;
+    return new Promise((r) =>
+      setTimeout(() => {
+        if (gen === v) r();
+      }, ms),
+    );
+  },
+  now = () => performance.now(),
+  rnd = (n) => Math.floor(Math.random() * n),
+  pick = (a) => a[rnd(a.length)],
+  random = (n) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 4294967296) * n);
+  },
+  shuffle = (a) => {
+    a = [...a];
+    for (let i = a.length - 1; i; i--) {
+      let j = random(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+function choose(s, labels, cols = 0, ms = 0) {
+  let v = gen;
+  show(
+    s +
+      '<div class="' +
+      (cols ? "grid" : "choices") +
+      '" style="grid-template-columns:repeat(' +
+      cols +
+      ',1fr)">' +
+      labels
+        .map((l, i) => btn(l, labels.length == 1 ? "primary" : ""))
+        .join("") +
+      "</div>",
+  );
+  return new Promise((r) => {
+    let id;
+    panel()
+      .querySelectorAll("button")
+      .forEach((b, i) => {
+        b.onclick = () => {
+          clearTimeout(id);
+          if (gen === v) r(i);
+        };
+      });
+    if (ms)
+      id = setTimeout(() => {
+        if (v === gen) r(-1);
+      }, ms);
+  });
+}
+const next = (s, l = "계속") => choose(s, [l]),
+  grid = (s, n, fn = (i) => i + 1) => choose(s, A(n * n).map(fn), n);
+function input(s, hint = "", min = null, max = 100, ms = 0) {
+  let v = gen;
+  show(
+    s +
+      '<form><input autocomplete="off" maxlength="70" required placeholder="' +
+      esc(hint) +
+      '" ' +
+      (min == null ? "" : 'type="number" min="' + min + '" max="' + max + '"') +
+      '><br><br><button class="primary">확인</button></form>',
+  );
+  let el = $("form input");
+  el.focus();
+  return new Promise((r) => {
+    let t;
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      if (el.value.trim() && v === gen) {
+        clearTimeout(t);
+        r(min == null ? el.value.trim() : +el.value);
+      }
+    };
+    if (ms)
+      t = setTimeout(() => {
+        if (v === gen) r(null);
+      }, ms);
+  });
+}
+function point(s, html = "", ratio = 1.5) {
+  show(
+    s +
+      '<div class="field" style="aspect-ratio:' +
+      ratio +
+      '">' +
+      html +
+      "</div>",
+  );
+  let box = $(".field");
+  return new Promise(
+    (r) =>
+      (box.onpointerdown = (e) => {
+        let b = box.getBoundingClientRect();
+        r([(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]);
+      }),
+  );
+}
+async function api(channel, slot, payload, match) {
+  let v = gen;
+  for (;;) {
+    try {
+      let res = await fetch("/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel, slot, payload, match }),
+      });
+      if (v !== gen) return new Promise(() => {});
+      if (res.ok) return await res.json();
+    } catch {}
+    if (v !== gen) return new Promise(() => {});
+    show(txt("연결을 다시 시도하고 있어요…"));
+    await wait(2000);
+  }
+}
+function openGame(i, join = "") {
+  gen++;
+  g = i;
+  room = "";
+  me = -1;
+  info = "";
+  q = "";
+  nicks = ["1P", "2P"];
+  history.replaceState(null, "", "#" + i + (join ? "-" + join : ""));
+  app.innerHTML =
+    header() +
+    '<div class="stage"><div class="row"><button onclick="home()">' +
+    I("ArrowLeft") +
+    " 목록</button><em>" +
+    cats[cat(i)] +
+    '</em><button onclick="openGame(g)">' +
+    I("RotateCcw") +
+    " 처음</button></div><h2>" +
+    names[g] +
+    '</h2><div class="panel"></div></div>';
+  scrollTo(0, 0);
+  panel().innerHTML =
+    '<img alt="" src="' +
+    art[i] +
+    '.webp">' +
+    txt(rules[i]) +
+    (i < 25
+      ? '<button class="primary" onclick="play()">게임 시작</button>'
+      : '<input id="nick" maxlength="12" placeholder="닉네임 (선택)" value="' +
+        esc(get("nick", "")) +
+        '"><div class="choices">' +
+        (join
+          ? '<button class="primary" id="join">초대 방 입장</button>'
+          : '<button class="primary" onclick="play()">한 기기로 둘이</button><button onclick="onlineGame()">온라인 대전 · 초대 및 랜덤 매칭</button>') +
+        "</div>" +
+        txt("온라인 대전은 한판각 온라인 사이트에서 이어집니다."));
+  if (join) $("#join").onclick = () => onlineGame("-" + join);
+}
+async function copy(x, b) {
+  try {
+    await navigator.clipboard.writeText(x);
+    b.textContent = "복사 완료";
+  } catch {
+    prompt("복사할 내용", x);
+  }
+}
+async function connect(id, match = false) {
+  let name = $("#nick")?.value.trim() || get("nick", "");
+  save("nick", name);
+  me = id ? 1 : 0;
+  room = id || uid();
+  show(txt("방을 준비하고 있어요…"));
+  if (match) {
+    show(title("상대 찾는 중…") + txt("같은 게임에 참가한 상대를 기다려요."));
+    while (true) {
+      if ((await api(room)).some((a) => a[0] == "p1")) break;
+      let r = await api("queue" + g, room, undefined, true);
+      if (r.slot) {
+        me = 1;
+        room = r.slot;
+        break;
+      }
+      await api(room, "p0", [name || "1P", ""]);
+      if ((await api(room)).some((a) => a[0] == "p1")) break;
+      await wait(1400);
+    }
+  }
+  let url = location.origin + location.pathname + "#" + g + "-" + room;
+  if (!me && !match) {
+    show(
+      title("친구를 초대하세요") +
+        '<canvas id="qr"></canvas><input readonly value="' +
+        esc(url) +
+        '">' +
+        btn(I("Copy") + " 초대 링크 복사", "primary") +
+        txt("상대가 들어오면 바로 시작해요."),
+    );
+    $(".panel button").onclick = (e) => copy(url, e.currentTarget);
+    if (window.QR) QR.toCanvas($("#qr"), url, { width: 175 });
+    else $("#qr").remove();
+  }
+  let seat = uid(),
+    rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat]);
+  if (me && rows.find((r) => r[0] == "p1")?.[1]?.[1] !== seat) {
+    show(title("이미 두 명이 입장한 방이에요."));
+    return;
+  }
+  while (!["p0", "p1"].every((k) => rows.some((a) => a[0] == k))) {
+    await wait(1100);
+    rows = await api(room);
+  }
+  nicks = [0, 1].map((i) => esc(rows.find((a) => a[0] == "p" + i)[1][0]));
+  play();
+}
+function onlineGame(suffix = "") {
+  location.assign("https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/#" + g + suffix);
+}
+async function play() {
+  if ([0,2,3,6,7,8,11,14,15,16,17,18,19,21,22,23,24].includes(g)) return onlineGame();
+  gen++;
+  recent = [g, ...recent.filter((i) => i != g)];
+  save("recent", recent);
+  if (!room && $("#nick")?.value.trim())
+    nicks[0] = esc($("#nick").value.trim());
+  seed = room ? parseInt(room.slice(0, 8), 16) : rnd(1e9);
+  step = 0;
+  info = "";
+  show(txt("준비 중…"));
+  if (g < 25) await solo();
+  else await duel();
+}
+const who = (i) => "<b>" + nicks[i] + "</b>",
+  score = (a) => who(0) + "　" + a[0] + " : " + a[1] + "　" + who(1);
+async function sync(values) {
+  let key = "s" + step++ + "_",
+    rows = await api(room, key + me, values);
+  show(
+    title("상대방을 기다리는 중…") + txt("두 사람의 선택이 끝나면 공개돼요."),
+  );
+  while (![0, 1].every((i) => rows.some((a) => a[0] == key + i))) {
+    await wait(750);
+    rows = await api(room);
+  }
+  return [0, 1].map((i) => rows.find((a) => a[0] == key + i)[1]);
+}
+async function turn(i, fn, secret = true) {
+  if (room) {
+    let val = me === i ? await fn(i) : null;
+    return (await sync(val))[i];
+  }
+  if (secret)
+    await next(
+      title(who(i) + " 차례") +
+        txt(info) +
+        txt("화면을 넘긴 뒤 준비를 눌러 주세요."),
+      "준비 완료",
+    );
+  return fn(i);
+}
+async function both(fn) {
+  if (room) return sync(await fn(me));
+  return [await turn(0, fn), await turn(1, fn)];
+}
+function end(message, sub = "") {
+  tone(820, 0.2);
+  let records = get("results", {});
+  records[g] = [message, sub]
+    .join(" ")
+    .replace(/<[^>]*>/g, " ")
+    .slice(0, 240);
+  save("results", records);
+  show(
+    I("Trophy") +
+      title(message) +
+      txt(sub) +
+      '<div class="choices"><button class="primary" id="again">' +
+      I("RotateCcw") +
+      " " +
+      (room ? "재대결" : "한 판 더") +
+      '</button><button id="share">' +
+      I("Share2") +
+      ' 결과 공유</button><button id="saveimg">결과 이미지 저장</button><button id="exit">목록</button></div>',
+  );
+  $("#exit").onclick = () => home();
+  $("#saveimg").onclick = () => resultImage(records[g]);
+  $("#again").onclick = () => {
+    if (!room) play();
+    else {
+      room =
+        room.slice(0, 24) +
+        ((parseInt(room.slice(-8), 16) + 1) >>> 0)
+          .toString(16)
+          .padStart(8, "0");
+      play();
+    }
+  };
+  $("#share").onclick = (e) =>
+    copy(
+      names[g] +
+        " · " +
+        records[g] +
+        "\n" +
+        location.origin +
+        location.pathname +
+        "#" +
+        g,
+      e.currentTarget,
+    );
+}
+function finish(a, sub = "") {
+  let w = a[0] == a[1] ? -1 : +(a[1] > a[0]);
+  let stats = get("stats" + g, [0, 0, 0]);
+  if (!room || !get("seen" + room, false)) {
+    stats[w + 1]++;
+    save("stats" + g, stats);
+    if (room) save("seen" + room, true);
+  }
+  end(
+    w < 0 ? "무승부" : who(w) + " 승리!",
+    score(a) +
+      "\n" +
+      sub +
+      "\n이 기기 누적 · 1P " +
+      stats[1] +
+      "승 / 2P " +
+      stats[2] +
+      "승 / 무승부 " +
+      stats[0],
+  );
+}
+
+const qs =
+  "짜장면 짬뽕|산 바다|여름 겨울|과거 미래|사랑 돈|아침 저녁|문자 통화|고양이 강아지|계획 즉흥|치킨 피자|단맛 짠맛|여행 집콕|커피 차|평생무료택시 평생무료배달|투명인간 순간이동|영화 드라마|눈 비|민초 반민초|번지점프 스카이다이빙|초능력 100억원"
+    .split("|")
+    .map((x) => x.split(" "));
+const sum = (a) => a.reduce((s, x) => s + x, 0),
+  count = (a, x) => a.filter((v) => v === x).length,
+  dist = (a, b, n) =>
+    Math.abs((a % n) - (b % n)) +
+    Math.abs(Math.floor(a / n) - Math.floor(b / n)),
+  num = (n) => A(n).map((i) => i + 1),
+  pct = (x) => Math.round(100 * x) + "%",
+  last = (a) => a[a.length - 1],
+  elapsed = (t) =>
+    Math.floor(t / 3600000) +
+    "시간 " +
+    (Math.floor(t / 60000) % 60) +
+    "분 " +
+    (Math.floor(t / 1000) % 60) +
+    "초";
+async function tap(label) {
+  let n = 0;
+  show(
+    title(label) +
+      '<b id="left">5.0</b><progress max="80" value="0"></progress>' +
+      btn("탭! 0", "big primary"),
+  );
+  let start = now();
+  $(".big").onpointerdown = () => {
+    $(".big").innerText = "탭! " + ++n;
+    $("progress").value = n;
+  };
+  while (now() - start < 5000) {
+    $("#left").innerText = ((5000 - now() + start) / 1000).toFixed(1);
+    await wait(50);
+  }
+  return n;
+}
+async function stopwatch(t) {
+  await next(
+    title(t + "초 맞추기") + txt("시작을 누른 순간부터 시간을 세세요."),
+    "시작",
+  );
+  let start = now();
+  await choose(title(t + "초가 되면"), ["멈춰!"], 0, 30000);
+  return Math.round(now() - start);
+}
+async function aim(type = 0) {
+  let x = 0.32 + Math.random() * 0.36,
+    y = 0.32 + Math.random() * 0.36,
+    angle = 25 + rnd(125),
+    shape =
+      type == 2
+        ? '<div style="position:absolute;bottom:50%;left:50%;width:40%;height:3px;background:#fff"></div>'
+        : '<div style="position:absolute;left:' +
+          pct(x - 0.28) +
+          ";top:" +
+          pct(y - (type ? 0 : 0.28)) +
+          ";width:56%;height:" +
+          (type ? "3px" : "56%") +
+          ';border:2px solid #bcff48;border-radius:50%"></div>',
+    [u, v] = await point(
+      title(["원 중심 찍기", "선의 중점 찍기", angle + "° 지점 찍기"][type]) +
+        txt(
+          type == 2
+            ? "오른쪽 선부터 반시계 방향으로 재세요."
+            : "오차가 적을수록 고득점!",
+        ),
+      shape,
+      1,
+    );
+  return Math.max(
+    0,
+    100 -
+      Math.round(
+        type == 2
+          ? Math.abs(angle - (Math.atan2(0.5 - v, u - 0.5) * 180) / Math.PI)
+          : Math.hypot(x - u, y - v) * 350,
+      ),
+  );
+}
+async function draw(s) {
+  show(
+    s +
+      '<canvas width="360" height="220"></canvas><div class="choices">' +
+      btn("지우기") +
+      btn("완성", "primary") +
+      "</div>",
+  );
+  let c = $("canvas"),
+    ctx = c.getContext("2d"),
+    p = [],
+    down = false;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  function move(e, first) {
+    if (p.length >= 680) return;
+    let b = c.getBoundingClientRect(),
+      x = Math.round(((e.clientX - b.left) * 360) / b.width),
+      y = Math.round(((e.clientY - b.top) * 220) / b.height);
+    p.push([x, y, +first]);
+    if (first) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+  c.onpointerdown = (e) => {
+    c.setPointerCapture(e.pointerId);
+    down = true;
+    move(e, true);
+  };
+  c.onpointermove = (e) => {
+    if (down) move(e, false);
+  };
+  c.onpointerup = c.onpointercancel = () => (down = false);
+  $(".choices button").onclick = () => {
+    ctx.clearRect(0, 0, 360, 220);
+    p = [];
+  };
+  return new Promise(
+    (r) =>
+      ($(".primary").onclick = () => {
+        if (p.length) r(p);
+      }),
+  );
+}
+const sketch = (p) =>
+  '<svg viewBox="0 0 360 220" style="width:100%;max-width:360px;background:white"><path fill="none" stroke="black" stroke-width="4" stroke-linecap="round" d="' +
+  p.map(([x, y, m]) => (m ? "M" : "L") + +x + " " + +y).join("") +
+  '"/></svg>';
+async function solo() {
+  let d = day(),
+    ch = "game" + g + "_",
+    all = async (k = "", val, slot = user) =>
+      api(ch + k, val === undefined ? undefined : slot, val),
+    values = (rows) => rows.map((a) => a[1]),
+    a = [],
+    n = 0;
+  if (g == 0 || g == 2) {
+    let pool = values((await api("game2_dna")).filter((r) => r[0] != user)),
+      same = pool;
+    if (!g && !pool.length) {
+      await next(
+        title("아직 비교할 응답이 없어요") +
+          txt("오늘은 내 취향 20개로 첫 기준을 만들어 주세요."),
+        "취향 DNA 시작",
+      );
+      openGame(2);
+      return play();
+    }
+    for (let j = 0; j < 20; j++) {
+      let x = await choose(
+        title(j + 1 + " / 20") +
+          txt(
+            g
+              ? "지금까지 같은 답 " + same.length + "명"
+              : "다른 참가자가 더 많이 고른 쪽은?",
+          ),
+        qs[j],
+      );
+      a.push(x);
+      same = same.filter((v) => v[j] == x);
+      if (!g && pool.length) {
+        let c = count(
+          pool.map((v) => v[j]),
+          x,
+        );
+        n += +(2 * c > pool.length);
+        await next(
+          title(
+            2 * c == pool.length
+              ? "동점"
+              : 2 * c > pool.length
+                ? "정답!"
+                : "아쉽네요",
+          ) + txt("같은 선택 " + c + " / " + pool.length + "명"),
+        );
+      }
+    }
+    if (g) await all("dna", a);
+    return end(
+      g
+        ? "취향 DNA · " + a.join("")
+        : pool.length
+          ? n + " / 20개 적중"
+          : "첫 참여자예요!",
+      g
+        ? "비교 대상 " +
+            pool.length +
+            "명 중 완전 일치 " +
+            same.length +
+            "명\n최다 일치 " +
+            Math.max(
+              0,
+              ...pool.map((v) =>
+                count(
+                  v.map((x, i) => x == a[i]),
+                  true,
+                ),
+              ),
+            ) +
+            "개"
+        : "취향 DNA 참여자의 첫 응답을 기준으로 집계해요.",
+    );
+  }
+  if (g == 1) {
+    let locs = shuffle([
+      ["🗼", "도쿄 타워", 140, 36],
+      ["🗽", "자유의 여신상", -74, 41],
+      ["🗿", "이스터섬", -109, -27],
+      ["🕋", "메카", 40, 21],
+      ["🏛️", "아테네", 24, 38],
+      ["🎡", "런던 아이", 0, 51],
+    ]);
+    for (let [pic, name, x, y] of locs.slice(0, 4)) {
+      let [u, v] = await point(
+        title(pic + " " + name) +
+          txt("왼쪽 서경 180° · 중앙 0° · 오른쪽 동경 180°"),
+        '<svg viewBox="0 0 360 180" width="100%" height="100%" style="background:#1a4261"><path fill="#8ab971" d="M12 23L53 17 94 13 125 24 113 42 99 46 98 59 82 65 97 81 90 80 62 66 54 41 38 30 12 32ZM99 79L126 89 146 97 133 118 113 145 105 114 99 95ZM163 56L184 52 215 58 231 80 220 99 207 125 194 123 188 96 165 89ZM171 54L174 38 193 30 204 20 241 16 311 15 359 23 320 37 309 57 293 67 284 86 273 68 257 82 247 65 233 74 217 54 197 45ZM293 112L328 102 335 126 319 133 294 125ZM119 13L156 10 141 30 126 28Z"/><path stroke="#fff5" stroke-width=".6" d="M180 0V180M0 90H360M90 0V180M270 0V180M0 45H360M0 135H360"/></svg>',
+        2,
+      );
+      let rad = Math.PI / 180,
+        lat = 90 - 180 * v,
+        km = Math.round(
+          6371 *
+            Math.acos(
+              Math.min(
+                1,
+                Math.sin(y * rad) * Math.sin(lat * rad) +
+                  Math.cos(y * rad) *
+                    Math.cos(lat * rad) *
+                    Math.cos((u * 360 - 180 - x) * rad),
+              ),
+            ),
+        );
+      n += km;
+      $(".field").insertAdjacentHTML(
+        "beforeend",
+        '<span style="left:' +
+          pct(u) +
+          ";top:" +
+          pct(v) +
+          '">🔴</span><span style="left:' +
+          pct((x + 180) / 360) +
+          ";top:" +
+          pct((90 - y) / 180) +
+          '">🏁</span>',
+      );
+      panel().insertAdjacentHTML("beforeend", txt("오차 " + km + " km"));
+      await wait(1700);
+    }
+    return end("평균 오차 " + Math.round(n / 4) + " km");
+  }
+  if (g == 3) {
+    let rows = await all();
+    if (!rows.length) rows = await all("", 0, "start");
+    let start = last(rows)[2],
+      remaining = () => 86400000 - Date.now() + start;
+    show(
+      title("절대 누르지 마세요") +
+        '<h2 id="ticker"></h2>' +
+        btn("누르지 마세요", "red big") +
+        txt("누적 초기화 " + (rows.length - 1) + "회"),
+    );
+    let pressed = false;
+    $(".big").onclick = () => (pressed = true);
+    for (let j = 0; !pressed; j++) {
+      if (remaining() <= 0)
+        return end("🌌 24시간 성공!", "숨겨진 별의 주인공은 여러분입니다.");
+      $("#ticker").textContent = elapsed(remaining());
+      await wait(500);
+      if (j % 8 == 7) start = last(await all())[2];
+    }
+    await all("", 1, uid());
+    return end("다시 24시간!", "모두의 타이머를 초기화했어요.");
+  }
+  if (g == 4) {
+    for (let i = 0; i < 3; i++) a.push(await aim(i));
+    return end(sum(a) + " / 300점", a.join(" · "));
+  }
+  if (g == 5) {
+    for (let j = 0; j < 3; j++) {
+      await next(title(j + 1 + "번째 도전") + txt("모은 점수 " + n), "시작");
+      let held = false,
+        limit = 8 + rnd(80),
+        v = 0;
+      show(title("언제 멈출까?") + btn("챙기기", "big primary"));
+      $(".big").onclick = () => (held = true);
+      while (!held && v < limit) {
+        $(".big").innerText = ++v * 10 + "점 챙기기";
+        await wait(100);
+      }
+      if (held) n += v * 10;
+      await next(title(held ? "+" + v * 10 + "점" : "파산! 0점"));
+    }
+    return end(n + "점 획득");
+  }
+  if (g == 6 || g == 11) {
+    let teams =
+        g == 6
+          ? "서울 경기 인천 강원 충청 영남 호남 제주".split(" ")
+          : ["🔴 레드", "🔵 블루"],
+      t = await choose(title("오늘의 진영 선택"), teams),
+      v = await tap(teams[t]);
+    let rows = values(await all(d, [t, v], uid())),
+      scores = teams.map((s, i) =>
+        sum(rows.filter((x) => x[0] == i).map((x) => x[1])),
+      );
+    return end(
+      teams[t] + " +" + v,
+      teams
+        .map(
+          (s, i) =>
+            s +
+            "　" +
+            scores[i] +
+            "점 · " +
+            pct(scores[i] / (sum(scores) || 1)),
+        )
+        .join("\n"),
+    );
+  }
+  if ([7, 14, 24].includes(g)) {
+    let previous = await all(d - 1),
+      rows = await all(d),
+      mine = rows.find((r) => r[0] == user),
+      options = g == 7 ? qs[d % 20] : num(100),
+      res = (rows, final) => {
+        let xs = values(rows),
+          m = rows.find((r) => r[0] == user)?.[1],
+          win = A(options.length).filter((i) =>
+            g == 7 ? count(xs, i) < xs.length / 2 : count(xs, i) == 1,
+          );
+        if (g == 24) win = win.slice(0, 1);
+        return (
+          (final ? "어제" : "현재") +
+          " " +
+          xs.length +
+          "명 · " +
+          (m == null
+            ? "미참여"
+            : (g == 7 ? (final ? qs[(d - 1) % 20] : options)[m] : m + 1) +
+              " 선택 · " +
+              (win.includes(m) ? "승리" : "미승리")) +
+          (g == 7
+            ? " (" + count(xs, 0) + " : " + count(xs, 1) + ")"
+            : "\n당첨 번호 " + (win.map((i) => i + 1).join(", ") || "없음"))
+        );
+      };
+    if (!mine)
+      rows = await all(
+        d,
+        await choose(
+          title("오늘의 선택") + txt(rules[g]),
+          options,
+          g == 7 ? 0 : 10,
+        ),
+      );
+    return end(
+      "오늘 참여 완료",
+      res(rows, false) + "\n한국 자정 마감\n" + res(previous, true),
+    );
+  }
+  if (g == 8) {
+    let samples = values((await all()).filter((r) => r[0] != user)),
+      question = "오늘 기분을 한 문장으로 표현한다면?",
+      answer = await input(title(question), "내 답변 남기기");
+    await all("", answer);
+    if (!samples.length)
+      return end(
+        "첫 답변을 남겼어요!",
+        "다른 참가자의 답변이 모이면 구별 게임을 할 수 있어요.",
+      );
+    let x = rnd(2),
+      opts = [
+        esc(pick(samples)),
+        pick([
+          "배터리 12%인데 갈 길은 아직 멀다.",
+          "어제보다 커피 한 잔만큼 괜찮아.",
+          "하늘은 맑은데 머릿속은 안개야.",
+        ]),
+      ];
+    if (!x) opts.reverse();
+    return end(
+      (await choose(title("AI가 쓴 문장은?"), opts)) === x
+        ? "정답!"
+        : "아쉬워요",
+      opts[x],
+    );
+  }
+  if (g == 9) {
+    let stats = [0, 0, 0];
+    for (let s of [
+      "첫 월급|저축|여행|가족 선물",
+      "토요일|부업|등산|친구 만나기",
+      "새 직장|연봉|워라밸|동료",
+      "휴가|투자 공부|세계 일주|동창회",
+      "은퇴 후|창업|산책|봉사",
+    ]) {
+      let [h, ...opts] = s.split("|"),
+        x = await choose(
+          title(h) + txt("10초 안에 선택 · 미선택 시 무작위"),
+          opts,
+          0,
+          10000,
+        );
+      stats[x < 0 ? rnd(3) : x]++;
+    }
+    return end(
+      ["자산가", "자유로운 여행자", "인맥왕"][
+        stats.indexOf(Math.max(...stats))
+      ],
+      "자산 · 자유 · 관계\n" + stats.join(" · "),
+    );
+  }
+  if (g == 10) {
+    let k = await input(title("몇 자리까지 기억하나요?"), "3~15", 3, 15),
+      v = A(k)
+        .map(() => rnd(10))
+        .join("");
+    show(title(v));
+    await wait(1800);
+    return end(
+      (await input(title("숫자를 복원하세요"))) == v ? k * 100 + "점" : "실패!",
+      v,
+    );
+  }
+  if (g == 12) {
+    for (let [p, c] of shuffle([
+      ["🍰 조각 케이크", 6500],
+      ["🍕 피자", 22900],
+      ["🧢 모자", 19900],
+      ["🍜 라면", 1200],
+      ["🧸 인형", 15900],
+    ])) {
+      let x = await input(title(p), "가상 판매가 (원)", 0, 999999);
+      a.push(Math.abs(x - c) / c);
+      await next(title(c + "원") + txt("오차 " + pct(last(a))));
+    }
+    return end("평균 오차 " + pct(sum(a) / 5));
+  }
+  if (g == 13) {
+    let t = pick([5, 10, 15]),
+      x = await stopwatch(t);
+    return end(
+      x / 1000 + "초",
+      "목표 " + t + "초 · 오차 " + Math.abs(x - 1000 * t) + "ms",
+    );
+  }
+  if (g == 15) {
+    let rows = values(await all());
+    for (;;) {
+      let size = 50 + Math.min(160, rows.length * 4),
+        food = Math.max(
+          0,
+          Math.min(100, 50 + sum(rows.map((v) => (v ? -8 : 12)))),
+        ),
+        x = await choose(
+          '<img style="width:' +
+            size +
+            'px" src="7.webp">' +
+            title("슬라임 Lv." + (1 + Math.floor(rows.length / 8))) +
+            txt(
+              "포만감 " +
+                food +
+                "% · " +
+                (food > 85
+                  ? "배불러요!"
+                  : food < 25
+                    ? "배고파요!"
+                    : "행복해요!"),
+            ),
+          ["먹이 주기", "놀아주기", "마치기"],
+        );
+      if (x == 2) return end("다음에 또 만나요!");
+      rows = values(await all("", x, uid()));
+    }
+  }
+  if (g == 16) {
+    let colors = ["🟩", "🟪", "🟦", "🟥", "🟨"],
+      rows = await all(),
+      board = () =>
+        A(100).map(
+          (i) => colors[rows.findLast((r) => r[1][0] == i)?.[1][1]] || "·",
+        );
+    if (!rows.some((r) => r[0] == user + d)) {
+      let c = await choose(title("내 색상"), colors),
+        x = await choose(title("한 칸을 선택하세요"), board(), 10);
+      rows = await all("", [x, c], user + d);
+    }
+    await choose(
+      title("오늘의 지도") + txt("내일 또 한 칸! 아무 칸을 눌러 종료"),
+      board(),
+      10,
+    );
+    return end("오늘 점령 완료");
+  }
+  if (g == 17) {
+    for (let part of ["왼쪽 눈", "오른쪽 눈", "코", "입"])
+      a.push(
+        await point(
+          title(part + " 위치를 찍어 주세요"),
+          '<div style="background:#fcd572;border-radius:50%;height:100%"></div>',
+          1,
+        ),
+      );
+    let r = values(await all("", a));
+    await point(
+      title(r.length + "명의 평균 얼굴") + txt("얼굴을 눌러 마치기"),
+      '<div style="background:#fcd572;border-radius:50%;height:100%">' +
+        ["👁", "👁", "👃", "👄"]
+          .map(
+            (v, i) =>
+              '<span style="left:' +
+              pct(sum(r.map((x) => x[i][0])) / r.length) +
+              ";top:" +
+              pct(sum(r.map((x) => x[i][1])) / r.length) +
+              '">' +
+              v +
+              "</span>",
+          )
+          .join("") +
+        "</div>",
+      1,
+    );
+    return end("얼굴 완성!");
+  }
+  if (g == 18) {
+    let rows = await all();
+    for (let j = 0; j < 5; j++) {
+      let t = Math.floor(Date.now() / 5000),
+        pos = 2;
+      for (let z of new Set(rows.map((x) => x[1][0]))) {
+        if (z < t)
+          pos = Math.min(
+            4,
+            Math.max(
+              0,
+              pos +
+                Math.sign(
+                  sum(rows.filter((r) => r[1][0] == z).map((r) => r[1][1])),
+                ),
+            ),
+          );
+      }
+      let x = await choose(
+        title("공동 주행 " + (j + 1) + " / 5") +
+          title(
+            A(5)
+              .map((i) => (i == pos ? "🚘" : "⬛"))
+              .join(""),
+          ) +
+          txt("5초마다 다수결로 이동해요."),
+        ["왼쪽", "직진", "오른쪽"],
+        0,
+        5000 - (Date.now() % 5000),
+      );
+      if (x >= 0) await all("", [t, x - 1], user + t);
+      show(txt("다음 신호 대기 중…"));
+      await wait(Math.max(20, (t + 1) * 5000 - Date.now()));
+      rows = await all();
+    }
+    return end("주행 완료", rows.length + "표 참여");
+  }
+  if (g == 19) {
+    let r = values(
+        await all(
+          "",
+          await choose(title("절반을 피하세요"), ["🔴", "🔵"]),
+          uid(),
+        ),
+      ),
+      s = 0;
+    let start = 0;
+    for (let [i, v] of r.entries()) {
+      s += v ? 1 : -1;
+      if (!s && i < r.length - 1) start = i + 1;
+    }
+    return end(
+      s ? "생존!" : "정확히 50% · 라운드 종료",
+      count(r.slice(start), 0) + " : " + count(r.slice(start), 1),
+    );
+  }
+  if (g == 20) {
+    n = get("rock", 0);
+    for (;;) {
+      let k = Math.floor(Math.sqrt(n / 5)),
+        x = await choose(
+          '<img style="filter:hue-rotate(' +
+            k * 49 +
+            'deg)" src="18.webp">' +
+            title(
+              ["조약돌", "새싹돌", "보석돌", "용암돌", "우주돌"][
+                Math.min(k, 4)
+              ] +
+                " Lv." +
+                (k + 1),
+            ) +
+            txt(n + "회 · 다음 진화 " + 5 * (k + 1) ** 2 + "회"),
+          ["쓰다듬기", "마치기"],
+        );
+      if (x) return end("돌멩이 Lv." + (k + 1));
+      save("rock", ++n);
+    }
+  }
+  if (g == 21) {
+    let r = await all();
+    while (r.length < 1000000) {
+      if (
+        await choose(
+          title("🛗 " + r.length + "층") +
+            txt(
+              r.length && r.length % 10 == 0
+                ? "🎉 보너스! 한 번에 세 층"
+                : "다음 이벤트까지 " + (10 - (r.length % 10)) + "층",
+            ),
+          ["올라가기", "마치기"],
+        )
+      )
+        break;
+      let k = r.length && r.length % 10 == 0 ? 3 : 1;
+      while (k--) r = await all("", 1, uid());
+    }
+    return end(r.length + "층 도착");
+  }
+  if (g == 22) {
+    let r = await all(),
+      p = await draw(
+        (r.length ? sketch(last(r)[1]) : "") + txt("아래에 이어 그려주세요."),
+      );
+    await all("", p, uid());
+    await next((r.length ? sketch(last(r)[1]) : "") + sketch(p));
+    return end("그림을 이었어요!");
+  }
+  if (g == 23) {
+    let r = await all(),
+      record = 0,
+      owner = "";
+    r.forEach((x, i) => {
+      let dt = (r[i + 1]?.[2] || Date.now()) - x[2];
+      if (dt > record) {
+        record = dt;
+        owner = x[1];
+      }
+    });
+    let s = await input(
+      title(esc(last(r)?.[1] || "첫 문장을 남겨주세요")) +
+        txt("최장 기록 " + elapsed(record) + " · " + esc(owner)),
+      "공개 문장 입력",
+    );
+    await all("", s, uid());
+    return end(esc(s), "새로운 마지막 한마디");
+  }
+}
+
+const sides = [0, 1],
+  winner = (i) => sides.map((j) => +(j === i)),
+  winnerText = (i) => who(i) + " 승리!",
+  compare = (a, low = false) =>
+    a[0] == a[1] ? [0, 0] : winner(+(low ? a[1] < a[0] : a[1] > a[0]));
+async function multi(
+  s,
+  n,
+  k,
+  mark = "✦",
+  base = (i) => i + 1,
+  valid = () => true,
+) {
+  let a = [];
+  while (a.length < k) {
+    let x = await choose(
+      title(s) + txt(a.length + " / " + k),
+      A(n).map((i) => (a.includes(i) ? mark : base(i))),
+      n == 12 ? 4 : Math.sqrt(n),
+    );
+    if (valid(x, a) && !a.includes(x)) a.push(x);
+  }
+  return a;
+}
+async function duel() {
+  let pts = [0, 0],
+    r = 0,
+    other = (i) => 1 - i,
+    add = (a) => (pts = pts.map((x, i) => x + a[i])),
+    round = () => title("ROUND " + (r + 1)) + txt(score(pts)),
+    report = async (s) => {
+      info = s;
+      await next(txt(s) + title(score(pts)));
+    };
+  if (g == 25) {
+    let poison = await both((i) =>
+        multi("독을 넣을 두 잔", 12, 2, "☠", (j) => "🍷" + (j + 1)),
+      ),
+      used = [],
+      scan = [1, 1];
+    while (used.length < 12) {
+      let i = used.length % 2,
+        x = await turn(i, async () => {
+          let options = A(12).map((j) =>
+              used.includes(j)
+                ? "×"
+                : poison[i].includes(j)
+                  ? "☠" + (j + 1)
+                  : "🍷" + (j + 1),
+            ),
+            inspect =
+              scan[i] &&
+              (await choose(title("☠는 내가 넣은 독이에요"), [
+                "바로 마시기",
+                "감별 1회 사용",
+              ]));
+          let select = async (s) => {
+            for (;;) {
+              let j = await choose(title(s), options, 4);
+              if (!used.includes(j)) return j;
+            }
+          };
+          if (inspect) {
+            let j = await select("감별할 잔");
+            options[j] = poison[1 - i].includes(j) ? "💀" : "✅";
+          }
+          return [await select("마실 잔을 고르세요"), inspect];
+        });
+      if (x[1]) scan[i] = 0;
+      used.push(x[0]);
+      if (poison[1 - i].includes(x[0]))
+        return finish(winner(1 - i), x[0] + 1 + "번 잔에 독이 있었어요!");
+      await next(title(x[0] + 1 + "번 잔 · 안전!"));
+    }
+    return finish(pts);
+  }
+  if (g == 26 || g == 32) {
+    let cash = [100, 100];
+    for (; r < 5; r++) {
+      let a = await both((i) =>
+        input(
+          round() + title("남은 " + cash[i] + (g == 26 ? " 코인" : "점")),
+          g == 26 ? "입찰액" : "제출할 수",
+          0,
+          g == 26 ? cash[i] : 100,
+        ),
+      );
+      cash = cash.map((v, i) => v - a[i]);
+      if (Math.min(...cash) < 0)
+        return finish(
+          cash.map((v) => +(v >= 0)),
+          "한도 초과 · 잔액 " + cash.join(" / "),
+        );
+      add(compare(a));
+      await report("제출 " + a.join(" : ") + "\n잔액 " + cash.join(" : "));
+      if (Math.max(...pts) >= 3) break;
+    }
+    return finish(pts);
+  }
+  if (g == 27) {
+    let a = await both(async (i) => {
+        let opts = [];
+        for (let k of num(3))
+          opts.push(
+            esc(
+              await input(
+                title(k + "번째 문장") +
+                  txt("진실 둘과 거짓 하나를 작성하세요."),
+              ),
+            ),
+          );
+        return [opts, await choose(title("내 거짓말은?"), opts)];
+      }),
+      b = await both((i) => choose(title("상대의 거짓말은?"), a[1 - i][0]));
+    return finish(
+      b.map((x, i) => +(x == a[1 - i][1])),
+      a.map((v) => v[0][v[1]]).join(" / "),
+    );
+  }
+  if (g == 28 || g == 36) {
+    let stairs = g == 36;
+    while (stairs ? Math.max(...pts) < 100 : r < 5) {
+      let opts = ["협력", "배신"],
+        a = await both(() => choose(round() + txt(rules[g]), opts));
+      add(
+        a.map((x, i) =>
+          x
+            ? a[1 - i]
+              ? stairs
+                ? -2
+                : 1
+              : 5
+            : a[1 - i]
+              ? stairs
+                ? -3
+                : 0
+              : 3,
+        ),
+      );
+      pts = pts.map((x) => Math.max(0, x));
+      r++;
+      await report(a.map((x) => opts[x]).join(" : "));
+      if (stairs && r >= 100) break;
+    }
+    return finish(pts);
+  }
+  if (g == 29) {
+    let remaining = 4500 + random(7000),
+      i = random(2);
+    while (remaining > 0) {
+      let delay = 250 + 140 * r,
+        local = remaining;
+      let t = await turn(
+        i,
+        async () => {
+          let start = now();
+          show(
+            title(who(i) + " 폭탄을 넘겨요!") +
+              btn("💣 " + delay + "ms", "big red"),
+          );
+          await wait(Math.min(delay, local));
+          if (local <= delay) return local;
+          let b = $(".big");
+          b.textContent = "💣 넘기기";
+          b.className = "primary big";
+          return new Promise((resolve) => {
+            let t = setTimeout(() => resolve(local), local - delay);
+            b.onpointerdown = () => {
+              clearTimeout(t);
+              resolve(Math.max(delay, now() - start));
+            };
+          });
+        },
+        false,
+      );
+      remaining -= t;
+      if (remaining > 0) i = 1 - i;
+      r++;
+    }
+    return finish(winner(1 - i), "💥 " + nicks[i] + " 손에서 터졌어요.");
+  }
+  if (g == 30) {
+    let hidden = await both(() => grid(title("내 칸을 숨기세요"), 10)),
+      a = await both(() => multi("상대가 고른 칸 3번 추측", 100, 3));
+    let err = a.map((x, i) =>
+      Math.min(...x.map((j) => dist(j, hidden[1 - i], 10))),
+    );
+    return finish(
+      compare(err, true),
+      "숨긴 칸 " +
+        hidden.map((x) => x + 1).join(" / ") +
+        " · 거리 " +
+        err.join(" / "),
+    );
+  }
+  if (g == 31) {
+    let bullets = [1, 1],
+      opts = ["공격", "방어", "장전"];
+    for (; r < 12; r++) {
+      let a = await both(async (i) => {
+        let x = await choose(
+          title("탄약 " + bullets[i]),
+          bullets[i] ? opts : opts.slice(1),
+        );
+        return bullets[i] ? x : x + 1;
+      });
+      if (a.includes(0) && a.includes(2))
+        return finish(winner(a.indexOf(0)), a.map((x) => opts[x]).join(" / "));
+      bullets = bullets.map((x, i) => x + a[i] - 1);
+      await next(
+        title(a.map((x) => opts[x]).join(" / ")) +
+          txt("남은 탄약 " + bullets.join(" / ")),
+      );
+    }
+    return finish(pts);
+  }
+  if (g == 33) {
+    let enter = async (s) => String(await input(title(s), "100~999", 100, 999)),
+      a = await both(() => enter("내 3자리 비밀번호")),
+      hist = ["", ""];
+    for (; r < 8; r++) {
+      let b = await both((i) =>
+          enter("상대 암호 추측 " + (r + 1) + "/8<br>" + hist[i]),
+        ),
+        c = b.map((s, i) => sum([...s].map((x, j) => +(x == a[1 - i][j]))));
+      hist = hist.map((s, i) => s + b[i] + " · " + c[i] + "자리 일치<br>");
+      if (c.includes(3)) return finish(compare(c), "암호 " + a.join(" / "));
+    }
+    return finish(pts, "암호 " + a.join(" / "));
+  }
+  if (g == 34) {
+    let traps = await both(() => multi("함정 3개 설치", 25, 3, "💣")),
+      paths = await both(async () => {
+        let p = [];
+        for (let j = 0; j < 5;) {
+          let x = await grid(
+            title(j + 1 + "행을 선택하세요") +
+              txt("앞이나 대각선으로 이동하세요."),
+            5,
+            (k) => (p.includes(k) ? "🚩" : Math.floor(k / 5) == j ? "·" : ""),
+          );
+          if (
+            Math.floor(x / 5) == j &&
+            (!j || Math.abs((last(p) % 5) - (x % 5)) <= 1)
+          ) {
+            p.push(x);
+            j++;
+          }
+        }
+        return p;
+      });
+    return finish(
+      paths.map((p, i) => 5 - p.filter((x) => traps[1 - i].includes(x)).length),
+      "안전하게 지나간 칸 수",
+    );
+  }
+  if (g == 35) {
+    let list = shuffle(qs).slice(0, 10),
+      answers = await both(async () => {
+        let a = [];
+        for (let [j, opts] of list.entries()) {
+          let x = await choose(title(j + 1 + " / 10 · 나의 선택"), opts),
+            y = await choose(title("상대가 선택할 답은?"), opts);
+          a.push([x, y]);
+        }
+        return a;
+      });
+    let sc = answers.map((a, i) =>
+      sum(a.map(([x, y], j) => +(y == answers[1 - i][j][0]))),
+    );
+    return finish(
+      sc,
+      "취향 일치율 " +
+        sum(answers[0].map(([x], i) => +(x == answers[1][i][0]))) * 10 +
+        "%",
+    );
+  }
+  if (g <= 46) return physical();
+  return mind();
+}
+async function physical() {
+  if (g == 41) return chase();
+  if (g == 38 && !room) {
+    await next(
+      title("양쪽에서 동시에 눌러요!") +
+        txt("터치 또는 키보드 A와 L을 사용하세요."),
+      "시작",
+    );
+    show(
+      '<h2 id="secs"></h2><progress max="100" value="50"></progress><div class="tug">' +
+        btn("1P · A", "red") +
+        btn("2P · L", "primary") +
+        "</div>",
+    );
+    let score = [0, 0],
+      start = now(),
+      b = [...panel().querySelectorAll("button")],
+      v = gen,
+      hit = (i) => {
+        if (v != gen || now() - start > 5000) return;
+        b[i].innerText = i + 1 + "P · " + ++score[i];
+        $("progress").value = Math.max(
+          0,
+          Math.min(100, 50 + (score[1] - score[0]) * 3),
+        );
+      };
+    b.forEach((e, i) => (e.onpointerdown = () => hit(i)));
+    let handle = (e) => {
+      if (!e.repeat && ["KeyA", "KeyL"].includes(e.code))
+        hit(+(e.code == "KeyL"));
+    };
+    window.addEventListener("keydown", handle);
+    setTimeout(() => window.removeEventListener("keydown", handle), 5100);
+    while (now() - start < 5000) {
+      $("#secs").textContent = ((5000 - now() + start) / 1000).toFixed(1);
+      await wait(45);
+    }
+    return finish(score, "5초 줄다리기");
+  }
+  if (g == 44) {
+    let pattern = async (s) => {
+      let a = [];
+      for (let j = 0; j < 5; j++) {
+        await choose(title(s) + txt("총 5번 · " + j + " / 5"), ["🥁 탭"]);
+        a.push(now());
+        tone(260, 0.1);
+      }
+      return a.slice(1).map((x, i) => Math.min(2000, Math.round(x - a[i])));
+    };
+    let originals = await both(() => pattern("내 박자 만들기")),
+      scores = await both(async (i) => {
+        show(
+          title("🥁 상대 박자 듣기") + txt("효과음을 켜거나 화면을 보세요."),
+        );
+        await wait(600);
+        for (let t of [0, ...originals[1 - i]]) {
+          await wait(t);
+          tone(350, 0.1);
+          panel().animate(
+            [{ background: "#96cc36" }, { background: "#1b1d23" }],
+            180,
+          );
+        }
+        await wait(500);
+        let p = await pattern("박자 따라 하기");
+        return sum(p.map((x, j) => Math.abs(x - originals[1 - i][j])));
+      });
+    return finish(
+      compare(scores, true),
+      "총 오차 " + scores.join(" / ") + " ms",
+    );
+  }
+  let target = 5 + random(6),
+    arr = await both(async (i) => {
+      if (g == 37) {
+        await next(title("초록색에 누르세요"), "준비");
+        show(btn("기다리세요", "big red"));
+        let start = null;
+        return new Promise((resolve) => {
+          let b = $(".big"),
+            t = setTimeout(
+              () => {
+                b.className = "big primary";
+                b.textContent = "지금!";
+                start = now();
+              },
+              1300 + rnd(2800),
+            );
+          b.onpointerdown = () => {
+            clearTimeout(t);
+            resolve(start == null ? 99999 : Math.round(now() - start));
+          };
+        });
+      }
+      if (g == 38) return tap("줄을 당겨요!");
+      if (g == 39) return Math.abs((await stopwatch(target)) - target * 1000);
+      if (g == 40) return aim();
+      if (g == 42) {
+        let x = 50,
+          v = 0.04,
+          start = now();
+        show(
+          title("균형 잡기") +
+            '<progress max="100"></progress><div class="choices">' +
+            btn("◀ 왼쪽") +
+            btn("오른쪽 ▶") +
+            "</div>",
+        );
+        panel()
+          .querySelectorAll("button")
+          .forEach((b, j) => (b.onpointerdown = () => (v += j ? 0.95 : -0.95)));
+        while (x > 0 && x < 100 && now() - start < 15000) {
+          $("progress").value = x;
+          v += (x - 50) * 0.001 + Math.sin((now() - start) / 470) * 0.035;
+          x += v;
+          await wait(23);
+        }
+        return Math.round(now() - start);
+      }
+      if (g == 43) {
+        let pts = 0;
+        for (let j = 0; j < 3; j++) {
+          let k = rnd(5);
+          show(
+            title("초록 공을 따라가세요") +
+              '<div class="field">' +
+              A(5)
+                .map(
+                  (_, l) =>
+                    '<span style="top:50%;left:' +
+                    (10 + l * 20) +
+                    '%">' +
+                    (k == l ? "🟢" : "⚪") +
+                    "</span>",
+                )
+                .join("") +
+              "</div>",
+          );
+          let dots = [...panel().querySelectorAll("span")];
+          await wait(950);
+          dots[k].textContent = "⚪";
+          for (let t = 0; t < 5 + j; t++) {
+            let a = rnd(5),
+              b = (a + 1 + rnd(4)) % 5;
+            for (let l of [a, b]) {
+              let el = dots[l];
+              el.style.transition = "all .27s linear";
+              el.style.top = l == a ? "22%" : "78%";
+              el.style.left = 10 + (l == a ? b : a) * 20 + "%";
+            }
+            await wait(290);
+            dots[a].style.top = dots[b].style.top = "50%";
+            [dots[a], dots[b]] = [dots[b], dots[a]];
+            await wait(180);
+          }
+          let ans = dots.indexOf(panel().querySelectorAll("span")[k]);
+          pts += +((await choose(title("몇 번째 공일까요?"), num(5))) == ans);
+        }
+        return pts;
+      }
+      if (g == 45) {
+        await next(title("100% 직전에 멈추세요"));
+        show('<progress max="100"></progress>' + btn("정지", "big primary"));
+        let stop = false,
+          start = now(),
+          x = 0;
+        $(".big").onpointerdown = () => (stop = true);
+        while (!stop && x < 100) {
+          x = (now() - start) / 24;
+          $("progress").value = x;
+          await wait(12);
+        }
+        return x >= 100 ? 0 : Math.round(x * 100) / 100;
+      }
+      if (g == 46) {
+        let start = now(),
+          pen = 0,
+          keys = ["⬆", "➡", "⬇", "⬅"];
+        for (let j = 0; j < 7; j++) {
+          let x = rnd(4);
+          if (
+            (await choose(
+              "<h1>" +
+                keys[x] +
+                "</h1>" +
+                txt("반대 방향! " + (j + 1) + " / 7"),
+              keys,
+            )) !=
+            (x + 2) % 4
+          )
+            pen += 1000;
+        }
+        return Math.round(now() - start) + pen;
+      }
+    });
+  let lower = [37, 39, 46].includes(g);
+  return finish(
+    compare(arr, lower),
+    arr
+      .map((x) =>
+        x == 99999
+          ? "부정 출발"
+          : x + ([37, 39, 42, 46].includes(g) ? " ms" : g == 45 ? "%" : "점"),
+      )
+      .join(" / "),
+  );
+}
+async function chase() {
+  let scores = [0, 0];
+  for (let i of sides) {
+    let path = await turn(i, async () => {
+      await next(
+        title("🐈 도망자") + txt("8초 동안 고양이를 드래그해 추격을 피하세요."),
+        "시작",
+      );
+      show('<b id="left"></b><div class="field"><span>🐈</span></div>');
+      let b = $(".field"),
+        x = 50,
+        y = 50,
+        tx = 50,
+        ty = 50,
+        p = [];
+      b.onpointermove = b.onpointerdown = (e) => {
+        let r = b.getBoundingClientRect();
+        tx = Math.min(94, Math.max(6, (100 * (e.clientX - r.x)) / r.width));
+        ty = Math.min(90, Math.max(10, (100 * (e.clientY - r.y)) / r.height));
+      };
+      for (let j = 0; j < 160; j++) {
+        x += Math.max(-5, Math.min(5, tx - x));
+        y += Math.max(-7, Math.min(7, ty - y));
+        p.push([Math.round(x), Math.round(y)]);
+        $(".field span").style.cssText = "left:" + x + "%;top:" + y + "%";
+        $("#left").innerText = ((160 - j) / 20).toFixed(1);
+        await wait(50);
+      }
+      return p;
+    });
+    scores[1 - i] = await turn(1 - i, async () => {
+      await next(
+        title("🐈‍⬛ 추격자") +
+          txt("상대가 움직인 경로를 따라가는 고양이를 직접 눌러 잡아요!"),
+        "시작",
+      );
+      show('<b id="hits">0</b><div class="field"><span>🐈</span></div>');
+      let n = 0,
+        cool = 0;
+      $(".field span").onpointerdown = () => {
+        if (now() > cool) {
+          $("#hits").textContent = ++n;
+          cool = now() + 300;
+          tone(900);
+        }
+      };
+      for (let [x, y] of path) {
+        $(".field span").style.cssText =
+          "left:" + Number(x) + "%;top:" + Number(y) + "%";
+        await wait(50);
+      }
+      return n;
+    });
+  }
+  return finish(scores, "잡은 횟수");
+}
+
+function reach(walls) {
+  let queue = [0];
+  for (let x of queue)
+    for (let y of A(36))
+      if (dist(x, y, 6) == 1 && !walls.includes(y) && !queue.includes(y))
+        queue.push(y);
+  return queue.includes(35);
+}
+const fruit = [
+  "🍉",
+  "🍊",
+  "🍇",
+  "🍎",
+  "🍌",
+  "🍐",
+  "🍋",
+  "🍑",
+  "🥝",
+  "🍓",
+  "🍒",
+  "🥕",
+  "🌽",
+  "🍆",
+  "🥑",
+  "🍍",
+];
+async function mind() {
+  let pts = [0, 0],
+    a = [],
+    n = 0;
+  if (g == 47) {
+    let s = "";
+    for (let j = 0; j < 24; j++) {
+      let i = j % 2,
+        t = await turn(i, async () => {
+          let x = s.length
+            ? await input(title("이전 " + s.length + "자리 입력"))
+            : "";
+          if (x !== s) return null;
+          return await input(title("한 자리 더하기"), "0~9", 0, 9);
+        });
+      if (t === null) return finish(winner(1 - i), "정답 " + s);
+      s += t;
+      await next(
+        title(who(i) + " 숫자 " + t + " 추가!") +
+          txt("누적 " + s.length + "자리 · 기억하세요!"),
+        "가리기",
+      );
+    }
+    return finish(pts, "모두 기억했어요!");
+  }
+  if (g == 48) {
+    let owned = [[0], [35]],
+      colors = ["🟩", "🟪"];
+    for (let j = 0; j < 68; j++) {
+      let i = j % 2,
+        valid = A(36).filter(
+          (x) =>
+            !owned.flat().includes(x) &&
+            owned[i].some((y) => dist(x, y, 6) == 1),
+        );
+      if (!valid.length) continue;
+      let t = await turn(
+        i,
+        async () => {
+          for (;;) {
+            let t = await grid(
+              title(who(i) + " " + colors[i] + " · + 칸을 선택하세요"),
+              6,
+              (k) =>
+                owned[0].includes(k)
+                  ? colors[0]
+                  : owned[1].includes(k)
+                    ? colors[1]
+                    : valid.includes(k)
+                      ? "+"
+                      : "",
+            );
+            if (valid.includes(t)) return t;
+          }
+        },
+        false,
+      );
+      owned[i].push(t);
+    }
+    return finish(
+      owned.map((x) => x.length),
+      "점령한 칸",
+    );
+  }
+  if (g == 49) {
+    let walls = await both(async () => {
+        let w = [];
+        while (w.length < 8) {
+          let t = await grid(
+            title("벽 설치 " + w.length + " / 8") +
+              txt("탈출 경로를 막을 수 없어요. 🏁를 누르면 완성!"),
+            6,
+            (k) =>
+              k == 0 ? "🚶" : k == 35 ? "🏁" : w.includes(k) ? "🧱" : "·",
+          );
+          if (t == 35) break;
+          if (!t) continue;
+          if (w.includes(t)) w = w.filter((x) => x != t);
+          else if (reach([...w, t])) w.push(t);
+        }
+        return w;
+      }),
+      times = await both(async (i) => {
+        await next(
+          title("미로 탈출") + txt("상하좌우 인접한 칸을 눌러 이동하세요."),
+        );
+        let start = now(),
+          p = 0;
+        while (p !== 35) {
+          let t = await grid(title("도착지까지 이동"), 6, (k) =>
+            k == p
+              ? "🚶"
+              : k == 35
+                ? "🏁"
+                : walls[1 - i].includes(k)
+                  ? "🧱"
+                  : dist(k, p, 6) == 1
+                    ? "+"
+                    : "",
+          );
+          if (dist(t, p, 6) == 1 && !walls[1 - i].includes(t)) p = t;
+        }
+        return Math.round(now() - start);
+      });
+    return finish(compare(times, true), times.join(" / ") + " ms");
+  }
+  if (g == 50) {
+    let cards = shuffle(num(12)),
+      hands = [cards.slice(0, 4), cards.slice(4, 8)];
+    for (let j = 0; j < 6; j++) {
+      let i = j % 2,
+        [x, y] = await turn(
+          i,
+          async () => [
+            await choose(
+              title(who(i) + " 내 카드 · " + sum(hands[i])),
+              hands[i],
+            ),
+            await choose(title("가져올 상대 카드"), hands[1 - i]),
+          ],
+          false,
+        );
+      [hands[i][x], hands[1 - i][y]] = [hands[1 - i][y], hands[i][x]];
+    }
+    return finish(
+      compare(
+        hands.map((h) => Math.abs(sum(h) - 30)),
+        true,
+      ),
+      "최종 합 " + hands.map(sum).join(" / "),
+    );
+  }
+  if (g == 51) {
+    let words = await both(() => input(title("상대가 말하면 터지는 단어"))),
+      log = [];
+    for (let j = 0; j < 12; j++) {
+      let i = j % 2,
+        x = await turn(
+          i,
+          () =>
+            input(
+              txt(log.slice(-5).join("\n")) +
+                title(who(i) + " 발언 " + (j + 1) + "/12"),
+              "메시지",
+            ),
+          false,
+        );
+      if (x.toLowerCase().includes(words[1 - i].toLowerCase()))
+        return finish(winner(1 - i), "지뢰 단어 ‘" + esc(words[1 - i]) + "’");
+      log.push(nicks[i] + " · " + esc(x));
+    }
+    return finish(pts, words.map(esc).join(" / "));
+  }
+  if (g == 52) {
+    for (let j = 0; j < 4; j++) {
+      let i = j % 2,
+        opts = shuffle(
+          "사과 모자 자동차 수박 축구공 고양이 거북이 안경 선풍기 물고기 코끼리 나무 집 우산 비행기 별".split(
+            " ",
+          ),
+        ).slice(0, 5),
+        answer = random(5),
+        p = await turn(i, () => draw(title("그려주세요 · " + opts[answer]))),
+        x = await turn(1 - i, () =>
+          choose(sketch(p) + txt("무엇을 그렸을까요?"), opts),
+        );
+      if (x == answer) n++;
+      await next(title((x == answer ? "정답! " : "아쉬워요! ") + opts[answer]));
+    }
+    return end("둘이서 " + n + " / 4개 성공!");
+  }
+  if (g == 53 || g == 57) {
+    let hunt = g == 53,
+      walls = [9, 10, 11, 15, 19, 22, 26, 29, 33, 37, 38, 39];
+    for (let h = 0; h < (hunt ? 2 : 1); h++) {
+      let p = [0, 48],
+        caught = false,
+        radar = true,
+        decoy = true,
+        fake = -1;
+      for (let j = 0; j < (hunt ? 12 : 20); j++) {
+        let prev = [...p],
+          moves = await both(async (i) => {
+            let found = dist(p[i], p[1 - i], 7),
+              enemy = fake >= 0 && h == i ? fake : p[1 - i],
+              scan = false,
+              ghost = -1;
+            if (hunt) {
+              let pulse = dist(p[i], enemy, 7);
+              if (pulse < 10) {
+                tone(140, 0.15);
+                await wait(110 + pulse * 50);
+                tone(140, 0.14);
+              }
+              if (i == h && radar)
+                scan = !!(await choose(title("추격자 · 거리 신호 " + pulse), [
+                  "이동",
+                  "탐색 1회",
+                ]));
+              if (
+                i != h &&
+                decoy &&
+                (await choose(title("도망자 · 거리 신호 " + found), [
+                  "이동",
+                  "가짜 발소리",
+                ]))
+              )
+                ghost = await grid(title("소리를 낼 칸"), 7);
+            }
+            for (;;) {
+              let x = await grid(
+                title(
+                  who(i) +
+                    " " +
+                    (hunt ? (i == h ? "추격" : "도망") : "탐색") +
+                    " · " +
+                    (j + 1),
+                ) +
+                  txt(
+                    "인접한 한 칸으로 이동하거나 제자리에 머무르세요." +
+                      (hunt ? " 거리 신호 " + dist(p[i], enemy, 7) : ""),
+                  ),
+                7,
+                (k) =>
+                  k == p[i]
+                    ? "😺"
+                    : k == p[1 - i] && (scan || found == 1)
+                      ? "👻"
+                      : !hunt && dist(k, p[i], 7) > 1
+                        ? "▪"
+                        : walls.includes(k)
+                          ? "🧱"
+                          : dist(k, p[i], 7) == 1
+                            ? "+"
+                            : "",
+              );
+              if (dist(x, p[i], 7) <= 1 && !walls.includes(x))
+                return [x, scan, ghost];
+            }
+          });
+        if (moves[h][1]) radar = false;
+        fake = moves[1 - h][2];
+        if (fake >= 0) decoy = false;
+        p = moves.map((x) => x[0]);
+        if (hunt && dist(p[h], p[1 - h], 7) <= 1) {
+          pts[h] += 13 - j;
+          caught = true;
+          break;
+        }
+        if (!hunt && (p[0] == prev[1] || p[1] == prev[0] || p[0] == p[1]))
+          return finish(
+            sides.map((i) => +(p[i] == prev[1 - i])),
+            "서로 발견했어요!",
+          );
+      }
+      if (hunt)
+        await next(
+          title(caught ? "추격 성공!" : "탈출 성공!") + txt(score(pts)),
+        );
+    }
+    return finish(pts, hunt ? "남은 턴에 따른 추격 점수" : "탐색 종료");
+  }
+  if (g == 54 || g == 55) {
+    let orig = shuffle(fruit),
+      changes = await both(() =>
+        choose(title(g == 54 ? "다른 과일로 바꿀 칸" : "치울 물건"), orig, 4),
+      ),
+      t = await both(async (i) => {
+        let k = changes[1 - i],
+          copy = [...orig];
+        await next(title("원본을 3초간 보여 드려요."));
+        show(
+          "<h2>" +
+            A(4)
+              .map((j) => orig.slice(4 * j, 4 * j + 4).join("　"))
+              .join("<br><br>") +
+            "</h2>",
+        );
+        await wait(3000);
+        let x,
+          start = now();
+        if (g == 54) {
+          copy[k] = orig[(k + 5) % 16];
+          x = await choose(title("바뀐 위치를 찾으세요"), copy, 4);
+        } else {
+          x = await choose(
+            title("어떤 물건이 없어졌나요?") +
+              txt(copy.filter((_, j) => j != k).join(" ")),
+            fruit,
+            4,
+          );
+          x = orig.indexOf(fruit[x]);
+        }
+        return x == k ? Math.round(now() - start) : 999999;
+      });
+    return finish(
+      compare(t, true),
+      t.map((x) => (x == 999999 ? "오답" : x + "ms")).join(" / "),
+    );
+  }
+  if (g == 56) {
+    for (let j = 0; j < 5; j++) {
+      let bids = await both(() =>
+          input(
+            title("시간 입찰 · " + (j + 1) + "/5") +
+              txt("두 자리 수 × 한 자리 수 + 두 자리 수"),
+            "1~15초",
+            1,
+            15,
+          ),
+        ),
+        i = bids[0] == bids[1] ? j % 2 : +(bids[1] < bids[0]),
+        x = 10 + random(80),
+        y = 2 + random(8),
+        z = 10 + random(90),
+        v = await turn(i, () =>
+          input(
+            title(x + " × " + y + " + " + z) + txt(bids[i] + "초 안에 입력"),
+            "정답",
+            0,
+            1000,
+            bids[i] * 1000,
+          ),
+        );
+      pts[v === x * y + z ? i : 1 - i]++;
+      await next(title("정답 " + (x * y + z)) + txt(score(pts)));
+    }
+    return finish(pts);
+  }
+}
+function resultImage(str) {
+  let canvas = document.createElement("canvas"),
+    c = canvas.getContext("2d"),
+    pic = new Image();
+  canvas.width = 1000;
+  canvas.height = 900;
+  pic.onload = () => {
+    c.fillStyle = "#16181d";
+    c.fillRect(0, 0, 1000, 900);
+    c.drawImage(pic, 0, 0, 1000, 460);
+    c.textAlign = "center";
+    c.fillStyle = "#bcff48";
+    c.font = "bold 32px sans-serif";
+    c.fillText("한판각   /   " + names[g], 500, 550);
+    c.fillStyle = "white";
+    c.font = "bold 44px sans-serif";
+    let label = new DOMParser().parseFromString(str, "text/html").body
+      .textContent;
+    for (let [i, line] of (label.match(/.{1,22}/gu) || [])
+      .slice(0, 4)
+      .entries())
+      c.fillText(line, 500, 640 + i * 60, 930);
+    let a = document.createElement("a");
+    a.download = "한판각-" + names[g] + ".png";
+    a.href = canvas.toDataURL();
+    a.click();
+  };
+  pic.src =  art[g] + ".webp";
+}
+function init() {
+  let m = location.hash.match(/^#(\d+)(?:-([a-f0-9]{32}))?$/);
+  if (m && +m[1] < 58) openGame(+m[1], m[2]);
+  else home();
+}
+window.addEventListener("hashchange", init);
+init();
