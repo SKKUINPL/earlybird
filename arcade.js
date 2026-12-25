@@ -140,7 +140,8 @@ function tone(f = 540, t = 0.06) {
   } catch {}
 }
 document.addEventListener("click", (e) => {
-  if (e.target.closest("button")) tone();
+  const b=e.target.closest('button');
+  if(b&&!b.matches('[data-p],[data-act],.mute'))impact('tap');
 });
 const logo =
   '<svg width="39" height="32" viewBox="0 0 13 10" fill="currentColor"><path fill-rule="evenodd" d="M2 1h2V0h1v1h3V0h1v1h2v1h1v2h1v5h-1v1h-2V9H9V8H4v1H3v1H1V9H0V4h1V2h1z M3 3v1H2v1h1v1h1V5h1V4H4V3z M8 5v1h1V5z M10 3v1h1V3z"/></svg>';
@@ -168,7 +169,7 @@ function header() {
     esc(q) +
     '" oninput="search(this.value)"></label><button class="mute" aria-label="소리 전환" onclick="sound=!sound;save(\'sound\',sound);this.innerHTML=I(sound?\'Volume2\':\'VolumeX\')">' +
     I(sound ? "Volume2" : "VolumeX") +
-    "</button></div></header>"
+    '</button><button class="profile" onclick="account()" aria-label="계정 · 로그인 또는 회원가입">'+profileLabel()+'</button></div></header>' 
   );
 }
 function home(n = nav) {
@@ -614,7 +615,7 @@ async function both(fn) {
   return [await turn(0, fn), await turn(1, fn)];
 }
 function end(message, sub = "") {
-  tone(820, 0.2);
+  impact("lock");
   let records = get("results", {});
   records[g] = [message, sub]
     .join(" ")
@@ -2276,4 +2277,5 @@ function init() {
 }
 window.addEventListener("hashchange", init);
 init();
+readyExperience();
 scores();

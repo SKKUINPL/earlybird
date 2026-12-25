@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>한판각 · 로그인 확인</title><style>body{display:grid;place-items:center;min-height:90vh;background:#0b1020;color:#fff;font:600 18px sans-serif}</style></head><body>한판각에 연결하고 있어요…
+<script>
+(async()=>{
+ const q=new URLSearchParams(location.search),state=sessionStorage.getItem('hp-state'),back=sessionStorage.getItem('hp-back')||'';
+ history.replaceState(null,'','/kakao.html');sessionStorage.removeItem('hp-state');sessionStorage.removeItem('hp-back');
+ let notice='카카오 로그인을 완료하지 못했어요. 다시 시도해 주세요.';
+ try{
+  if(!state||q.get('state')!==state||!q.get('code'))throw Error();
+  const resp=await fetch('https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/api/kakao',{method:'POST',body:JSON.stringify({code:q.get('code')}),signal:AbortSignal.timeout(14000)});
+  const data=await resp.json();if(!resp.ok||!data.name)throw Error();
+  sessionStorage.setItem('hp-member',data.name);
+  notice=data.joined?'한판각에 가입했어요. 반가워요!':data.name+'님, 다시 만나 반가워요!'
+ }catch{if(q.get('error')==='access_denied')notice='카카오 로그인을 취소했어요.'}
+ sessionStorage.setItem('hp-message',notice);
+ location.replace('/'+(/^#[0-9]{1,2}(-[a-f0-9]{32})?$/.test(back)?back:''))
+})()
+</script></body></html>

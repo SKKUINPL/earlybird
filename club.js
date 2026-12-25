@@ -1,8 +1,10 @@
 const service='https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/api';
-const kakaoKey='';
+const kakaoKey='6d583e0d79dd3496701a9238e9a929a4';
 if(kakaoKey){
  const sdk=document.createElement('script');
- sdk.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.5/kakao.min.js';
+ sdk.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+ sdk.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';
+ sdk.crossOrigin='anonymous';
  sdk.onload=()=>Kakao.init(kakaoKey);document.head.append(sdk)
 }
 let blockedUntil=0,statsMap={},challenge='',participant='',inviteUrl='';
@@ -49,7 +51,7 @@ function showResult(box,t){
  rating(d);box.parentElement.append(d);d.onclose=()=>d.remove();d.showModal()
 }
 function complete(box,t,modal=false){
- guard();box.classList.add('cool');
+ guard();impact('end',.12);box.classList.add('cool');
  const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
  if(room){$('.invite').remove();installInvite(g,'')}
  if(challenge){
@@ -76,7 +78,7 @@ function installInvite(id,join){
  challenge=versus?'':'duel_'+id+'_'+token;participant=uid();
  inviteUrl=base+'#'+id+'-'+token;
  const el=document.createElement('div');el.className='invite';
- el.innerHTML=`<strong>${versus?'친구와 1대1':'친구와 기록 비교'}</strong><input aria-label="초대 링크" readonly><button>링크 복사</button><button class="talk">카카오톡 공유</button><output></output>`;
+ el.innerHTML=`<strong>${versus?'친구와 1대1':'친구와 기록 비교'}</strong><input aria-label="초대 링크" readonly><button>링크 복사</button><button class="talk">${talkIcon}카카오톡으로 초대</button><output></output>`;
  $('.stage').append(el);
  const field=el.querySelector('input'),out=el.querySelector('output'),[copyBtn,talk]=el.querySelectorAll('button');
  field.value=inviteUrl;field.onclick=()=>field.select();
@@ -88,17 +90,29 @@ function installInvite(id,join){
   out.textContent='링크를 보낸 뒤 두 사람 모두 게임을 끝내고 내 기록 비교하기를 누르세요.';
   const send=document.createElement('button');send.className='sendRecord';send.hidden=true;el.append(send)
  }
+ if(versus&&!join){
+  const launch=el.querySelector('button:first-child');
+  if(launch)launch.classList.add('host')
+ }
  const copyLink=async()=>{try{await navigator.clipboard.writeText(field.value);out.textContent='링크 복사 완료'}catch{field.select();out.textContent='선택한 주소를 복사해 주세요.'}};
  copyBtn.onclick=copyLink;
  talk.onclick=async()=>{
   const url=field.value,text='한판각 · '+names[id]+' 같이 할래?';
   try{
-   if(window.Kakao?.isInitialized())return Kakao.Share.sendDefault({objectType:'text',text,link:{webUrl:url,mobileWebUrl:url}});
+   if(window.Kakao?.isInitialized()){
+    const link={webUrl:url,mobileWebUrl:url};
+    await Kakao.Share.sendDefault({objectType:'text',text:'한판각 · '+names[id]+'\n'+(versus?'친구가 대전 방에 초대했어요. 한 판 할까요?':'친구와 기록을 겨뤄 보세요!'),link,buttons:[{title:versus?'대전 방 입장':'같이 플레이',link}]});
+    return
+   }
    if(navigator.share){out.textContent='공유 목록에서 카카오톡을 선택하세요.';return await navigator.share({title:'한판각',text,url})}
   }catch(e){if(e.name==='AbortError')return}
   await copyLink();out.textContent+=' · 카카오톡 대화창에 붙여넣어 주세요.'
  }
- if(!kakaoKey)talk.textContent=navigator.share?'공유 · 카카오톡 등':'카톡용 링크 복사'
+ if(versus&&!join){
+  const btn=el.querySelector('.host');
+  const send=talk.onclick;
+  talk.onclick=()=>{if(btn?.isConnected){out.textContent='초대를 보낸 다음 초대 방 열기를 눌러 주세요.'}return send()}
+ }
 }
 const gallery=[];
 function poster(i){

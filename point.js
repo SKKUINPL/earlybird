@@ -77,7 +77,7 @@ function PointMatch(box){
   const add=carry(left());bank[self]=10+add;bank[peer]=10+carry(bank[peer]-sum(other));
   hist.unshift({pts,marks,bid,other,owner,add,r});
   win=lines.filter(a=>board[a[0]]&&a.every(i=>board[i]===board[a[0]]));
-  tone(640);
+  marks.forEach((m,j)=>impact("stone",j*.155,m));
   if(win.length)return finish(new Set(win.map(a=>board[a[0]])).size>1?'동시 오목 · 무승부':board[win[0][0]]===self+1?'승리했어요!':'패배했어요');
   transition('result',3)
  }
@@ -119,11 +119,20 @@ function PointMatch(box){
   <div class="log">라운드 기록 · 내 베팅${result?' / 상대 베팅':''}${hist.map(a=>`<div class="spread">R${a.r} ${a.owner===self?'나':enemy}<span>${a.marks.map(orb).join('')}</span>${a.bid.join('·')}${result?' / '+a.other.join('·'):''}</div>`).join('')}</div>
   <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 선택한 쪽이 얻어요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요.</details>
   ${!result&&!online?btn('quit','기권'):''}</div>`;
-  
+  if(h&&(phase==='result'||phase==='over'&&win.length)){
+   h.pts.forEach((i,j)=>{
+    const stone=box.querySelector('[data-p="'+i+'"] .orb');
+    if(stone){stone.style.animationDelay=(j*.155)+'s';stone.classList.add('landing')}
+   })
+  }
  }
  box.onclick=e=>{
   const b=e.target.closest('[data-p]');if(!b||b.disabled)return;
   const v=b.dataset.p,j=+v[1];
+  const picking=phase==='pick'&&!isNaN(+v)&&!pts.includes(+v);
+  if(v==='ok'||v==='send')impact('lock');
+  else if(picking)impact('pick',0,pts.length);
+  else impact('tap');
   if(v==='show')return showResult(box,result+' · '+r+'라운드');
   if(v==='quit')return finish('기권했어요');
   if(v==='hard'||v==='normal')hard=v==='hard';
@@ -139,7 +148,8 @@ function PointMatch(box){
    if(v[0]==='+'&&left())bid[j]++;
    if(v[0]==='a')bid[j]+=left()
   }
-  tone(430,.035);draw();tick()
+  draw();tick();
+  if(picking)box.querySelector('[data-p="'+v+'"]')?.classList.add('picked')
  };
  clock=setInterval(tick,150);start()
 }

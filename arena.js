@@ -53,16 +53,20 @@ function race(){
 
 const button=(t,id,cl='')=>`<button type="button" class="${cl}" data-act="${id}">${t}</button>`,note=t=>'<div class="note">'+t+'</div>',line=(...xs)=>'<div class="strip">'+xs.map(x=>'<span>'+x+'</span>').join('')+'</div>';
 const board=(len,cell,cl='')=>`<div class="tiles ${cl}" style="--n:${n}">${join(seq(len),i=>{let [v='',cls='',extra='']=cell(i);return `<button aria-label="${i%n+1}열 ${1+Math.floor(i/n)}행 ${v.replace(/<[^>]*>/g,'')}" data-act="${i}" class="${cls}" style="${extra}">${v}</button>`})}</div>`;
-const end=t=>{if(done)return;done=live?t.replaceAll('AI','친구'):t;tone(820);complete(box,done,true)};
+const end=t=>{if(done)return;done=live?t.replaceAll('AI','친구'):t;complete(box,done,true)};
 box.classList.add('arena');box.style.setProperty('--hot',colors[k]);
 box.innerHTML='<div class="playzone"></div><details><summary>게임 방법</summary>'+rules[k]+'</details>';
 const zone=box.querySelector('.playzone');
 function draw(){
+const before=[...zone.querySelectorAll('.tiles button')].map(x=>x.textContent+'|'+x.className.replace(' moving',''));
 const html=render();
 zone.innerHTML=(live?line('친구 대전',done?'종료':busy?'친구를 기다려요…':puzzle?'같은 판 · 시간 대결':'내 차례')+html.replaceAll('AI','친구'):html)+(done?'<div class="outcome">'+done+button(live?'결과 보기':'다시 하기','reset','go')+'</div>':'');
+if(before.length)zone.querySelectorAll('.tiles button').forEach((el,i)=>{
+ if(before[i]!==el.textContent+'|'+el.className && el.matches('.mine,.foe,.spot,.traced,.royal button:has(b)'))el.classList.add('moving')
+});
 }
 const puzzle=k===2||k===6;
-function press(v){if(v==='reset'){if(live)showResult(box,done);else run(k,box);return}if(busy||live&&done)return;if(done&&v!=='next')return;tone(390,.03);act(/^\d+$/.test(v)?Number(v):v);draw()}
+function press(v){if(v==='reset'){if(live)showResult(box,done);else run(k,box);return}if(busy||live&&done)return;if(done&&v!=='next')return;impact(k===4||k===5?'card':k===1||k===3?'stone':'pick');act(/^\d+$/.test(v)?Number(v):v);draw()}
 box.onclick=e=>{let el=e.target.closest('[data-act]');if(el&&!puzzle)press(el.dataset.act);else if(el&&(!el.closest('.tiles')||!e.detail))press(el.dataset.act)};
 box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
 const adj=(i,j)=>Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1;
@@ -117,7 +121,7 @@ if(k===2&&(complete(p,active)||j>=0&&j!==active))return;
 if(k===6&&clues.includes(i)&&(i!==clues.find(x=>!p.includes(x))||i===clues.at(-1)&&p.length<n*n-1)){mark='숫자 순서와 남은 칸을 확인하세요';return}
 p.push(i)
 }}
-if(old!==JSON.stringify(paths)){history.push(old);mark='';tone(320+paths.flat().length*9,.035)}
+if(old!==JSON.stringify(paths)){history.push(old);mark='';impact('pick',0,paths.flat().length%5)}
 if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=false;race();return}end('스테이지 '+level+' 완성!');save(stageKey,level+1)}
 }
 act=v=>{if(v==='undo'&&history.length){paths=JSON.parse(history.pop());active=k===6?0:-1;mark=''}
