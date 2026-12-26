@@ -72,10 +72,14 @@ async function olympicProjectile(){
  const path=(to)=>{const pts=A(51).map(i=>pos(i/50*to));return 'M'+pts.map(p=>p.map(v=>(v*100).toFixed(3)).join(' ')).join(' L')};
  const groundLine=olympicLine(.03,ground,.97,ground,'#839da3',2),head='<p class="trialLabel">종목 4 / 4</p>'+title('포물선 착지점 맞추기'),ratio=1.6;
  await next(head+txt('공이 날아가다가 중간에 사라져요. 바닥의 착지점을 예상하세요.'),'발사');
- show(head+olympicField(olympicSvg(groundLine+'<ellipse id="flightBall" cx="8" cy="84" rx="1.4" ry="2.2" fill="#ffcf82"/>'),ratio));
+ show(head+'<div class="flightPrompt"><p id="flightHint">공이 떨어질 위치를 예상하세요.</p><p id="landingHint" aria-hidden="true">공이 떨어질 바닥 위치를 누르세요.</p></div>'+olympicField(olympicSvg(groundLine+'<ellipse id="flightBall" cx="8" cy="84" rx="1.4" ry="2.2" fill="#ffcf82"/>'),ratio));
  const flightStart=now(),duration=1900;while(now()-flightStart<duration*visible){let t=Math.min(visible,(now()-flightStart)/duration),[x,y]=pos(t);$('#flightBall').setAttribute('cx',x*100);$('#flightBall').setAttribute('cy',y*100);await wait(16)}
  const partial='<path d="'+path(visible)+'" fill="none" stroke="#6cead2" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
- const [u]=await point(head+txt('공이 떨어질 바닥 위치를 누르세요.'),olympicSvg(groundLine),ratio);
+ // Keep the exact same board and reserve both instruction heights during the transition.
+ $('#flightBall').remove();
+ const hint=$('.flightPrompt'),box=$('.olympicField');
+ hint.classList.add('ready');$('#flightHint').setAttribute('aria-hidden','true');$('#landingHint').removeAttribute('aria-hidden');
+ const u=await new Promise(resolve=>{box.onpointerdown=e=>{const rect=box.getBoundingClientRect();box.onpointerdown=null;resolve((e.clientX-rect.left)/rect.width)}});
  const guess=olympicClamp(u),error=Math.abs(guess-endX),score=Math.max(0,100-Math.round(error*350));
  const full='<path d="'+path(1)+'" fill="none" stroke="#60efd3" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>';
  await next(head+title(score+'점')+olympicField(olympicSvg(groundLine+full+partial)+olympicMarker(guess,ground,'guess')+olympicMarker(endX,ground,'answer'),ratio)+olympicLegend()+txt('착지점 오차 '+(error*100).toFixed(1)+'%'),'최종 결과');

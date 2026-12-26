@@ -76,3 +76,8 @@
 .olympicCompare{gap:10px}.olympicCompare>span{flex:1;max-width:200px;padding:12px;background:#102b32;border:1px solid #39565b;border-radius:12px;color:#bacdd0;font-size:13px}.olympicCompare b{display:block;font-size:24px;color:#ffb36b}.olympicCompare>span+span b{color:#60efd3}
 .trialLabel{font-size:13px;letter-spacing:.03em;font-weight:700;color:#93d8ce;margin:0 0 5px}
 #dotTime{display:block;width:min(100%,460px);height:8px;margin:0 auto 14px;accent-color:#60efd3}
+
+/* Reserve the taller of the two instructions so the board never moves. */
+.flightPrompt{display:grid;width:100%;justify-items:center;text-align:center}
+.flightPrompt>p{grid-area:1/1;font:inherit;line-height:1.55}
+.flightPrompt:not(.ready)>#landingHint,.flightPrompt.ready>#flightHint{visibility:hidden}
