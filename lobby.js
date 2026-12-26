@@ -46,7 +46,7 @@ function lobby(i,join){
   box.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
   $('.invite').hidden=ai||!!join;
   if(ai){
-   opts.innerHTML=`<h3>AI 난이도</h3><div class="levelTabs">${levels.map((l,j)=>`<button data-level="${j}" aria-pressed="${difficulty===j}">${l}</button>`).join('')}</div><p>${single?soloInfo(i):puzzle?'같은 퍼즐을 AI의 목표 시간보다 빨리 완성하세요.':i>=65?'5라운드 동안 동일한 문제로 점수를 겨뤄요. 난이도는 시작 후 고정돼요.':'게임을 시작하면 난이도가 고정돼요.'}</p><button class="launch" id="cpu">${I('Play')} AI와 시작</button>${single||puzzle?'<button class="practice">혼자 플레이</button>':''}`;
+   opts.innerHTML=`<h3>AI 난이도</h3><div class="levelTabs">${levels.map((l,j)=>`<button data-level="${j}" aria-pressed="${difficulty===j}">${l}</button>`).join('')}</div><p>${single?soloInfo(i):puzzle?'같은 퍼즐을 AI의 목표 시간보다 빨리 완성하세요.':'게임을 시작하면 난이도가 고정돼요.'}</p><button class="launch" id="cpu">${I('Play')} AI와 시작</button>${single||puzzle?'<button class="practice">혼자 플레이</button>':''}`;
    opts.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{difficulty=+b.dataset.level;mode('ai')});
    opts.querySelector('#cpu').onclick=()=>{bot=true;play()};
    if(opts.querySelector('.practice'))opts.querySelector('.practice').onclick=()=>{bot=false;play()}

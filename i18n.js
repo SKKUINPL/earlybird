@@ -899,6 +899,7 @@ const rx=new RegExp('(?<![가-힣])(?:'+[...dict.keys()].sort((a,b)=>b.length-a.
 const numberUnits=new Set(['초','분','점','승','위','개','명','회','층','번','열','행','수','원','표','자','턴','판','칸','잔']);
 function tr(value,language=lang){
  const s=String(value??'');if(language!=='en'||!/[가-힣]/.test(s))return s;
+ if(dict.has(s))return dict.get(s);
  return s.replace(rx,(word,offset)=>{
    const en=dict.get(word);return numberUnits.has(word)&&/\d/.test(s[offset-1]||'')?' '+en:en;
  }).replace(/(\d+)\s+place\b/g,(_,x)=>x+(x%100>=11&&x%100<=13?'th':({1:'st',2:'nd',3:'rd'}[x%10]||'th')))

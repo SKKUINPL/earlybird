@@ -1,0 +1,406 @@
+const Survival=(()=>{
+const seq=n=>Array.from({length:n},(_,i)=>i),sum=a=>a.reduce((x,y)=>x+y,0),last=a=>a.at(-1),map=(a,f)=>a.map(f).join(''),row=h=>'<div class="svr">'+h+'</div>',btn=(i,s,c='',style='')=>'<button class="'+c+'" data-sv="'+i+'" style="'+style+'">'+s+'</button>',badge=(n,c='')=>'<b class="svcard '+c+'">'+n+'</b>';
+const data=[
+['그라데이션','Gradation','7개를 오름차순으로 배치하세요. 합은 30 이하, 같은 숫자는 두 번까지. 색만 보고 더 큰 수로 이기세요.','Sort seven cubes, total ≤30, at most two of each. Only the shade shows before the reveal. High wins.'],
+['무거운 13','Heavy 13','7명이 카드와 칩을 냅니다. 무지개 먼저, 그다음 큰 수부터 놓아요. 13 이상이면 기존 돌 개수만큼 벌점! 14라운드 최저 벌점이 이겨요. 친구전은 두 명과 AI 다섯 명이에요.','Seven seats. Rainbows go first, then heavy rocks. Reach 13 and take one penalty per old rock. Lowest after 14 rounds wins. Friend mode adds five bots.'],
+['초이스 홀덤','Choice Hold’em','1~5가 네 장씩. 첫 베팅 후 선이 한 장만 앞면으로 보여 주면 후가 고릅니다. 두 번째 베팅 후 포카드, 풀하우스, 스트레이트, 트리플, 투페어, 원페어 순으로 겨뤄요.','Four copies of 1–5. Bet, offer one card face up and one down, then pick and bet again. Quads beat full house, straight, trips, two pair and pair.'],
+['러시아장기','Russian Chess','말을 놓거나 맨 위 내 말을 옮겨 한 줄을 만드세요. 더 작은 말만 덮을 수 있어요. 동시에 완성되면 상대가 이겨요.','Place or move a visible piece over a smaller one or into a gap. Make three in a row. Simultaneous lines favor your opponent.'],
+['인디언 포커','Indian Poker','내 카드는 숨겨져요. 1~10 두 장씩, 선은 1칩 이상 올려야 해요. 10을 들고 폴드하면 10칩을 더 잃어요.','See only the rival card. Two copies of 1–10. Open with at least one chip. Folding a 10 costs ten extra.'],
+['블라인드 오목','Blind Gomoku','흑이 색을 정하면 백이 따라 둬요. 두 번, 5초씩만 주인을 확인할 수 있어요. 내 돌 5개 이상을 이으세요.','Black sets the color, white follows. Peek twice for five seconds each. Connect five or more of your stones.'],
+['3층 오목','Three-Level Gomoku','처음 1·2·2·1개는 중앙과 내 돌 옆을 피해요. 이후 빈칸에 놓거나 이웃한 같거나 낮은 더미로 이동해요. 정확히 오목, 3층 다섯 곳 또는 연결된 3층 세 곳으로 승리. 2판 먼저 이기세요.','Open 1–2–2–1 away from center and your neighbors. Place or move to adjacent equal or lower stacks. Exact five, five towers or three connected towers. First to two wins.'],
+['양면포커','Double Poker','앞뒤 홀짝이 달라요. 양면은 두 배를 걸고 두 숫자 모두 상대보다 커야 이겨요. 양면 승리 시 추가 10칩을 받아요.','Opposite parity on each face. Both costs double and must win on both sides for ten bonus chips.'],
+['모노레일','Monorail','한 줄로 붙은 철로 1~3장을 기존 타일 옆에 놓아 모든 철로가 한 고리가 되면 승리! 불가능 선언을 받으면 남은 타일로 완성해야 해요.','Place 1–3 consecutive tiles in one line touching the board. Close a single loop through all tiles. Answer a challenge by proving a solution.'],
+['금은동','Gold Silver Bronze','금 3g, 은 2g, 동 1g. 선은 3~12g, 후는 ±2g. 무게만 공개한 뒤 베팅하고 금, 은, 동 개수 순으로 비교해요. 최종 칩이 많으면 승리!','Gold 3g, silver 2g, bronze 1g. Open at 3–12g, follow within 2g. Bet on visible weights. Compare gold, then silver, then bronze counts. Most chips wins.']
+,['스나이퍼 홀덤','Sniper Hold’em','공유 카드 4장과 내 카드 2장으로 겨뤄요. 두 차례 베팅 뒤 숫자와 족보를 맞히면 해당 패 모두가 최하위로 내려갑니다. 전원이 맞으면 팟을 나눠요.','Two betting rounds, four shared cards and two private cards. Name a rank and number to knock out every matching hand. Split the pot if all are hit.']
+];
+function cover(k){
+let body='',mint='#68f5d5',gold='#ffcd71',blue='#91a7ff',ink='#14213b';
+function dot(x,y,r,c,t=''){body+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#ffffff66" stroke-width="2"/>';if(t)label(x,y,t,ink,r)}
+function label(x,y,t,c,size){body+='<text x="'+x+'" y="'+(y+size*.34)+'" text-anchor="middle" font-family="Arial" font-weight="900" fill="'+c+'" font-size="'+size+'">'+t+'</text>'}
+function rect(x,y,w,h,c){body+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="8" fill="'+c+'" stroke="#ffffff55" stroke-width="2"/>'}
+if(k===10){[9,6,5,7].forEach((v,i)=>{rect(114+i*44,66,40,54,mint);label(114+i*44,66,v,ink,27)});label(180,123,"⌖","#ff695e",82)}else if(k===0)seq(7).forEach(i=>{rect(69+i*37,86,32,61,['#111524','#62687a','#adb2c5','#fff'][3-Math.abs(i-3)]);label(69+i*37,88,'0123789'[i],Math.abs(i-3)>1?mint:ink,22)})
+else if(k===1)seq(3).forEach(i=>{rect(113+i*67,83,58,98,['#b24153','#197568','#445aa3'][i]);label(113+i*67,55,[11,12,9][i],'white',24);[6,5,1].slice(0,i===1?3:2).forEach((v,j)=>dot(113+i*67,118-j*20,10,gold,i===2?v-1:v))})
+else if([2,4,7].includes(k)) (k===2?['2','5','?']:k===4?['?','8']:['9','?']).forEach((v,i,a)=>{body+='<g transform="translate('+(180+(i-(a.length-1)/2)*72)+' 85) rotate('+((i-(a.length-1)/2)*14)+')">';rect(0,0,75,101,v==='?'?'#41447c':i?mint:'#fff6da');label(0,0,v,v==='?'?mint:ink,50);body+='</g>'})
+else if(k===9){body+='<path d="M66 56L281 79M180 68V135M135 135H225M94 59L72 105H116ZM262 77L240 122H284Z" fill="none" stroke="'+gold+'" stroke-width="5"/>';dot(94,90,14,gold);dot(252,109,10,'silver');dot(273,109,10,'peru')}
+else if(k===8){body+='<rect x="93" y="35" width="174" height="102" rx="25" fill="none" stroke="'+mint+'" stroke-width="18" stroke-dasharray="22 3"/>';label(180,85,'↻',gold,50)}
+else {const n=k===3?3:5;seq(n*n).forEach(i=>{let x=180+(i%n-(n-1)/2)*(k===3?43:28),y=84+(Math.floor(i/n)-(n-1)/2)*(k===3?43:26);if(k===6)x+=(y-84)*.45;rect(x,y,k===3?40:25,k===3?40:23,ink);if(i%(n+1)===0||[2,7,11,13,17].includes(i))dot(x,y,k===3?11+i%7:11,i%(n+1)===0?mint:i%2?blue:gold,k===5?'?':k===6?'3':'')})}
+return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170">'+body+'</svg>')
+}
+data.forEach(([name,en,desc],k)=>{Arena.titles[19+k]=name;Arena.rules[19+k]=desc;Arena.art[19+k]=cover(k)})
+Arena.rules[5]='짝수는 흑, 홀수는 백. 0~8을 한 번씩 내세요. 큰 수가 이기고 다음 선이 됩니다. 상대 숫자는 마지막에 공개돼요.'
+const t=(ko,en)=>lang==='en'?en:ko;
+async function run(id){
+ const self=room?me:0,opp=1-self,serial=gen,lv=room?1:difficulty;
+ seed=room?parseInt(room.slice(-8),16):rnd(1e9);
+ let step=0,log=[],head='',body='';
+ const who=p=>p===self?t('나','You'):p===opp&&room?t('친구','Friend'):'AI '+(p||1),vs=a=>who(self)+' '+a[self]+'　·　'+who(opp)+' '+a[opp];
+ function draw(msg='',actions=''){
+ show('<section class="sv"><strong>'+head+'</strong>'+body+'<h3>'+msg+' <small id="svtime"></small></h3>'+actions+'<div class="svlog">'+map(log.slice(-14).reverse(),s=>'<div>'+s+'</div>')+'</div></section>')
+ }
+ async function input(msg,actions,ms=0,def=-1){
+ draw(msg,actions);
+ return new Promise(resolve=>{
+ let done=false,timer,until=Date.now()+ms;
+ function submit(v){if(done||gen!==serial)return;done=true;clearInterval(timer);resolve(v)}
+ panel().querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>submit(+b.dataset.sv));
+ if(ms){const tick=()=>{if(gen!==serial)return clearInterval(timer);let left=Math.ceil((until-Date.now())/1000);if(left<=0)submit(def);else if($('#svtime'))$('#svtime').textContent=left+'s'};timer=setInterval(tick,200);tick()}
+ })
+ }
+ async function turn(p,local,ai){
+ let key='sv'+id+'_'+step++;
+ if(p===self){let v=await local();if(room){draw('…');await api(room,key,v)}return v}
+ draw(who(p)+t(' 선택 중…',' is thinking…'));
+ if(!room||p>1){await wait(330);return ai()}
+ while(gen===serial){let r=(await api(room)).find(a=>a[0]===key);if(r)return r[1];await wait(650)}
+ return new Promise(()=>{})
+ }
+ async function both(local,ai){
+ if(!room)return [await local(),ai()];
+ let v=await local(),key='sv'+id+'_'+step+++'_';draw(t('상대 선택 대기 중','Waiting for opponent'));await api(room,key+self,v);
+ while(gen===serial){let r=(await api(room)).find(a=>a[0]===key+opp);if(r)return self?[r[1],v]:[v,r[1]];await wait(650)}
+ return new Promise(()=>{})
+ }
+ async function review(msg){impact('lock');while(await input(msg,row(btn(9999,t('계속','Continue'),'primary')))!==9999){}}
+ async function done(w,detail=''){if(gen!==serial)return;if(w===self)recordVictory();end(w<0?t('무승부','Draw'):w===self?t('승리했어요!','You win!'):t('패배했어요','You lost'),detail)}
+ const result=a=>a[0]===a[1]?-1:+(a[1]>a[0]),rand=a=>a[random(a.length)];
+
+if(id===77||id===63){
+ const grad=id===77,N=grad?7:9,shade=i=>grad?3-Math.abs(i-3):i%2*3,col=i=>'sv'+shade(i);
+ let first=random(2),sets=[];
+ function build(a,s){if(a.length===7){if(s===30)sets.push(a);return}for(let v=last(a)||0;v<=9&&v+s<=30;v++)if(a.at(-2)!==v)build([...a,v],s+v)}
+ if(grad)build([],0);
+ async function setup(){
+ let a=[0,1,2,3,7,8,9],until=Date.now()+300000;
+ for(;;){body=row(map(a,(v,i)=>'<div>'+btn(i,'+')+badge(v,col(i))+btn(i+7,'−')+'</div>'));
+ let valid=sum(a)<=30&&a.every((v,i)=>!i||v>=a[i-1]&&v!==a[i-2]);
+ let x=await input('Σ '+sum(a)+' / 30 '+(valid?'✓':t('순서·중복·합 확인','Check order, repeats and sum')),row(btn(14,t('무작위','Shuffle'))+(valid?btn(15,t('배치 확정','Confirm'),'primary'):'')),Math.max(1,until-Date.now()));
+ if(x<0)return pick(sets);if(x===15)return a;if(x===14)a=pick(sets).slice();else a[x%7]=Math.max(0,Math.min(9,a[x%7]+(x<7?1:-1)))
+ }}
+ for(let match=1;match<=5;match++){
+ head='SET '+match;log=[];
+ let hands=grad?await both(setup,()=>rand(lv===2?sets.filter(a=>a[4]>=7):sets)):[seq(N),seq(N)],left=[seq(N),seq(N)],points=[0,0],hist=[];
+ for(let r=1;r<=N;r++){
+ const play=[],start=first;
+ for(let p of [start,1-start]){
+ head='R'+r+' / '+N+'　'+vs(points);
+ body=row(map(left[opp].map(shade).sort(),c=>badge('?','sv'+c)))+row(badge(play[opp]==null?'…':'?',play[opp]==null?'':col(play[opp])));
+ play[p]=await turn(p,()=>input(p===start?t('먼저 내세요','Lead'):t('상대 색을 보고 내세요','Respond to the shade'),row(map(left[p],i=>btn(i,hands[p][i],col(i))))),()=>{
+ if(!lv||p===start||lv===1&&random(3)===0)return rand(left[p]);
+ let c=shade(play[0]),pool=grad?sets.filter(a=>hist.every(h=>a.some((v,j)=>shade(j)===h.c&&v===h.n))).flatMap(a=>a.filter((v,j)=>shade(j)===c&&!hist.some(h=>h.c===c&&h.n===v))):seq(9).filter(i=>shade(i)===c&&!hist.some(h=>!h.d&&h.b===i));
+ let value=i=>sum(pool.map(v=>Math.sign(hands[p][i]-v)))/Math.max(pool.length,1)-hands[p][i]*.115;
+ return left[p].slice().sort((a,b)=>value(b)-value(a))[0]})
+ }
+ let val=play.map((i,p)=>hands[p][i]),w=result(val);if(w>=0){first=w;points[w]++}
+ hist.push({c:shade(play[0]),n:val[0],b:val[1],d:val[0]-val[1],val});
+ left.forEach((a,p)=>a.splice(a.indexOf(play[p]),1));
+ let ending=Math.abs(points[0]-points[1])>N-r||r===N;
+ log.push('R'+r+'　'+val[self]+' '+(w<0?'=':w===self?'>':'<')+' '+(grad?val[opp]:shade(play[opp])?'○':'●'));
+ if(ending&&!grad)log=hist.map((h,i)=>'R'+(i+1)+'　'+vs(h.val));
+ head=vs(points);body=row(map([self,opp],p=>badge(p===self||grad||ending?val[p]:'?',col(play[p]))));
+ await review(w<0?t('비겼어요','Tie'):who(w)+t(' 득점',' scores'));
+ if(ending)break
+ }
+ if(!grad||result(points)>=0||match===5)return done(result(points),vs(points))
+ }}
+if(id===78){
+ let lanes=[[],[],[]],lead=random(7),pts=seq(7).fill(0),recent=pts.slice(),cards,chips,stamp=0;
+ const colors=['🔴','🟢','🔵','🌈'],rank=()=>seq(7).sort((a,b)=>pts[a]-pts[b]||recent[a]-recent[b]),risk=(c,v)=>sum(lanes[c])+v>=13?100+lanes[c].length*10:sum(lanes[c]);
+ for(let r=1;r<=14;r++){
+ if(r%7===1){cards=seq(7).map(()=>seq(7));chips=seq(7).map(()=>[0,0,1,1,2,2,3])}
+ function paint(){head='R'+r+' / 14　★ '+who(lead);body=row(map(lanes,(a,i)=>'<div class="svlane">'+colors[i]+' <b>'+sum(a)+'/13</b><p>'+a.join(' · ')+'</p></div>'))+row(map(rank(),p=>'<small>'+who(p)+' −'+pts[p]+'</small>'))}
+ paint();
+ function cpu(p){let options=cards[p].flatMap(v=>chips[p].map(c=>[v,c]));if(!lv||lv===1&&random(2))return rand(options);
+ return options.map(a=>[a,(a[1]===3?8:risk(a[1],a[0]))-a[0]+random(9)]).sort((a,b)=>a[1]-b[1])[0][0]}
+ let plays=await both(async()=>{let v=await input(t('바위 무게','Rock weight'),row(map(cards[self],i=>btn(i,i))));return [v,await input('+'+v+t(' · 칩 선택',' · Pick a chip'),row(map(chips[self],i=>btn(i,colors[i]))))]},()=>cpu(1));
+ for(let i=2;i<7;i++)plays.push(cpu(i));
+ plays.forEach(([v,c],p)=>{cards[p].splice(cards[p].indexOf(v),1);chips[p].splice(chips[p].indexOf(c),1)});
+ let q=seq(7).sort((a,b)=>(plays[b][1]===3)-(plays[a][1]===3)||plays[b][0]-plays[a][0]||(a-lead+7)%7-(b-lead+7)%7),passes=[];
+ log=[];while(q.length||passes.length){
+ let pass=!!q.length,p=pass?q.shift():passes.pop(),[v,c]=plays[p],opts=c===3?[0,1,2]:[c];paint();body+=row(map([p,...q,...passes.slice().reverse()],i=>'<small>'+who(i)+colors[plays[i][1]]+plays[i][0]+'</small>'));
+ let lane=await turn(p,()=>input(t('배치','Place')+' +'+v,row(map(opts,i=>btn(i,colors[i]+' '+(sum(lanes[i])+v)))+(pass?btn(3,t('패스','Pass')):''))),()=>{let i=lv?opts.sort((a,b)=>risk(a,v)-risk(b,v))[0]:rand(opts);return pass&&lv&&risk(i,v)>=100?3:i});
+ if(lane===3){passes.push(p);log.push(who(p)+' ↷');continue}
+ let a=lanes[lane],pen=sum(a)+v>=13?a.length:0;
+ if(pen){a.length=0;pts[p]+=pen;recent[p]=++stamp;lead=p}
+ a.push(v);log.push(who(p)+' '+colors[lane]+' +'+v+(pen?'　−'+pen+'P':''))
+ }
+ paint();await review('R'+r+' · '+t('벌점','Penalties')+' '+pts[self])
+ }return done(rank()[0],rank().map((p,i)=>(i+1)+'. '+who(p)+' −'+pts[p]).join(' · '))
+}
+
+if([80,82,83].includes(id)){
+ const cup=id===80,blind=id===82,hex=id===83,size=cup?3:15,colors=['#ff6279','#ff9a42','#ffde52','#63e698','#53baff','#ab86ff','#ff85ca'];
+ let coords=[];for(let y=hex?-5:0;y<(hex?6:size);y++)for(let x=hex?-5:0;x<(hex?6:size);x++)if(!hex||Math.abs(x+y)<=5)coords.push([x,y]);
+ const ix=new Map(coords.map(([x,y],i)=>[x+100*y,i])),ids=seq(coords.length),neighbor=(i,d)=>ix.get(coords[i][0]+100*coords[i][1]+d),dirs=hex?[1,100,99]:[1,100,99,101],near=ids.map(i=>[1,-1,100,-100,99,-99].map(d=>neighbor(i,d)).filter(x=>x!=null));
+ let scores=[0,0],chooser=random(2),count=7,ban=0,timed=1;const black=blind&&room?random(2):0;
+ if(blind){count=await turn(0,()=>input(t('겉색 수','Colors'),row(map(seq(6),i=>btn(i+2,i+2)))),()=>7);ban=await turn(0,()=>input(t('직전 색 금지','Ban repeat color'),row(btn(1,'ON')+btn(0,'OFF'))),()=>0)}
+ if(cup&&!room)timed=await input(t('한 수 제한 시간','Turn clock'),row(btn(1,'10s')+btn(0,'OFF')));
+ for(let round=1;round<=5;round++){
+ body="";let start=blind?black:hex?await turn(chooser,()=>input(t('순서 선택','Pick order'),row(btn(self,t('선공','First'))+btn(opp,t('후공','Second')))),()=>chooser):random(2);
+ let B=ids.map(()=>[]),stock=[[0,2,2,2],[0,2,2,2]],moves=[],peeks=2,color=-1,w=-1,line=[],skip=0;
+ const top=i=>B[i]?.at(-1),owner=i=>top(i)?.p,height=i=>B[i].length,opening=()=>hex&&moves.length<6;
+ function legal(p){
+ let a=[];for(let i of ids){
+ if(blind){if(!height(i))a.push([-1,i,1]);continue}
+ if(cup){for(let z=1;z<=3;z++)if(stock[p][z]&&z>(top(i)?.z||0))a.push([-z,i,z])}
+ else if(!height(i)&&stock[p][1]&&(!opening()||i!==45&&!near[i].some(j=>owner(j)===p)))a.push([-1,i,1]);
+ if(!opening()&&owner(i)===p)for(let j of cup?ids:near[i])if(j!==i&&(cup?(top(j)?.z||0)<top(i).z:height(j)<3&&height(j)<=height(i)))a.push([i,j,top(i).z])
+ }return a}
+ if(hex)stock=[[0,25],[0,25]];
+ function apply([i,j,z],p){if(i<0){if(!blind)stock[p][z]--;B[j].push({p,z,color})}else B[j].push(B[i].pop())}
+ function undo([i,j,z],p){let a=B[j].pop();if(i>=0)B[i].push(a);else if(!blind)stock[p][z]++}
+ function win(p){
+ let towers=[];for(let i of ids)if(owner(i)===p){
+ if(hex&&height(i)===3)towers.push(i);
+ for(let d of dirs){if(owner(neighbor(i,-d))===p)continue;let a=[i],j=i;while(owner(j=neighbor(j,d))===p)a.push(j);
+ if(cup?a.length===3:hex?a.length===5:a.length>=5)return a}
+ }
+ if(towers.length>=5)return towers;
+ for(let i of towers){let a=near[i].filter(j=>towers.includes(j));if(a.length>=2)return [i,...a]}
+ }
+ function cpu(p,opts){
+ if(!lv&&random(3)===0)return rand(opts);
+ let memory=new Set(moves.slice(-[3,8,36][lv]).map(m=>m[1]));
+ function power(j,u){let score=0;
+ for(let d of dirs){let n=1,ends=0;for(let e of [d,-d]){let k=j;while((k=neighbor(k,e))!=null&&owner(k)===u&&(!blind||memory.has(k)))n++;if(k!=null&&(!height(k)||blind&&!memory.has(k)))ends++}
+ score+=n===(cup?3:5)||blind&&n>5?100000:Math.pow(8,n)*(ends+.25)}
+ return score}
+ let rated=opts.map(m=>{let [i,j,z]=m,block=power(j,1-p),v=power(j,p)+block*.9+random(30)-i*.001;
+ if(!blind){apply(m,p);let lose=win(1-p),victory=win(p);v=lose&&(cup||!victory)?-1e7:victory?1e7:v+z*4+height(j)*30;if(lv&&cup&&v<1e7&&legal(1-p).some(x=>{apply(x,1-p);let loss=win(1-p)&&!win(p);undo(x,1-p);return loss}))v-=2e6;undo(m,p)}
+ return [m,v]}).sort((a,b)=>b[1]-a[1]);return rated[0][0]}
+ function board(reveal=false,src=null,targets=[]){
+ return '<div class="svboard '+(hex?'svhex':cup?'svcup':'svblind')+'">'+map(ids,i=>{
+ let a=top(i),[x,y]=coords[i],c=a?(blind&&!reveal?colors[a.color]:blind?(a.p!==black?'#fff':'#111827'):a.p===self?'#68f5d5':'#ff967e'):'';
+ let style=hex?'left:'+(50+(x+y/2)*9)+'%;top:'+(50+y*9)+'%':'';
+ return btn(i,(a?'<span style="background:'+c+';width:'+(cup?26+a.z*18:86)+'%">'+(cup?' SML'[a.z]:hex?height(i):'')+'</span>':'')+(cup?'<small>'+map(B[i].slice(0,-1),a=>(a.p===self?'🟢':'🟠')+' SML'[a.z])+'</small>':''),[line.includes(i)||src===i?'focus':'',targets.includes(i)?'target':'',last(moves)?.[1]===i?'latest':''].join(' '),style)
+ })+'</div>'}
+ const max=cup?80:hex?160:225;
+ for(let k=0;k<max;k++){
+ let p=start^(opening()?[0,1,1,0,0,1][k]:k%2),opts=legal(p);
+ head=(hex?vs(scores)+'　':'')+(k+1)+' / '+max+' · '+(blind?(self!==black?'⚪':'⚫'):'🟢')+' '+who(self)+(hex?' ×'+stock[self][1]:'');
+ body=board();let m=null;
+ if(opts.length)m=await turn(p,async()=>{
+ let src=null,chosen=blind&&p!==black?color:-1,until=Date.now()+10000;
+ for(;;){
+ let active=opts.filter(a=>a[0]===src).map(a=>a[1]);
+ body=board(false,src,active);
+ let extras=cup?row(map([1,2,3],z=>btn(-z,' SML'[z]+' ×'+stock[p][z],src===-z?'focus':'')))+t('상대','Rival')+' S/M/L '+stock[opp].slice(1).join('/'):blind?row((p===black?map(seq(count),c=>ban&&c===color?'':btn(300+c,'●',chosen===c?'focus':'','color:'+colors[c])):'')+(peeks&&k?btn(400,t('뒤집기','Peek')+' ×'+peeks):'')):'';
+ let v=await input(opening()?t('초기 배치 · 중앙과 내 돌 옆은 제외','Opening · avoid center and own neighbors'):blind&&chosen<0?t('색을 선택하세요','Choose a color'):cup&&src==null?t('말을 고르세요','Select piece'):t('놓을 곳을 선택하세요','Choose destination'),extras,cup&&timed?Math.max(1,until-Date.now()):0,-99);
+ if(v===-99)return null;
+ if(v===400){peeks--;body=board(true);draw(t('5초 확인 중','5 second peek'));await wait(5000);continue}
+ if(v>=300){chosen=v-300;continue}
+ if(blind){if(chosen>=0&&!height(v))return [-1,v,1,chosen];continue}
+ let found=opts.find(a=>a[0]===(hex&&src==null?-1:src)&&a[1]===v);if(found)return found;
+ src=src!==v&&opts.some(a=>a[0]===v)?v:null
+ }
+ },()=>[...cpu(p,opts),color]);
+ if(!m){moves.push([-1,-1]);if(!opts.length&&++skip===2)break;continue}
+ skip=0;if(blind)color=m[3];apply(m,p);moves.push(m);impact('tap');
+ for(let u of cup?[1-p,p]:[p,1-p]){line=win(u)||[];if(line.length){w=u;break}}
+ if(w>=0)break
+ }
+ if(w>=0){scores[w]++;chooser=1-w}
+ body=board(true);head=hex?vs(scores):names[id];await review(w<0?t('무승부','Draw'):who(w)+t(' 승리',' wins'));
+ if(!hex||scores.includes(2)||round===5)return done(hex?result(scores):w,hex?vs(scores):moves.length+t('수',' moves'))
+ }}
+
+if(id===85){
+ const shapes=['━','┃','┏','┓','┛','┗'],ends=[[1,-1],[100,-100],[1,100],[-1,100],[-1,-100],[1,-100]],dirs=ends.flat().slice(0,4);
+ let b=new Map([[0,0],[1,0]]),proof=false,p=0,highlight=[];
+ function aligned(a){let x=a.slice().sort((a,b)=>a-b),d=x[1]-x[0];return x.length<2||[1,100].includes(d)&&x.every((v,i)=>v===x[0]+d*i)}
+ function solve(){
+ let path=new Map(),seen=new Set([0,1]);
+ function walk(i,from,left){
+ if(i===1)return from===1&&seen.size===b.size+path.size?[...path]:null;
+ if(seen.has(i)||Math.abs(Math.round(i/100))+Math.abs(i-Math.round(i/100)*100-1)>left+b.size+path.size-seen.size+1)return null;
+ let free=!b.has(i);if(free&&!left)return null;
+ seen.add(i);
+ for(let k of free?seq(6):[b.get(i)])if(ends[k].includes(from)){
+ let d=ends[k].find(d=>d!==from);if(free)path.set(i,k);
+ let res=walk(i+d,-d,left-Number(free));if(free)path.delete(i);if(res){seen.delete(i);return res}
+ }
+ seen.delete(i);return null
+ }
+ for(let n=0;n<=18-b.size;n++){let sol=walk(-1,1,n);if(sol)return sol}
+ return null
+ }
+ function grid(temp=new Map()){
+ let a=[...b.keys(),...temp.keys()],ys=a.map(i=>Math.round(i/100)),xs=a.map((i,j)=>i-100*ys[j]),x0=Math.min(...xs)-2,y0=Math.min(...ys)-2,width=Math.max(...xs)-x0+3,height=Math.max(...ys)-y0+3;
+ return '<div class="svrail" style="grid-template-columns:repeat('+width+',1fr)">'+map(seq(width*height),j=>{let i=x0+j%width+100*(y0+Math.floor(j/width));return btn(i,shapes[b.get(i)??temp.get(i)]||'·',temp.has(i)||highlight.includes(i)?'focus':i===0||i===1?'station':'')})+'</div>'
+ }
+ for(;;){
+ head=t('남은 철로 ','Rails left ')+(18-b.size);body=grid();
+ let action=await turn(p,async()=>{
+ let temp=new Map(),s=0;
+ for(;;){body=grid(temp);let a=[...temp.keys()],ok=a.length&&(proof||aligned(a)&&a.some(i=>dirs.some(d=>b.has(i+d))));
+ let v=await input(proof?t('순환선을 완성해 증명하세요','Prove the loop'):t('방향을 고르고 칸을 누르세요','Select rail and position'),row(map(shapes,(x,i)=>btn(5000+i,x,s===i?'focus':'')))+row((ok?btn(5010,t('놓기','Place'),'primary'):'')+(!a.length&&!proof?btn(5011,t('불가능 선언','Challenge')):'')+(proof?btn(5012,t('포기','Concede')):'')));
+ if(v===5012)return 'give';if(v===5011)return 'challenge';if(v===5010)return [...temp];if(v>=5000){s=v-5000;continue}
+ if(temp.has(v))temp.delete(v);else if(!b.has(v)&&b.size+a.length<18&&(proof||a.length<3))temp.set(v,s)
+ }
+ },()=>{
+ let sol=solve();if(!sol)return proof?'give':'challenge';if(proof||sol.length<=3&&aligned(sol.map(a=>a[0])))return sol;
+ let options=[];for(let i=0;i<sol.length;i++)for(let j=1;j<=3&&i+j<=sol.length;j++){let a=sol.slice(i,i+j),x=a.map(r=>r[0]);if(aligned(x)&&x.some(i=>dirs.some(d=>b.has(i+d))))options.push(a)}
+ return lv===2?options.find(a=>(sol.length-a.length)%4===0)||options[0]:rand(options)
+ });
+ if(action==='give')return done(1-p,t('완성 포기','Conceded'));
+ if(action==='challenge'){proof=true;p=1-p;continue}
+ highlight=action.map(x=>x[0]);action.forEach(([i,s])=>b.set(i,s));body=grid();
+ if(solve()?.length===0){await review(t('순환선 완성','Loop closed'));return done(p,(b.size-2)+t('장',' rails'))}
+ if(proof){action.forEach(([i])=>b.delete(i));continue}
+ impact('tap');p=1-p
+ }}
+if(id===87){
+ const N=room?2:await input(t('인원 선택','Table size'),row(btn(2,'1 vs 1')+btn(5,'1 vs 4 AI'))),goal=N===5?75:120;
+ const types=lang==='en'?['High','Pair','Two pair','Trips','Straight','Full house','Quads']:['하이카드','원페어','투페어','트리플','스트레이트','풀하우스','포카드'];
+ let live=seq(N),chips=live.map(()=>60),leader=random(N);
+ const label=x=>x<0?t('통과','Skip'):x%11+' '+types[Math.floor(x/11)];
+ function assess(pub,h){
+ let all=pub.concat(h),desc=seq(10).map(i=>10-i),n=x=>all.filter(v=>v===x).length,pairs=desc.filter(i=>n(i)>=2),trips=desc.find(i=>n(i)>=3),quad=desc.find(i=>n(i)===4),straight=desc.find(i=>seq(5).every(j=>n(i-j))),other=pairs.find(i=>i!==trips);
+ let [k,v,u=0]=quad?[6,quad]:trips&&other?[5,trips,other]:straight?[4,straight]:trips?[3,trips]:pairs.length>1?[2,...pairs]:pairs.length?[1,pairs[0]]:[0,Math.max(...all)];
+ return {key:11*k+v,value:[k,v,u,Math.max(...h),Math.min(...h)].reduce((a,b)=>11*a+b,0)}
+ }
+ for(let r=1;;r++){
+ let seats=seq(N).map(i=>(leader+i)%N).filter(i=>live.includes(i)),cap=Math.min(...live.map(p=>chips[p])),ante=Math.min(cap,r<=4?1:r<=6?2:r<=8?3:r<=10?4:r<=12?6:8+3*Math.floor((r-13)/2));
+ let deck=shuffle(seq(40).map(i=>i%10+1)),hands=seq(N).map(()=>deck.splice(-2)),pub=[],pot=0,paid=seq(N).fill(0),shots=[],active=seats.slice();
+ function pay(p,x){chips[p]-=x;paid[p]+=x;pot+=x}
+ seats.forEach(p=>pay(p,ante));log=[];
+ function paint(){
+ head='R'+r+'　POT '+pot+'　'+t('생존선 ','Goal ')+goal;
+ body=row(map(seats,p=>'<small>'+(active.includes(p)?'':'× ')+who(p)+' '+chips[p]+' (+'+paid[p]+')</small>'))+row(map(pub,v=>badge(v,'sv2')))+row(who(self)+map(hands[self],v=>badge(v,'sv3'))+label(assess(pub,hands[self]).key))
+ }
+ for(let phase=1;phase<=2&&active.length>1;phase++){
+ pub.push(...deck.splice(-2));let q=active.slice(),price=paid[q[0]],open=true;
+ if(price===cap)continue;
+ while(q.length&&active.length>1){
+ let p=q.shift(),diff=price-paid[p],roomLeft=cap-price;
+ paint();let v=await turn(p,()=>input(phase+t('차 베팅',' · Bet'),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+map(seq(roomLeft),i=>btn(i+1,'+'+(i+1))))),()=>{
+ let k=Math.floor(assess(pub,hands[p]).key/11),strength=lv?k+Math.random():Math.random()*3;
+ if(strength<.5||diff>8&&strength<1.4)return -1;
+ if(!open&&(strength<2.2||!roomLeft||Math.random()<.7))return 0;
+ return Math.min(roomLeft,Math.max(1,Math.floor(strength*2)))
+ });
+ if(v<0){active=active.filter(x=>x!==p);continue}
+ pay(p,diff+v);open=false;
+ if(v){price+=v;let i=active.indexOf(p);q=active.slice(i+1).concat(active.slice(0,i))}
+ }
+ }
+ if(active.length>1)for(let p of active){
+ paint();let shot=await turn(p,async()=>{
+ let k=await input(t('저격할 족보','Target hand'),row(map(types,(s,i)=>btn(i,s))+btn(-1,t('통과','Skip'))));
+ if(k<0)return -1;
+ return k*11+await input(types[k],row(map(seq(10).map(i=>i+1).filter(i=>k!==4||i>=5),v=>btn(v,v))))
+ },()=>{
+ if(!lv)return random(7)*11+1+random(10);
+ let pool=seq(40).map(i=>i%10+1);for(let v of pub.concat(hands[p]))pool.splice(pool.indexOf(v),1);
+ let mine=assess(pub,hands[p]),freq={};for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++){let a=assess(pub,[pool[i],pool[j]]);if(!shots.includes(a.key)&&a.key!==mine.key)freq[a.key]=(freq[a.key]||0)+(a.value>mine.value?5:1)}
+ return Number(Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0]??-1)
+ });
+ shots.push(shot);log.push(who(p)+' ◎ '+label(shot))
+ }
+ let ranks=active.map(p=>assess(pub,hands[p])),vals=ranks.map(a=>shots.includes(a.key)?-1:a.value),wins=active.filter((p,i)=>vals[i]===Math.max(...vals));
+ wins.forEach((p,i)=>chips[p]+=Math.floor(pot/wins.length)+(i<pot%wins.length));
+ if(active.length>1)active.forEach((p,i)=>log.push(who(p)+'　'+hands[p].join(' · ')+'　'+label(ranks[i].key)+(vals[i]<0?' ✕':'')));
+ paint();await review(wins.map(who).join(' · ')+'　+'+pot);
+ while(live.length>1&&live.some(p=>chips[p]>=goal)){
+ let p=live.find(p=>chips[p]>=goal);if(p===self)return done(self,t('생존 성공','Survived')+' · '+chips[p]);
+ live=live.filter(i=>i!==p);let extra=chips[p]-goal;while(extra-->0)chips[live.slice().sort((a,b)=>chips[a]-chips[b])[0]]++;
+ if(live.length===1)return done(p,t('최종 탈락','Eliminated'))
+ }
+ leader=(seats[0]+1)%N
+ }
+}
+
+
+const choice=id===79,ind=id===81,double=id===84,metal=id===86;
+const cash=[0,0].map(()=>double||metal?40:20),bags=[[3,10,20],[3,10,20]],mass=a=>3*a[0]+2*a[1]+a[2],code=a=>a[0]*10000+a[1]*100+a[2],face=[t('앞면','Front'),t('뒷면','Back'),t('양면','Both')],symbols=['🟡','⚪','🟠'];
+let first=random(2),deck=[],pot=0,carry=false,miss=0;
+function rank(hand,pub){
+ let a=hand.concat(pub),groups=seq(5).map(i=>[a.filter(x=>x===i+1).length,i+1]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]),[n,m]=groups.map(x=>x[0]);
+ let type=n===4?6:n===3&&m===2?5:groups.length===5?4:n===3?3:m===2?2:1;
+ return [type,...groups.filter(([n,v])=>n>1||type!==4&&hand.includes(v)).map(a=>a[1]),0,0,0,0].slice(0,5).reduce((v,x)=>v*10+x,0)
+}
+function options(p,min,max){
+ let out=[];for(let a=0;a<=bags[p][0];a++)for(let b=0;b<=bags[p][1];b++)for(let c=0;c<=Math.min(max,bags[p][2]);c++){let w=mass([a,b,c]);if(w>=min&&w<=max)out.push([a,b,c])}
+ return out
+}
+for(let r=1;;r++){
+ let ante=metal?3:choice?carry?0:Math.ceil(r/10):1;
+ if(Math.min(...cash)<ante||choice&&r>99||metal&&mass(bags[first])<3){
+ if(metal&&pot)cash.forEach((v,i)=>cash[i]+=pot/2);
+ return done(result(cash),vs(cash))
+ }
+ let h=[[],[]],pub=[],side=[-1,-1],fold=-1,bet=[0,0],phase=1,showdown=false;
+ if(!metal){
+ if(choice||!deck.length)deck=shuffle(choice?seq(20).map(i=>1+i%5):ind?seq(20).map(i=>1+i%10):seq(200).map(i=>{let f=i%10+1;return [f,1+f%2+2*(Math.floor(i/10)%5)]}));
+ h=h.map(()=>double?deck.pop():[deck.pop()]);if(choice)pub=deck.splice(-3)
+ }
+ function view(){
+ head='R'+r+'　'+vs(cash)+'　POT '+pot;
+ function cards(p){let a=h[p],hide=p!==self&&!showdown;
+ return row(who(p)+' '+(double&&side[p]>=0?face[side[p]]:'')+' '+(metal&&!a.length?'…':metal&&hide?badge(mass(a)+'g'):map(a,(v,i)=>badge((ind?p===self&&!showdown:hide&&(!double||i===1))?'?':metal?symbols[i]+v:v,'sv3')))+' '+(bet[p]?' +'+bet[p]:''))}
+ body=cards(opp)+row(map(pub,v=>badge(v,'sv2')))+cards(self)
+ }
+ if(metal){
+ for(let p of [first,1-first]){
+ let low=p===first?3:Math.max(1,mass(h[first])-2),high=p===first?12:mass(h[first])+2,opts=options(p,low,high);
+ if(!opts.length){cash.forEach((v,i)=>cash[i]+=pot/2);return done(result(cash),'Kill weight · '+vs(cash))}
+ view();h[p]=await turn(p,async()=>{let a=[0,0,0];for(;;){
+ let v=await input(low+'–'+high+'g · '+mass(a)+'g',row(map(a,(v,i)=>'<div>'+symbols[i]+' '+v+' / '+bags[p][i]+row(btn(i,'−')+btn(i+3,'+'))+'</div>'))+(mass(a)>=low?row(btn(6,t('올리기','Weigh'),'primary')):''));
+ if(v===6)return a;if(v<3)a[v]=Math.max(0,a[v]-1);else if(a[v-3]<bags[p][v-3]&&mass(a)+6-v<=high)a[v-3]++
+ }},()=>lv?rand(opts.filter(a=>a[0]<=1||mass(bags[p])<15).length?opts.filter(a=>a[0]<=1||mass(bags[p])<15):opts):rand(opts))
+ }
+ bags.forEach((a,p)=>a.forEach((v,i)=>a[i]-=h[p][i]))
+ }
+ cash.forEach((v,i)=>cash[i]-=ante);pot+=2*ante;
+ async function betting(){
+ if(!Math.min(...cash))return;
+ let p=first,raises=0,checks=0;
+ for(;;){
+ let o=1-p,price=bet[o],diff=price-bet[p],open=(ind||double)&&!price,mul=s=>s===2?2:1,limit=s=>Math.min(bet[p]+Math.floor(cash[p]/mul(s)),price+Math.floor(cash[o]/mul(side[o]))),faces=double&&side[p]<0?[0,1,2].filter(s=>s!==2||side[o]!==2&&limit(s)>=Math.max(1,price)):[side[p]];
+ view();
+ let [s,target]=await turn(p,async()=>{
+ let s=faces[0];
+ if(faces.length>1){s=await input(t('승부할 면','Choose side'),row(map(faces,i=>btn(i,face[i]))+btn(-2,t('포기','Fold'))));if(s===-2)return [-1,-1]}
+ let max=limit(s),more=max-price,opts=metal?Array.from(new Set([3,6,more].filter(x=>x>0&&x<=more&&raises<2))):seq(more).map(i=>i+1);
+ let v=await input((double?face[s]+' · ':'')+(choice?phase+t('차 베팅',' · Bet'):t('베팅','Bet')),row((!open?btn(price,(diff?t('콜','Call')+' '+diff*mul(s):t('체크','Check')),'primary'):'')+(!(ind&&open)&&(!metal||diff)?btn(-1,t('폴드','Fold')):''))+row(map(opts,i=>btn(price+i,(metal?'Hit ':'↑ ')+(diff+i)*mul(s)))),ind?30000:0,-2);
+ if(v===-2){if(++miss>=3)v=-3;else v=-1}return [s,v]
+ },()=>{
+ let s=double?(side[p]===-1?(faces.includes(2)&&Math.min(...h[p])>h[o][0]&&Math.min(...h[p])>=7?2:+(h[p][1]>h[p][0])):side[p]):-1;
+ let strength=ind?(11-h[o][0])/10:double?((s===2?Math.min(...h[p]):h[p][s])-Math.max(5,h[o][0])+5)/10:metal?h[p][0]*.5+h[p][1]*.15:phase===2?rank(h[p],pub)/54000:pub.includes(h[p][0])?.66:.35;
+ if(lv===0)strength=Math.random();else strength+=Math.random()*(lv===1?.4:.2)-.1;
+ let more=limit(s)-price;
+ if((diff||double&&open)&&strength<.16+diff/(pot+diff)*.6&&side[o]!==2)return [s,-1];
+ if(more&&(open||strength>.63&&raises<2&&Math.random()<.76))return [s,price+Math.min(more,metal?strength>.88?6:3:Math.max(1,Math.floor(strength*5)))];
+ return [s,price]
+ });
+ if(target<0){fold=p;if(target===-3)fold=p+2;return}
+ side[p]=s;let cost=(target-bet[p])*mul(s);bet[p]=target;cash[p]-=cost;pot+=cost;
+ if(target===price){if(diff||++checks===2)return}else raises++;
+ p=o
+ }
+ }
+ await betting();if(fold>=2)return done(3-fold,t('시간 초과','Time out'));
+ if(choice&&fold<0){
+ let offer=deck.splice(-2);view();
+ let up=await turn(first,()=>input(t('보여 줄 카드','Expose one card'),row(map(offer,(v,i)=>btn(i,v,'sv3')))),()=>lv?+(rank([...h[first],offer[0]],pub)>rank([...h[first],offer[1]],pub)):random(2));
+ let other=1-first,take=await turn(other,()=>input(t('가져올 카드','Take one'),row(btn(up,offer[up],'sv3')+btn(1-up,'?','sv0'))),()=>lv&&rank([...h[other],offer[up]],pub)>20000?up:random(2));
+ h[other].push(offer[take]);h[first].push(offer[1-take]);bet=[0,0];phase=2;await betting()
+ }
+ if(double&&fold<0&&side[0]===-1)side=h.map(a=>+(a[1]>a[0]));
+ let values=h.map((a,i)=>choice?rank(a,pub):ind?a[0]:metal?code(a):side[i]===2?Math.min(...a):a[side[i]]);
+ let w=fold>=0?1-fold:result(values);if(w<0&&double&&side.includes(2))w=1-side.indexOf(2);
+ let won=pot;carry=w<0;
+ if(w>=0){let o=1-w,pen=(ind&&fold>=0&&h[fold][0]===10||double&&side[w]===2)?Math.min(cash[o],10):0;cash[o]-=pen;cash[w]+=pot+pen;pot=0;won+=pen}
+ else if(!choice&&!metal&&!Math.min(...cash)){cash[0]+=pot/2;cash[1]+=pot/2;pot=0}
+ showdown=fold<0||ind;view();
+ let summary='R'+r+'　'+(fold>=0?who(fold)+' Fold · ':'')+(w<0?t('동점','Tie'):who(w)+' +'+won);
+ if(choice&&showdown){const titles=lang==='en'?['','Pair','Two pair','Trips','Straight','Full house','Quads']:['','원페어','투페어','트리플','스트레이트','풀하우스','포카드'];body+=row([self,opp].map(p=>who(p)+' '+titles[Math.floor(values[p]/10000)]).join(' · '))}
+ if(showdown)summary+='　'+[self,opp].map(p=>h[p].join('/')).join(' vs ');
+ log.push(summary);await review(summary);
+ if(!choice||!carry)first=1-first
+}
+}
+return {run,data}
+})()
+
+for(const [ko,en,rule,translation] of Survival.data){dict.set(ko,en);dict.set(rule,translation)}
+dict.set(Arena.rules[5],'Even tiles are black, odd tiles white. Play 0–8 once each. Higher wins and leads. Numbers are revealed at the end.')

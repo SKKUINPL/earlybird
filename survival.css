@@ -1,0 +1,28 @@
+.panel:has(.sv){padding:clamp(8px,2vw,25px);background:radial-gradient(ellipse at top,#193441,#0b1625);border:1px solid #294754}
+.sv{width:100%;text-align:center;color:#edf7ff;font-size:15px;font-variant-numeric:tabular-nums}
+.sv>strong{display:block;color:#77f9d9;line-height:1.6;margin-bottom:16px;letter-spacing:.04em}
+.sv h3{font-size:clamp(14px,3vw,19px);margin:16px 0}
+.svr{display:flex;align-items:center;justify-content:center;gap:clamp(3px,.8vw,8px);margin:9px auto;flex-wrap:wrap}
+.svr>div{display:grid;gap:6px}
+.panel .sv button,.svcard{font:inherit;font-weight:800;min-width:clamp(34px,8vw,48px);min-height:42px;display:inline-grid;place-items:center;padding:7px;border-radius:10px;border:1px solid #ffffff26;background:#20324a;color:#f7fafc;transition:.16s}
+.svcard{font-size:20px;padding:10px 6px;animation:svIn .25s ease-out}
+.panel .sv .primary,.sv .station{background:#67f5d6!important;color:#082222!important}
+.sv .sv0{background:#10121a!important}.sv .sv1{background:#505765!important}.sv .sv2{background:#abb5c1!important;color:#13202e!important}.sv .sv3{background:#fff9ee!important;color:#162135!important}
+.sv .svlane{flex:1;background:#091626cc;min-height:130px;padding:10px 5px;border-radius:14px;align-content:center}
+.svlog{max-height:150px;overflow:auto;font-size:13px;color:#c7dce2;line-height:1.8}
+.svlog div{border-bottom:1px solid #ffffff12;padding:4px}
+.svboard{display:grid;grid-template-columns:repeat(15,1fr);max-width:510px;margin:auto;aspect-ratio:1;position:relative;touch-action:manipulation}
+.panel .sv .svboard button,.panel .svrail button{position:relative;min-width:0;min-height:0;width:100%;padding:0;aspect-ratio:1;border:0;border-radius:0;background:linear-gradient(90deg,transparent 48%,#638290 49% 51%,transparent 52%),linear-gradient(transparent 48%,#638290 49% 51%,transparent 52%)}
+.sv .svcup{grid-template-columns:repeat(3,1fr);max-width:350px;gap:5px}
+.panel .sv .svcup button{background:#0d1c2e;border-radius:14px;border:1px solid #395265}
+.svcup small{position:absolute;right:3px;top:2px;font-size:10px}
+.panel .sv .svhex button{position:absolute;transform:translate(-50%,-50%);width:8.7%;border-radius:50%;background:#23394d;border:1px solid #416076}
+.svboard span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;color:#102136;box-shadow:inset 1px 2px 4px #fff7,inset -2px -4px 5px #0004,0 2px 3px #0007}
+.svboard .latest span{animation:svIn .22s ease-out;outline:1px solid #ffe588}
+.panel .sv .focus,.panel .sv button:hover{box-shadow:inset 0 0 0 2px #69f3d9;filter:brightness(1.18)}
+.panel .sv .target{box-shadow:inset 0 0 0 2px #6bf6d88a}
+.svrail{display:grid;max-width:420px;margin:auto}
+.panel .svrail button{background:#142a3e;border:1px solid #335169;font:700 clamp(16px,5vw,36px)/1 monospace;color:#84f6d2}
+@keyframes svIn{from{transform:scale(.55);opacity:.45}to{transform:scale(1);opacity:1}}
+@media(max-width:430px){.sv{font-size:13px}.panel .sv button,.svcard{min-width:30px;padding:4px}.svcard{font-size:16px}}
+
