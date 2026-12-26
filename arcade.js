@@ -477,7 +477,8 @@ function openGame(i, join = "") {
   $(".stage").dataset.kind=cat(i);$(".stage").dataset.game=i;
   $(".stage").style.setProperty("--hot",Arena.colors[(i+cat(i))%7]);
   if(i===58)$(".stage em").textContent="포인트오목";
-  installInvite(i,join);
+  challenge="";
+  if(i>=25)installInvite(i,join);
   lobby(i,join)
 }
 async function copy(x, b) {
@@ -489,6 +490,7 @@ async function copy(x, b) {
   }
 }
 async function connect(id, match = false,token) {
+  if(g<25)return;
   gen++; leaveLobby();bot=false;
   if(g>=58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
   $(".invite button:first-child")?.remove();
@@ -559,7 +561,7 @@ async function play() {
   step = 0;
   info = "";
   show(txt("준비 중…"));
-  if(g<25){$(".sendRecord").hidden=true;if(bot&&!measured.includes(g))await practiceSolo();else await solo()}
+  if(g<25){bot=false;await solo()}
   else await duel();
 }
 const who = (i) => "<b>" + nicks[i] + "</b>",
@@ -600,8 +602,8 @@ async function both(fn) {
   if (room) return sync(await fn(me));
   return [await turn(0, fn), await turn(1, fn)];
 }
-function end(message, sub = "") {
-  if(bot&&measured.includes(g))[message,sub]=soloResult(message,sub);
+function end(message, sub = "", soloValue=null) {
+  if(g<25){const saved=saveSoloRecord(g,soloValue);if(soloMetrics[g]&&soloValue!=null)sub+=(sub?"\n":"")+"나의 최고 기록 "+formatSolo(g,saved.best);}
   impact("lock");
   let records = get("results", {});
   records[g] = [message, sub]
@@ -874,7 +876,7 @@ async function solo() {
               ),
             ) +
             "개"
-        : "취향 DNA 참여자의 첫 응답을 기준으로 집계해요.",
+        : "취향 DNA 참여자의 첫 응답을 기준으로 집계해요.",g?null:n,
     );
   }
   if (g == 1) {
@@ -923,7 +925,7 @@ async function solo() {
       panel().insertAdjacentHTML("beforeend", txt("오차 " + km + " km"));
       await wait(1700);
     }
-    return end("평균 오차 " + Math.round(n / 4) + " km");
+    return end("평균 오차 " + Math.round(n / 4) + " km","",Math.round(n/4));
   }
   if (g == 3) {
     let rows = await all();
@@ -949,8 +951,9 @@ async function solo() {
     return end("다시 24시간!", "모두의 타이머를 초기화했어요.");
   }
   if (g == 4) {
-    for (let i = 0; i < 3; i++) a.push(await aim(i));
-    return end(sum(a) + " / 300점", a.join(" · "));
+    for(let i=0;i<3;i++)a.push(await olympicTarget(i));
+    a.push(await olympicDots(),await olympicProjectile());
+    return end(sum(a)+" / 500점", "종목별 점수 "+a.join(" · "),sum(a));
   }
   if (g == 5) {
     for (let j = 0; j < 3; j++) {
@@ -968,7 +971,7 @@ async function solo() {
       if (held) n += v * 10;
       await next(title(held ? "+" + v * 10 + "점" : "파산! 0점"));
     }
-    return end(n + "점 획득");
+    return end(n + "점 획득","",n);
   }
   if (g == 6 || g == 11) {
     let teams =
@@ -993,7 +996,7 @@ async function solo() {
             "점 · " +
             pct(scores[i] / (sum(scores) || 1)),
         )
-        .join("\n"),
+        .join("\n"),v,
     );
   }
   if ([7, 14, 24].includes(g)) {
@@ -1096,10 +1099,8 @@ async function solo() {
         .join("");
     show('<div class="digits">'+v.split("").map(d=>"<b>"+d+"</b>").join("")+"</div>");
     await wait(1800);
-    return end(
-      (await input(title("숫자를 복원하세요"))) == v ? k * 100 + "점" : "실패!",
-      v,
-    );
+    const correct=(await input(title("숫자를 복원하세요")))==v;
+    return end(correct?k*100+"점":"실패!",v,correct?k*100:0);
   }
   if (g == 12) {
     for (let [p, c] of shuffle([
@@ -1113,14 +1114,14 @@ async function solo() {
       a.push(Math.abs(x - c) / c);
       await next(title(c + "원") + txt("오차 " + pct(last(a))));
     }
-    return end("평균 오차 " + pct(sum(a) / 5));
+    return end("평균 오차 " + pct(sum(a) / 5),"",Math.round(sum(a)/5*10000));
   }
   if (g == 13) {
     let t = pick([5, 10, 15]),
       x = await stopwatch(t);
     return end(
       x / 1000 + "초",
-      "목표 " + t + "초 · 오차 " + Math.abs(x - 1000 * t) + "ms",
+      "목표 " + t + "초 · 오차 " + Math.abs(x - 1000 * t) + "ms",Math.abs(x-1000*t),
     );
   }
   if (g == 15) {
@@ -1275,12 +1276,12 @@ async function solo() {
             txt(n + "회 · 다음 진화 " + 5 * (k + 1) ** 2 + "회"),
           ["쓰다듬기", "마치기"],
         );
-      if (x) return end("돌멩이 Lv." + (k + 1));
+      if (x) return end("돌멩이 Lv." + (k + 1),"",n);
       save("rock", ++n);
     }
   }
   if (g == 21) {
-    let r = await all();
+    let r = await all(), climbed=0;
     while (r.length < 1000000) {
       if (
         await choose(
@@ -1295,9 +1296,9 @@ async function solo() {
       )
         break;
       let k = r.length && r.length % 10 == 0 ? 3 : 1;
-      while (k--) r = await all("", 1, uid());
+      while (k--) {r = await all("", 1, uid());climbed++}
     }
-    return end(r.length + "층 도착");
+    return end(r.length + "층 도착","내가 올라간 층 "+climbed,climbed);
   }
   if (g == 22) {
     let r = await all(),

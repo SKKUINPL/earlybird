@@ -35,7 +35,7 @@ function addNickname(dialog,first){
 }
 function rankingPanel(){
  const side=$('#rankSide');if(!side)return;
- side.innerHTML='<section class="overall"><div class="rankhead"><span class="rankemblem">'+I('Trophy')+'</span><div><h2>한판각 종합 랭킹</h2></div></div><div class="myrank"></div><h3 class="rankSectionTitle">전 게임 순위 포인트</h3><div class="overallrows" aria-live="polite">순위를 불러오는 중…</div><details><summary>포인트 및 계급 기준</summary><p>게임별 AI전·친구전 중 더 높은 순위 한 개만 반영합니다. 1위 100P, 2위 75P, 3위 60P, 4위 50P, 5위 40P, 6위 30P, 7위 25P, 8위 20P, 9위 15P, 10위 10P.</p><p>동점은 랭킹 진입 게임 수, 1위 횟수 순으로 결정돼요.</p><div class="gradeGuide">'+ranksTiers.map(([s])=>rankBadge(s)+'<small>'+s+'P 이상</small>').join('')+'</div></details></section><section class="rankAd" hidden><small>광고</small><div class="adspace"></div></section>';
+ side.innerHTML='<section class="overall"><div class="rankhead"><span class="rankemblem">'+I('Trophy')+'</span><div><h2>한판각 종합 랭킹</h2></div></div><div class="myrank"></div><h3 class="rankSectionTitle">전 게임 순위 포인트</h3><div class="overallrows" aria-live="polite">순위를 불러오는 중…</div><details><summary>포인트 및 계급 기준</summary><p>싱글은 최고 기록, 대전은 AI전·친구전 중 더 높은 순위 한 개만 반영합니다. 1위 100P, 2위 75P, 3위 60P, 4위 50P, 5위 40P, 6위 30P, 7위 25P, 8위 20P, 9위 15P, 10위 10P.</p><p>동점은 랭킹 진입 게임 수, 1위 횟수 순으로 결정돼요.</p><div class="gradeGuide">'+ranksTiers.map(([s])=>rankBadge(s)+'<small>'+s+'P 이상</small>').join('')+'</div></details></section><section class="rankAd" hidden><small>광고</small><div class="adspace"></div></section>';
  refreshOverall();rankAd(side)
 }
 let rankAdSlot='3691042267';
@@ -59,7 +59,9 @@ async function refreshOverall(){
 let championMap=null,championBusy=false,championStamp=0,championError=false;
 function championLine(i){
  const row=championMap?.[i];
- return '<div class="championline" data-champion="'+i+'">'+(row?'<b class="champPlace">1위</b><span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+Number(row.wins)+'승</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
+ const metric=i<25?soloMetrics[i]:null;
+ if(i<25&&!metric)return '<div class="championline"><span class="champEmpty">개인 참여 기록</span></div>';
+ return '<div class="championline" data-champion="'+i+'">'+(row?'<b class="champPlace">1위</b><span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+(i<25?formatSolo(i,row.record):Number(row.wins)+'승')+'</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
 }
 async function refreshChampions(){
  if(championBusy||Date.now()-championStamp<20000)return;

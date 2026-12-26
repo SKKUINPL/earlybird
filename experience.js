@@ -45,7 +45,7 @@ function account(first=false){
  <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
  <button class="guest">${first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
- <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 승수, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
+ <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
  if(name)addNickname(dialog,first);
  const close=()=>dialog.close(),out=dialog.querySelector('output'),go=dialog.querySelector('.talk');

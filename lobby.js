@@ -9,14 +9,15 @@ async function ranking(mode,match){
  return v
 }
 function recordVictory(){
- if(ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
+ if(g<25||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
  ranked=true;
  const pane=panel();
  ranking(room?'friend':'ai',room||matchKey).then(()=>{if(pane.isConnected)pane.dataset.recorded='yes'}).catch(()=>{if(pane.isConnected)pane.insertAdjacentHTML('afterend','<p>승리 기록을 등록하지 못했어요. 로그인 상태를 확인해 주세요.</p>')})
 }
 function lobby(i,join){
  bot=false;ranked=false;
- const box=panel(),single=i<25,puzzle=i===60||i===64;
+ if(i<25)return soloLobby(i,panel());
+ const box=panel(),single=false,puzzle=i===60||i===64;
  const desc=i>=58?Arena.rules[i-58]:rules[i];
  box.className='panel lobby';
  box.innerHTML=`<div class="intro"><img src="${poster(i)}" alt=""><div class="brief"><small>${cats[cat(i)]}</small><h1>${names[i]}</h1><p>${desc}</p></div></div>
@@ -64,7 +65,7 @@ function lobby(i,join){
 }
 function leaveLobby(){
  $('.ladder')?.remove();panel().classList.remove('lobby');
- if($('.invite'))$('.invite').hidden=false;
+ if($('.invite'))$('.invite').hidden=g<25;
 }
 function beginMatch(){
  leaveLobby();
@@ -72,7 +73,7 @@ function beginMatch(){
  matchKey=uid();ranked=false;botStep=0;botCash=100;
  if(bot)nicks=['나','AI · '+levels[difficulty]];
  $('.stage em').textContent=room?'친구 대전':bot?'AI · '+levels[difficulty]:g<25||g>=58?'혼자 플레이':'한 기기로 둘이';
- if(bot)$('.invite').hidden=true;
+ if(bot&&$('.invite'))$('.invite').hidden=true;
  if(bot&&measured.includes(g))$('.stage em').textContent+=' · 목표 '+targetFor(g)+({1:'km',12:'%',13:'ms'}[g]||'점')
 }
 function soloInfo(i){
