@@ -78,11 +78,12 @@ async function run(id){
 if(id===77||id===63){
  const grad=id===77,N=grad?7:9,shade=i=>grad?3-Math.abs(i-3):i%2*3,col=i=>'sv'+shade(i);
  let first=random(2),sets=[];
+ const cup=(v,c)=>grad?'<span class="gradCup '+c+'"><b>'+v+'</b></span>':badge(v,c);
  function build(a,s){if(a.length===7){if(s===30)sets.push(a);return}for(let v=last(a)||0;v<=9&&v+s<=30;v++)if(a.at(-2)!==v)build([...a,v],s+v)}
  if(grad)build([],0);
  async function setup(){
  let a=[0,1,2,3,7,8,9],until=Date.now()+300000;
- for(;;){body=row(map(a,(v,i)=>'<div>'+btn(i,'+')+badge(v,col(i))+btn(i+7,'−')+'</div>'));
+ for(;;){body=row(map(a,(v,i)=>'<div>'+btn(i,'+')+cup(v,col(i))+btn(i+7,'−')+'</div>'));
  let valid=sum(a)<=30&&a.every((v,i)=>!i||v>=a[i-1]&&v!==a[i-2]);
  let x=await input('Σ '+sum(a)+' / 30 '+(valid?'✓':t('순서·중복·합 확인','Check order, repeats and sum')),row(btn(14,t('무작위','Shuffle'))+(valid?btn(15,t('배치 확정','Confirm'),'primary'):'')),Math.max(1,until-Date.now()));
  if(x<0)return pick(sets);if(x===15)return a;if(x===14)a=pick(sets).slice();else a[x%7]=Math.max(0,Math.min(9,a[x%7]+(x<7?1:-1)))
@@ -94,20 +95,20 @@ if(id===77||id===63){
  const play=[],start=first;
  for(let p of [start,1-start]){
  head='R'+r+' / '+N+'　'+vs(points);
- body=row(map(left[opp].map(shade).sort(),c=>badge('?','sv'+c)))+row(badge(play[opp]==null?'…':'?',play[opp]==null?'':col(play[opp])));
- play[p]=await turn(p,()=>input(p===start?t('먼저 내세요','Lead'):t('상대 색을 보고 내세요','Respond to the shade'),row(map(left[p],i=>btn(i,hands[p][i],col(i))))),()=>{
+ body=row(map(left[opp].map(shade).sort(),c=>cup('?','sv'+c)))+row(cup(play[opp]==null?'…':'?',play[opp]==null?'':col(play[opp])));
+ play[p]=await turn(p,()=>input(p===start?t('먼저 내세요','Lead'):t('상대 색을 보고 내세요','Respond to the shade'),row(map(left[p],i=>btn(i,grad?cup(hands[p][i],col(i)):hands[p][i],grad?'cupBtn':col(i))))),()=>{
  if(!lv||p===start||lv===1&&random(3)===0)return rand(left[p]);
  let c=shade(play[0]),pool=grad?sets.filter(a=>hist.every(h=>a.some((v,j)=>shade(j)===h.c&&v===h.n))).flatMap(a=>a.filter((v,j)=>shade(j)===c&&!hist.some(h=>h.c===c&&h.n===v))):seq(9).filter(i=>shade(i)===c&&!hist.some(h=>!h.d&&h.b===i));
  let value=i=>sum(pool.map(v=>Math.sign(hands[p][i]-v)))/Math.max(pool.length,1)-hands[p][i]*.115;
  return left[p].slice().sort((a,b)=>value(b)-value(a))[0]})
  }
- let val=play.map((i,p)=>hands[p][i]),w=result(val);if(w>=0){first=w;points[w]++}
+ let val=play.map((i,p)=>hands[p][i]),w=result(val);if(w>=0){first=w;points[w]++}if(grad)impact('glass');
  hist.push({c:shade(play[0]),n:val[0],b:val[1],d:val[0]-val[1],val});
  left.forEach((a,p)=>a.splice(a.indexOf(play[p]),1));
  let ending=Math.abs(points[0]-points[1])>N-r||r===N;
  log.push('R'+r+'　'+val[self]+' '+(w<0?'=':w===self?'>':'<')+' '+(grad?val[opp]:shade(play[opp])?'○':'●'));
  if(ending&&!grad)log=hist.map((h,i)=>'R'+(i+1)+'　'+vs(h.val));
- head=vs(points);body=row(map([self,opp],p=>badge(p===self||grad||ending?val[p]:'?',col(play[p]))));
+ head=vs(points);body=row(map([self,opp],p=>cup(p===self||grad||ending?val[p]:'?',col(play[p]))));
  await review(w<0?t('비겼어요','Tie'):who(w)+t(' 득점',' scores'));
  if(ending)break
  }
@@ -217,6 +218,7 @@ if([80,82,83].includes(id)){
 if(id===85){
  const shapes=['━','┃','┏','┓','┛','┗'],ends=[[1,-1],[100,-100],[1,100],[-1,100],[-1,-100],[1,-100]],dirs=ends.flat().slice(0,4);
  let b=new Map([[0,0],[1,0]]),proof=false,p=0,highlight=[];
+ const rail=k=>{if(k==null)return '·';const paths=['M0 50H100','M50 0V100','M100 50Q50 50 50 100','M0 50Q50 50 50 100','M0 50Q50 50 50 0','M100 50Q50 50 50 0'],d=paths[k];return '<svg viewBox="0 0 100 100" class="railArt"><path d="'+d+'" stroke="#5a3927" stroke-width="40" stroke-dasharray="7 8" fill="none"/><path d="'+d+'" stroke="#a7b4b8" stroke-width="25" fill="none"/><path d="'+d+'" stroke="#493b2f" stroke-width="15" fill="none"/></svg>'};
  function aligned(a){let x=a.slice().sort((a,b)=>a-b),d=x[1]-x[0];return x.length<2||[1,100].includes(d)&&x.every((v,i)=>v===x[0]+d*i)}
  function solve(){
  let path=new Map(),seen=new Set([0,1]);
@@ -236,14 +238,14 @@ if(id===85){
  }
  function grid(temp=new Map()){
  let a=[...b.keys(),...temp.keys()],ys=a.map(i=>Math.round(i/100)),xs=a.map((i,j)=>i-100*ys[j]),x0=Math.min(...xs)-2,y0=Math.min(...ys)-2,width=Math.max(...xs)-x0+3,height=Math.max(...ys)-y0+3;
- return '<div class="svrail" style="grid-template-columns:repeat('+width+',1fr)">'+map(seq(width*height),j=>{let i=x0+j%width+100*(y0+Math.floor(j/width));return btn(i,shapes[b.get(i)??temp.get(i)]||'·',temp.has(i)||highlight.includes(i)?'focus':i===0||i===1?'station':'')})+'</div>'
+ return '<div class="svrail" style="grid-template-columns:repeat('+width+',1fr)">'+map(seq(width*height),j=>{let i=x0+j%width+100*(y0+Math.floor(j/width));return btn(i,rail(b.get(i)??temp.get(i)),temp.has(i)||highlight.includes(i)?'focus':i===0||i===1?'station':'')})+'</div>'
  }
  for(;;){
  head=t('남은 철로 ','Rails left ')+(18-b.size);body=grid();
  let action=await turn(p,async()=>{
  let temp=new Map(),s=0;
  for(;;){body=grid(temp);let a=[...temp.keys()],ok=a.length&&(proof||aligned(a)&&a.some(i=>dirs.some(d=>b.has(i+d))));
- let v=await input(proof?t('순환선을 완성해 증명하세요','Prove the loop'):t('방향을 고르고 칸을 누르세요','Select rail and position'),row(map(shapes,(x,i)=>btn(5000+i,x,s===i?'focus':'')))+row((ok?btn(5010,t('놓기','Place'),'primary'):'')+(!a.length&&!proof?btn(5011,t('불가능 선언','Challenge')):'')+(proof?btn(5012,t('포기','Concede')):'')));
+ let v=await input(proof?t('순환선을 완성해 증명하세요','Prove the loop'):t('방향을 고르고 칸을 누르세요','Select rail and position'),row(map(shapes,(x,i)=>btn(5000+i,rail(i),s===i?'focus':'')))+row((ok?btn(5010,t('놓기','Place'),'primary'):'')+(!a.length&&!proof?btn(5011,t('불가능 선언','Challenge')):'')+(proof?btn(5012,t('포기','Concede')):'')));
  if(v===5012)return 'give';if(v===5011)return 'challenge';if(v===5010)return [...temp];if(v>=5000){s=v-5000;continue}
  if(temp.has(v))temp.delete(v);else if(!b.has(v)&&b.size+a.length<18&&(proof||a.length<3))temp.set(v,s)
  }
@@ -257,7 +259,7 @@ if(id===85){
  highlight=action.map(x=>x[0]);action.forEach(([i,s])=>b.set(i,s));body=grid();
  if(solve()?.length===0){await review(t('순환선 완성','Loop closed'));return done(p,(b.size-2)+t('장',' rails'))}
  if(proof){action.forEach(([i])=>b.delete(i));continue}
- impact('tap');p=1-p
+ impact('stone');p=1-p
  }}
 if(id===87){
  const N=room?2:await input(t('인원 선택','Table size'),row(btn(2,'1 vs 1')+btn(5,'1 vs 4 AI'))),goal=N===5?75:120;

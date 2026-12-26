@@ -957,7 +957,7 @@ const localeObserver=new MutationObserver(records=>{
 function setLanguage(value){
  if(!['ko','en'].includes(value))return;
  lang=value;localStorage.setItem(localeKey,lang);document.documentElement.lang=lang;
- document.title=lang==='en'?'One Game Angle | Free Online Board & Mini Games':'한판각 | 포인트오목과 무료 온라인 보드게임';
+ document.title=lang==='en'?'One Game Angle | Free Online Board & Mini Games':'한판각 | 온라인 보드게임';
  for(const el of document.querySelectorAll('.languageSelect'))el.value=lang;
  translateTree(document.body);
  // Update the current catalog without restarting a running game.

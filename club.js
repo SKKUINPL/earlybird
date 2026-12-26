@@ -53,7 +53,7 @@ function showResult(box,t){
 function complete(box,t,modal=false){
  guard();impact('end',.12);box.classList.add('cool');
  const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
- if(room){$('.invite').remove();installInvite(g,'')}else if(bot&&g>=25&&$('.invite')&&!$('.invite .host')){$('.invite').remove();installInvite(g,'');$('.invite').hidden=true}
+ if(room){$('.invite').remove();installInvite(g,'')}else if(bot&&!isSolo(g)&&$('.invite')&&!$('.invite .host')){$('.invite').remove();installInvite(g,'');$('.invite').hidden=true}
  if(challenge){
   const share=$('.invite .sendRecord');
   if(share){share.hidden=false;share.textContent='내 기록 비교하기';share.onclick=()=>{share.hidden=true;reportScore(label)}}
@@ -78,7 +78,7 @@ async function reportScore(t){
  }catch{el.textContent='친구 기록을 불러오지 못했어요.'}
 }
 function installInvite(id,join){
- const versus=id>=25,token=join||uid(),base=location.origin+location.pathname;
+ const versus=!isSolo(id),token=join||uid(),base=location.origin+location.pathname;
  challenge=versus?'':'duel_'+id+'_'+token;participant=uid();
  inviteUrl=base+'#'+id+'-'+token;
  const el=document.createElement('div');el.className='invite';
@@ -189,7 +189,7 @@ function trackResultRank(request){
 }
 function resultRanks(id,lobbyOnly=false){
  const en=lang==='en', tr=(ko,eng)=>en?eng:ko;
- const activity=[17,22].includes(id),solo=!!soloMetrics[id],local=id>=25&&!room&&!bot;
+ const activity=[17,22].includes(id),solo=!!soloMetrics[id],local=!isSolo(id)&&!room&&!bot;
  const mode=activity?'participation':solo?'solo':room||local?'friend':'ai';
  const label=activity?tr('참여 랭킹','Plays'):solo?tr('최고 기록 랭킹','Personal bests'):mode==='friend'?tr('친구전 랭킹','Friends'):tr('AI전 랭킹','Against AI');
  const root=document.createElement('section');

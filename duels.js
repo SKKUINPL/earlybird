@@ -17,7 +17,7 @@ const DuelTables=(()=>{
  const ledger=(history,i)=>history.length?'<div class="dtLog">'+history.map((row,j)=>'<div><small>R'+(j+1)+'</small> '+(row.winner<0?t('무','Draw'):row.winner===i?t('승','Win'):t('패','Loss'))+'<strong>−'+row.bid+'</strong></div>').join('')+'</div>':'';
  async function coins(){
   const serial=gen,local=!room&&!bot,balances=[100,100],past=[[],[]],score=[0,0];
-  let r=1;
+  let r=1,recap=[];
   async function bid(i){
    let cash=balances[i],v=Math.min(cash,Math.floor(cash/(6-r)));
    page('goldTable',frame(r,score,6-r)+'<div class="dtVault"><div>'+coin+'<small>'+t('내 잔액','My balance')+'</small><strong>'+cash+'</strong></div><div><i class="vaultLock">?</i><small>'+t('상대 잔액','Opponent')+'</small><strong>'+t('비공개','Hidden')+'</strong></div></div>'+
@@ -47,13 +47,13 @@ const DuelTables=(()=>{
      if(gen!==serial)return;
      if(state.upgrade)return show(txt(t('두 사람 모두 새로고침 후 새 방을 열어 주세요.','Refresh both screens and create a new room.')));
      if(state.history?.length>=r){
-      const row=state.history[r-1];past[me].push(row);balances[me]=state.balance;winner=row.winner;break
+      if(state.recap)recap=state.recap;const row=state.history[r-1];past[me].push(row);balances[me]=state.balance;winner=row.winner;break
      }
      await wait(850)
     }
    }else{
     const amounts=await both(bid);
-    winner=amounts[0]===amounts[1]?-1:Number(amounts[1]>amounts[0]);
+    winner=amounts[0]===amounts[1]?-1:Number(amounts[1]>amounts[0]);recap.push({bids:amounts,winner});
     for(let i=0;i<2;i++){balances[i]-=amounts[i];past[i].push({winner,bid:amounts[i]})}
    }
    if(serial!==gen)return;
@@ -65,7 +65,7 @@ const DuelTables=(()=>{
     (local?'':ledger(past[i],i))+action('next',over?t('최종 결과','Results'):t('다음 라운드','Next round'),'dtMain'));
    impact('coin');impact('coin',.14);impact(winner===i?'glass':'lock',.33);
    await onward();
-   if(over)return finish(score,local?'':t('내 사용 코인 ','My spend ')+(100-balances[i])+t(' · 잔액 ',' · Balance ')+balances[i]);
+   if(over){finish(score,local?'':t('내 사용 코인 ','My spend ')+(100-balances[i])+t(' · 잔액 ',' · Balance ')+balances[i]);if(recap.length)Upgrades.recap('<h3>'+t('라운드별 입찰 결과','Round-by-round bids')+'</h3><table><thead><tr><th>R</th><th>'+nicks[0]+'</th><th>'+nicks[1]+'</th><th>'+t('승자','Winner')+'</th></tr></thead><tbody>'+recap.map((h,j)=>'<tr><td>'+(j+1)+'</td><td>'+h.bids[0]+'₩</td><td>'+h.bids[1]+'₩</td><td class="win">'+(h.winner<0?t('무승부','Tie'):nicks[h.winner])+'</td></tr>').join('')+'</tbody></table>');return}
    r++
   }
  }

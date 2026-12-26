@@ -9,13 +9,13 @@ async function ranking(mode,match){
  return v
 }
 function recordVictory(){
- if(g<25||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
+ if(isSolo(g)||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
  ranked=true;
  trackResultRank(ranking(room?'friend':'ai',room||matchKey))
 }
 function lobby(i,join){
  bot=false;ranked=false;
- if(i<25)return soloLobby(i,panel());
+ if(isSolo(i))return soloLobby(i,panel());
  const box=panel(),single=false,puzzle=i===60||i===64;
  const desc=i>=58?Arena.rules[i-58]:rules[i];
  box.className='panel lobby';
@@ -64,14 +64,14 @@ function lobby(i,join){
 }
 function leaveLobby(){
  $('.ladder')?.remove();panel().classList.remove('lobby');
- if($('.invite'))$('.invite').hidden=g<25;
+ if($('.invite'))$('.invite').hidden=isSolo(g);
 }
 function beginMatch(){
  leaveLobby();
  if(room)bot=false;
  matchKey=uid();ranked=false;botStep=0;botCash=100;
  if(bot)nicks=['나','AI · '+levels[difficulty]];
- $('.stage em').textContent=room?'친구 대전':bot?'AI · '+levels[difficulty]:g<25||g>=58?'혼자 플레이':'한 기기로 둘이';
+ $('.stage em').textContent=room?'친구 대전':bot?'AI · '+levels[difficulty]:isSolo(g)||g>=58?'혼자 플레이':'한 기기로 둘이';
  if(bot&&$('.invite'))$('.invite').hidden=true;
  if(bot&&measured.includes(g))$('.stage em').textContent+=' · 목표 '+targetFor(g)+({1:'km',12:'%',13:'ms'}[g]||'점')
 }
