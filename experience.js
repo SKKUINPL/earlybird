@@ -13,7 +13,16 @@ function impact(kind,delay=0,variant=0){
    gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
    osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+duration+.01)
   };
-  if(kind==='stone'){
+  if(kind==='coin'||kind==='coinTick'){
+   const a=kind==='coin'?.073:.022;
+   pulse(1760,1640,a,.19);pulse(3160,2980,a*.48,.11,.012);pulse(860,775,a*.5,.1,.032)
+  }else if(kind==='glass'){
+   pulse(1280,1274,.065,.54);pulse(2460,2450,.022,.29,.005);pulse(3210,3200,.012,.19)
+  }else if(kind==='drop'){
+   pulse(320,990,.095,.13);pulse(235,540,.055,.17,.115);pulse(190,412,.04,.16,.23)
+  }else if(kind==='poison'){
+   pulse(330,48,.095,.64,0,'triangle');pulse(155,42,.11,.78,.055);pulse(580,64,.035,.29,.1)
+  }else if(kind==='stone'){
    const p=variant===2?1.16:1;
    pulse(1220*p,690*p,.114,.061,0,'triangle');pulse(348*p,202*p,.16,.112);pulse(2450,1330,.047,.032,.008);
   }else if(kind==='pick'){

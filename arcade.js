@@ -94,7 +94,7 @@ const art = [
 names.push(...Arena.titles);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const catalogTabs=[{id:0,label:cats[0]},{id:1,label:cats[1]},{id:2,label:"1대1"},{id:5,label:cats[5]}];
-const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,18,19,20,21,22,23,24]);
+const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,17,18,19,20,21,22,23,24]);
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   order = [58,59,60,61,62,63,64,...A(11).map(i=>77+i),
     13,
@@ -552,7 +552,7 @@ async function connect(id, match = false,token) {
   me = id ? 1 : 0;
   room = id || token || uid();
   show(txt("방을 준비하고 있어요…"));
-  if(g===58){await registerPointSeat();if(generation!==gen)return}
+  if(g===58||g===26){await registerPointSeat();if(generation!==gen)return}
   if (match) {
     show(title("상대 찾는 중…") + txt("같은 게임에 참가한 상대를 기다려요."));
     while (true) {
@@ -563,7 +563,7 @@ async function connect(id, match = false,token) {
         room = r.slot;
         break;
       }
-      await api(room, "p0", [name || "1P", ""]);
+      await api(room, "p0", g===26?[name||"1P",pointProof,"coin1"]:[name || "1P", ""]);
       if ((await api(room)).some((a) => a[0] == "p1")) break;
       await wait(1400);
     }
@@ -582,8 +582,8 @@ async function connect(id, match = false,token) {
     if (window.QR) QR.toCanvas($("#qr"), url, { width: 175 });
     else $("#qr").remove();
   }
-  const seat=g===58?pointProof:uid();
-  let rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat, g===58?"om3":"v1"]);
+  const seat=g===58||g===26?pointProof:uid();
+  let rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat, g===58?"om3":g===26?"coin1":"v1"]);
   if(!me&&!match)offerCode($(".roomCode"),room,g);
   if (me && rows.find((r) => r[0] == "p1")?.[1]?.[1] !== seat) {
     show(title("이미 두 명이 입장한 방이에요."));
@@ -593,14 +593,14 @@ async function connect(id, match = false,token) {
     await wait(1100);
     rows = await api(room);
   }
-  if(g===58&&rows.some(([k,v])=>/^p[01]$/.test(k)&&v[2]!=="om3")){
+  if((g===58||g===26)&&rows.some(([k,v])=>/^p[01]$/.test(k)&&v[2]!== (g===58?"om3":"coin1"))){
     show(txt("두 사람 모두 새로고침한 뒤 새 방에서 시작해 주세요."));return
   }
   nicks = [0, 1].map((i) => esc(rows.find((a) => a[0] == "p" + i)[1][0]));
   play();
 }
 async function play() {
-  if(room)await api(room,"p"+me,g===58?[nicks[me],pointProof,"om3"]:[nicks[me],uid()]);
+  if(room)await api(room,"p"+me,(g===58||g===26)?[nicks[me],pointProof,g===58?"om3":"coin1"]:[nicks[me],uid()]);
   beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
@@ -1000,12 +1000,13 @@ async function solo() {
   }
   if (g == 1) {
     let locs = shuffle([
-      ["🗼", "도쿄 타워", 140, 36],
-      ["🗽", "자유의 여신상", -74, 41],
-      ["🗿", "이스터섬", -109, -27],
-      ["🕋", "메카", 40, 21],
-      ["🏛️", "아테네", 24, 38],
-      ["🎡", "런던 아이", 0, 51],
+      ...gpsCities.map(([ko,en,c,z,x,y])=>["🏙️",ko,x,y,en,c,z]),
+      ["🗼", "도쿄 타워", 139.745, 35.659],
+      ["🗽", "자유의 여신상", -74.045, 40.689],
+      ["🗿", "이스터섬", -109.35, -27.12],
+      ["🕋", "메카", 39.83, 21.42],
+      ["🏛️", "아테네", 23.73, 37.98],
+      ["🎡", "런던 아이", -0.12, 51.503],
     ]);
     const facts={
       "도쿄 타워":["일본","Japan","도쿄의 방송탑으로, 파리 에펠탑에서 디자인 영감을 받았어요.","This Tokyo broadcasting tower was inspired by the Eiffel Tower in Paris."],
@@ -1016,12 +1017,16 @@ async function solo() {
       "런던 아이":["영국","United Kingdom","런던 템스강 남쪽 강변에 있는 대관람차예요. 강 건너편에는 영국 의회가 있어요.","This observation wheel sits on the south bank of the Thames, across from the Houses of Parliament."]
     };
     let trial=0;
-    for (let [pic, name, x, y] of locs.slice(0, 4)) {
+    const recentGeo=get("gpsPoolV2",[]);
+    const batch=locs.filter(a=>!recentGeo.includes(a[1])).concat(locs.filter(a=>recentGeo.includes(a[1]))).slice(0,4);
+    for (let [pic,name,x,y,city,country,zone] of batch) {
+      recentGeo.push(name);save("gpsPoolV2",recentGeo.slice(-120));
+      const label=lang==='en'?(city||tr(name)):name;
       trial++;
       let [u, v] = await point(
-        title(pic + " " + name) +
+        '<h2 data-no-localize>'+pic+" "+label+"</h2>" +
           txt("왼쪽 서경 180° · 중앙 0° · 오른쪽 동경 180°"),
-        '<svg viewBox="0 0 360 180" width="100%" height="100%" style="background:#1a4261"><path fill="#8ab971" d="M12 23L53 17 94 13 125 24 113 42 99 46 98 59 82 65 97 81 90 80 62 66 54 41 38 30 12 32ZM99 79L126 89 146 97 133 118 113 145 105 114 99 95ZM163 56L184 52 215 58 231 80 220 99 207 125 194 123 188 96 165 89ZM171 54L174 38 193 30 204 20 241 16 311 15 359 23 320 37 309 57 293 67 284 86 273 68 257 82 247 65 233 74 217 54 197 45ZM293 112L328 102 335 126 319 133 294 125ZM119 13L156 10 141 30 126 28Z"/><path stroke="#fff5" stroke-width=".6" d="M180 0V180M0 90H360M90 0V180M270 0V180M0 45H360M0 135H360"/></svg>',
+        '<svg viewBox="0 0 360 180" width="100%" height="100%" style="background:#1a4261"><path fill="#8ab971" fill-rule="evenodd" d="'+gpsLand+'"/><path stroke="#fff5" stroke-width=".6" d="M180 0V180M0 90H360M90 0V180M270 0V180M0 45H360M0 135H360"/></svg>',
         2,
       );
       let rad = Math.PI / 180,
@@ -1051,9 +1056,17 @@ async function solo() {
           pct((90 - y) / 180) +
           '">🏁</span>',
       );
-      const [ko,en,fact,english]=facts[name], isEN=lang==='en', serial=gen;
+      const [ko,en,fact,english]=facts[name]||[],isEN=lang==='en',serial=gen;
+      let nation=isEN?en:ko,detail=isEN?english:fact;
+      if(city){
+        nation=new Intl.DisplayNames([isEN?'en':'ko'],{type:'region'}).of(country);
+        const coords=Math.abs(y).toFixed(2)+'°'+(y<0?'S':'N')+' · '+Math.abs(x).toFixed(2)+'°'+(x<0?'W':'E');
+        let time='';
+        try{time=new Intl.DateTimeFormat(isEN?'en-GB':'ko-KR',{timeZone:zone,hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(new Date())}catch{}
+        detail=coords+(time?(isEN?' · Local time ':' · 현지 시각 ')+time:'')
+      }
       $(".field").onpointerdown=null;
-      panel().insertAdjacentHTML("beforeend",'<section class="gpsAnswer"><small>'+trial+' / 4　·　'+(isEN?'Distance':'오차')+' '+km.toLocaleString()+' km</small><h3>'+tr(name)+' · '+(isEN?en:ko)+'</h3><p>'+(isEN?english:fact)+'</p><button class="primary">'+(trial<4?(isEN?'Next question':'다음 문제'):(isEN?'View result':'결과 보기'))+' →</button></section>');
+      panel().insertAdjacentHTML("beforeend",'<section class="gpsAnswer" data-no-localize><small>'+trial+' / 4　·　'+(isEN?'Distance':'오차')+' '+km.toLocaleString()+' km</small><h3>'+label+' · '+nation+'</h3><p>' +detail+'</p><button class="primary">'+(trial<4?(isEN?'Next question':'다음 문제'):(isEN?'View result':'결과 보기'))+' →</button></section>');
       await new Promise(resolve=>$(".gpsAnswer button").onclick=()=>{if(serial===gen)resolve()});
     }
     return end("평균 오차 " + Math.round(n / 4) + " km","",Math.round(n/4));
@@ -1294,36 +1307,6 @@ async function solo() {
     );
     return end("오늘 점령 완료");
   }
-  if (g == 17) {
-    for (let part of ["왼쪽 눈", "오른쪽 눈", "코", "입"])
-      a.push(
-        await point(
-          title(part + " 위치를 찍어 주세요"),
-          '<div style="background:#fcd572;border-radius:50%;height:100%"></div>',
-          1,
-        ),
-      );
-    let r = values(await all("", a));
-    await point(
-      title(r.length + "명의 평균 얼굴") + txt("얼굴을 눌러 마치기"),
-      '<div style="background:#fcd572;border-radius:50%;height:100%">' +
-        ["👁", "👁", "👃", "👄"]
-          .map(
-            (v, i) =>
-              '<span style="left:' +
-              pct(sum(r.map((x) => x[i][0])) / r.length) +
-              ";top:" +
-              pct(sum(r.map((x) => x[i][1])) / r.length) +
-              '">' +
-              v +
-              "</span>",
-          )
-          .join("") +
-        "</div>",
-      1,
-    );
-    return end("얼굴 완성!");
-  }
   if (g == 18) {
     let rows = await all();
     for (let j = 0; j < 5; j++) {
@@ -1477,62 +1460,17 @@ async function duel() {
       info = s;
       await next(txt(s) + title(score(pts)));
     };
-  if (g == 25) {
-    let poison = await both((i) =>
-        multi("독을 넣을 두 잔", 12, 2, "☠", (j) => "🍷" + (j + 1)),
-      ),
-      used = [],
-      scan = [1, 1];
-    while (used.length < 12) {
-      let i = used.length % 2,
-        x = await turn(i, async () => {
-          if(bot&&i===1){
-            let free=A(12).filter(x=>!used.includes(x)),p=pick(free);
-            if(scan[i]&&difficulty&&poison[0].includes(p)&&free.length>1)return [pick(free.filter(x=>x!==p)),1];
-            return [p,0]
-          }
-          let options = A(12).map((j) =>
-              used.includes(j)
-                ? "×"
-                : poison[i].includes(j)
-                  ? "☠" + (j + 1)
-                  : "🍷" + (j + 1),
-            ),
-            inspect =
-              scan[i] &&
-              (await choose(title("☠는 내가 넣은 독이에요"), [
-                "바로 마시기",
-                "감별 1회 사용",
-              ]));
-          let select = async (s) => {
-            for (;;) {
-              let j = await choose(title(s), options, 4);
-              if (!used.includes(j)) return j;
-            }
-          };
-          if (inspect) {
-            let j = await select("감별할 잔");
-            options[j] = poison[1 - i].includes(j) ? "💀" : "✅";
-          }
-          return [await select("마실 잔을 고르세요"), inspect];
-        });
-      if (x[1]) scan[i] = 0;
-      used.push(x[0]);
-      if (poison[1 - i].includes(x[0]))
-        return finish(winner(1 - i), x[0] + 1 + "번 잔에 독이 있었어요!");
-      await next(title(x[0] + 1 + "번 잔 · 안전!"));
-    }
-    return finish(pts);
-  }
-  if (g == 26 || g == 32) {
+  if(g===25)return DuelTables.wine();
+  if(g===26)return DuelTables.coins();
+  if (g == 32) {
     let cash = [100, 100];
     for (; r < 5; r++) {
       let a = await both((i) =>
         input(
-          round() + title("남은 " + cash[i] + (g == 26 ? " 코인" : "점")),
-          g == 26 ? "입찰액" : "제출할 수",
+          round() + title("남은 " + cash[i] + ("점")),
+          "제출할 수",
           0,
-          g == 26 ? cash[i] : 100,
+          100,
         ),
       );
       cash = cash.map((v, i) => v - a[i]);
