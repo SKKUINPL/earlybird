@@ -2,7 +2,7 @@
 const Arena=(()=>{
 const join=(arr,fn)=>arr.map(fn).join(''),pickOne=a=>a[Math.floor(Math.random()*a.length)],sum=a=>a.reduce((v,x)=>v+x,0),seq=n=>Array.from({length:n},(_,i)=>i);
 const titles=['포인트오목','벽바둑','컬러링크','십이장기','힛스테이','흑과백','한붓길'];
-const colors=['#60ead5','#ff9870','#b39bff','#ffce79','#70e4aa','#f7badb','#94cbff'];
+const colors=['#60ead5','#ff9870','#b39bff','#ffce79','#70e4aa','#60efd3','#94cbff'];
 const rules=[
 '선택한 세 점에 각각 1P 이상을 걸어 다섯 돌을 이으세요.',
 '내 주황 말을 상하좌우 두 칸 안에서 옮겨요. 제자리도 가능해요. 이동 후 이웃 칸을 누르면 사이에 벽이 생겨요. 두 말의 길이 끊기면 각자 갈 수 있는 땅을 비교해요. 별이 있는 땅은 2점!',
@@ -29,7 +29,7 @@ return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox
 const art=titles.map((_,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cover(i)));
 function run(k,box){
 let n=7,done=false,act,render,level=1;
-const live=!!room,serial=gen,started=Date.now();
+const live=!!room,serial=gen;let started=Date.now();
 let busy=false,turnId=0;
 async function exchange(value,apply,dual=false){
  const key='a'+k+'_'+turnId+++'_',send=value!==undefined;
@@ -53,7 +53,7 @@ function race(){
 
 const button=(t,id,cl='')=>`<button type="button" class="${cl}" data-act="${id}">${t}</button>`,note=t=>'<div class="note">'+t+'</div>',line=(...xs)=>'<div class="strip">'+xs.map(x=>'<span>'+x+'</span>').join('')+'</div>';
 const board=(len,cell,cl='')=>`<div class="tiles ${cl}" style="--n:${n}">${join(seq(len),i=>{let [v='',cls='',extra='']=cell(i);return `<button aria-label="${i%n+1}열 ${1+Math.floor(i/n)}행 ${v.replace(/<[^>]*>/g,'')}" data-act="${i}" class="${cls}" style="${extra}">${v}</button>`})}</div>`;
-const end=t=>{if(done)return;done=live?t.replaceAll('AI','친구'):t;complete(box,done,true)};
+const end=t=>{if(done)return;if(/^(승리|영토 승리|왕좌)/.test(t))recordVictory();done=live?t.replaceAll('AI','친구'):t;complete(box,done,true)};
 box.classList.add('arena');box.style.setProperty('--hot',colors[k]);
 box.innerHTML='<div class="playzone"></div><details><summary>게임 방법</summary>'+rules[k]+'</details>';
 const zone=box.querySelector('.playzone');
@@ -66,7 +66,7 @@ if(before.length)zone.querySelectorAll('.tiles button').forEach((el,i)=>{
 });
 }
 const puzzle=k===2||k===6;
-function press(v){if(v==='reset'){if(live)showResult(box,done);else run(k,box);return}if(busy||live&&done)return;if(done&&v!=='next')return;impact(k===4||k===5?'card':k===1||k===3?'stone':'pick');act(/^\d+$/.test(v)?Number(v):v);draw()}
+function press(v){if(v==='reset'){if(!live){matchKey=uid();ranked=false}if(live)showResult(box,done);else run(k,box);return}if(busy||live&&done)return;if(done&&v!=='next')return;impact(k===4||k===5?'card':k===1||k===3?'stone':'pick');act(/^\d+$/.test(v)?Number(v):v);draw()}
 box.onclick=e=>{let el=e.target.closest('[data-act]');if(el&&!puzzle)press(el.dataset.act);else if(el&&(!el.closest('.tiles')||!e.detail))press(el.dataset.act)};
 box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
 const adj=(i,j)=>Math.abs(i%n-j%n)+Math.abs(Math.floor(i/n)-Math.floor(j/n))===1;
@@ -90,7 +90,7 @@ if(dest===null){if(reach(pos[0],2,pos[1]).includes(i))dest=i;return}
 if(!free(dest).includes(i))return;
 walls.set(key(dest,i),0);pos[0]=dest;dest=null;if(live){exchange([pos[0],i],reply);check();return}if(check())return;
 let best=-Infinity,move;for(let a of reach(pos[1],2,pos[0]))for(let b of free(a)){
-let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*3:100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(s>best){best=s;move=[a,edge]}}
+let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*tier(18,3,.25):100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(difficulty===0)s=Math.random();if(s>best){best=s;move=[a,edge]}}
 if(move){pos[1]=move[0];walls.set(move[1],1)}check()};
 render=()=>line('● 나','벽 '+walls.size,'AI ○')+board(36,i=>{let v=pos[0]===i?'●':pos[1]===i?'○':stars.includes(i)?'★':'',css='';for(let [j,side] of [[i+1,'right'],[i+n,'bottom']])if(walls.has(key(i,j)))css+='border-'+side+':5px solid '+(walls.get(key(i,j))?'#76c7ff':'#ff9363')+';';return [v,(dest===i?'spot':(dest===null?reach(pos[0],2,pos[1]):free(dest)).includes(i)?'hint':'')+(pos[0]===i?' mine':pos[1]===i?' foe':''),css]},'isles')+(done?'':dest===null?note('주황색 말의 이동 칸을 선택하세요 · ★ 2점'):line('벽을 세울 이웃 칸 선택',button('취소','back')))
 }
@@ -122,16 +122,19 @@ if(k===6&&clues.includes(i)&&(i!==clues.find(x=>!p.includes(x))||i===clues.at(-1
 p.push(i)
 }}
 if(old!==JSON.stringify(paths)){history.push(old);mark='';impact('pick',0,paths.flat().length%5)}
-if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=false;race();return}end('스테이지 '+level+' 완성!');save(stageKey,level+1)}
+if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=false;race();return}if(bot){
+ const secs=(Date.now()-started)/1000,goal=tier(3,1.65,.85)*n*n;
+ end((secs<goal?'승리!':'AI 승리')+' · 나 '+secs.toFixed(1)+'초 / AI '+goal.toFixed(1)+'초')
+}else end('스테이지 '+level+' 완성!');save(stageKey,level+1)}
 }
 act=v=>{if(v==='undo'&&history.length){paths=JSON.parse(history.pop());active=k===6?0:-1;mark=''}
 if(v==='hint'){paths=k===6?[[path[0]]]:sets.map(()=>[]);history=[];active=0;mark='첫 길을 표시했어요';paths[0]=(k===6?path:sets[0]).slice(0,k===6?4:sets[0].length)}
-if(v==='clear')reset();if(v==='next'){level++;make()}if(typeof v==='number')move(v,true)};
+if(v==='clear')reset();if(v==='next'){level++;started=Date.now();matchKey=uid();ranked=false;make()}if(typeof v==='number')move(v,true)};
 function track(e,start){if(done||busy)return;let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tiles button');if(!el||!box.contains(el))return;let i=+el.dataset.act;if(!start&&paths[active]?.at(-1)===i)return;move(i,start);draw()}
 box.onpointerdown=e=>{if(!busy&&!done&&e.target.closest('.tiles button')){drag=true;box.setPointerCapture(e.pointerId);track(e,true)}};
 box.onpointermove=e=>{if(drag)track(e,false)};box.onpointerup=box.onpointercancel=()=>drag=false;
-const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#ff82ad','#80baff'];
-render=()=>line('STAGE '+level,n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
+const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#60efd3','#80baff'];
+render=()=>line('STAGE '+level,bot?'AI '+(tier(3,1.65,.85)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
 let j=paths.findIndex(p=>p.includes(i)),t=k===2?ends(i):clues.indexOf(i),p=paths[j]||[],idx=p.indexOf(i),col=ink[k===6?0:j<0?t:j];
 let dirs=j<0?'':join([p[idx-1],p[idx+1]].filter(v=>v!==undefined),v=>'<i class="d'+(v===i-1?'l':v===i+1?'r':v<i?'u':'b')+'"></i>');
 return [dirs+(t>=0?'<b>'+(k===2?'◆●▲★✚■'[t]:t+1)+'</b>':p.at(-1)===i?'<i class="end"></i>':''),j>=0?'traced':'','--ink:'+(col||'#fff')]},'paths')+note(mark||(k===2?'같은 기호를 잇고 모든 칸을 채우세요':'1부터 숫자 순서대로 모든 칸을 지나세요'))+(live&&done?'':done?button('다음 퍼즐 →','next','go'):line(button('되돌리기','undo'),button('첫 길 보기','hint'),button('비우기','clear')))
@@ -160,8 +163,8 @@ if(live&&me)exchange(undefined,reply);
 act=v=>{if(typeof v==='string'){source=-Number(v.slice(1))-1;return}
 if(boardState[v]>0){source=v;return}
 let m=moves(boardState,1).find(([i,j])=>i===source&&j===v);if(!m)return;source=null;if(live){exchange(m,reply);place(m,1);return}if(place(m,1))return;
-let best=-Infinity,ai;for(let a of moves(boardState,-1)){let b=boardState.slice(),score=Math.random()+[0,100,4,3,2,6][Math.abs(b[a[1]])];if(apply(b,a,-1,false))score+=1000;
-if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(score>best){best=score;ai=a}}
+let best=-Infinity,ai;for(let a of moves(boardState,-1)){let b=boardState.slice(),score=Math.random()*tier(20,3,1)+[0,100,4,3,2,6][Math.abs(b[a[1]])];if(apply(b,a,-1,false))score+=1000;
+if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(difficulty===0&&Math.random()<.55)score=Math.random()*28;if(difficulty===2)score-=moves(b,1).reduce((mx,[,j])=>Math.max(mx,Math.abs(b[j])),0);if(score>best){best=score;ai=a}}
 log='AI · '+letters[Math.abs(ai[0]<0?hand(-1)[-ai[0]-1]:boardState[ai[0]])]+' → '+(ai[1]%3+1)+'열 '+(Math.floor(ai[1]/3)+1)+'행';place(ai,-1)};
 render=()=>line('AI 포로 '+(hand(-1).map(t=>letters[t]).join(' ')||'—'),turn+' / 60수')+board(12,i=>[boardState[i]?'<b>'+letters[Math.abs(boardState[i])]+'</b>':'',(boardState[i]>0?'gold':'blue')+(source===i?' spot':moves(boardState,1).some(([a,b])=>a===source&&b===i)?' hint':'')],'royal')+line('내 포로',...hand(1).map((t,i)=>button(letters[t],'h'+i,source===-i-1?'go':'')))+note(log)
 }
@@ -177,7 +180,11 @@ function deal(){spent=false;
   hands=[[pull(),pull()],[pull(),pull()]];if(me)hands.reverse();
   deck=pack.filter((_,i)=>i%2===me);return
  }
- if(hit){limit=13+Math.floor(Math.random()*7);deck=seq(24).map(i=>i%6+1);hands=[[pop(deck),pop(deck)],[pop(deck),pop(deck)]]}else cpu=pop(enemy)}
+ if(hit){limit=13+Math.floor(Math.random()*7);deck=seq(24).map(i=>i%6+1);hands=[[pop(deck),pop(deck)],[pop(deck),pop(deck)]]}else if(difficulty===1)cpu=pop(enemy);else{
+ const wantHigh=(round%3!==0)===(difficulty===2);
+ const sorted=[...enemy].sort((a,b)=>wantHigh?b-a:a-b);
+ cpu=sorted[Math.floor(Math.random()*Math.min(3,enemy.length))];enemy.splice(enemy.indexOf(cpu),1)
+}}
 deal();
 function finish(d,gain){if(d)points[d>0?0:1]+=gain;spent=true;if(round===(hit?5:9))end(points[0]===points[1]?'무승부':points[0]>points[1]?'승리!':'AI 승리')}
 act=v=>{if(spent){if(v==='deal'){round++;deal()}return}
@@ -202,7 +209,7 @@ if(live){
 }
 if(hit){
 let [m,a]=hands;if(v==='hit'){m.push(pop(deck));if(sum(m)<limit)return}
-while(sum(a)<limit-3&&deck.length)a.push(pop(deck));
+while(sum(a)<limit-tier(5,3,2)&&deck.length)a.push(pop(deck));
 let x=sum(m)>limit?-1:sum(m),y=sum(a)>limit?-1:sum(a),d=x-y||(x<0?0:a.length-m.length);finish(d,Math.max(x,y)===limit?2:1);
 log.unshift('나 '+sum(m)+' · AI '+sum(a)+'　'+(!d?'무승부':d>0?'승리':'패배'))
 }else if(mine.includes(v)){mine.splice(mine.indexOf(v),1);let d=(v-cpu)*(round%3?1:-1);log.unshift([round,v,cpu,d]);finish(d,1)}
@@ -214,5 +221,5 @@ render=()=>line('나 '+points[0]+'점','R '+round+' / '+(hit?5:9),'AI '+points[1
 }
 draw()
 }
-return {run,art,titles,colors}
+return {run,art,titles,colors,rules}
 })();

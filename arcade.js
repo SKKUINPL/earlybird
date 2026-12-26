@@ -306,7 +306,7 @@ function catalog() {
           cat(i) +
           '">' +
           I(ci[cat(i)]) +
-          (i>=58?([60,64].includes(i)?"퍼즐 · 혼자":"전략 · AI 대전"):cats[cat(i)]) +
+          (i>=58?([60,64].includes(i)?"퍼즐 · 시간 대결":"전략 · AI / 친구"):cats[cat(i)]) +
           '</small></button><button aria-label="즐겨찾기" class="heart ' +
           (favs.includes(i) ? "liked" : "") +
           '" onclick="fav(' +
@@ -480,28 +480,7 @@ function openGame(i, join = "") {
   $(".stage").style.setProperty("--hot",Arena.colors[(i+cat(i))%7]);
   if(i===58)$(".stage em").textContent="포인트오목";
   installInvite(i,join);
-  if(i>=58){
-    if(join){panel().innerHTML='<button class="primary" id="join">친구와 대전 시작</button>';$("#join").onclick=()=>connect(join);return}
-    recent=[i,...recent.filter(x=>x!==i)];save("recent",recent);
-    if(i===58)return PointMatch(panel());
-    return Arena.run(i-58,panel());
-  }
-  panel().innerHTML =
-    '<img alt="" src="' +
-    poster(i) +
-    '">' +
-    txt(rules[i]) +
-    (i < 25
-      ? '<button class="primary" onclick="play()">게임 시작</button>'
-      : '<input id="nick" maxlength="12" placeholder="닉네임 (선택)" value="' +
-        esc(get("nick", "")) +
-        '"><div class="choices">' +
-        (join
-          ? '<button class="primary" id="join">초대 방 입장</button>'
-          : '<button class="primary" onclick="play()">한 기기로 둘이</button><button onclick="connect(null,true)">랜덤 매칭</button>') +
-        "</div>" +
-        txt("친구 대전은 아래에서 초대 방을 열어 주세요."));
-  if (join) $("#join").onclick = () => connect(join);
+  lobby(i,join)
 }
 async function copy(x, b) {
   try {
@@ -512,7 +491,7 @@ async function copy(x, b) {
   }
 }
 async function connect(id, match = false,token) {
-  gen++;
+  gen++; leaveLobby();bot=false;
   if(g>=58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
   $(".invite button:first-child")?.remove();
   $(".invite output").textContent=match?"상대를 찾고 있어요.":id?"친구의 입장을 기다려요.":"친구에게 아래 링크를 보내세요.";
@@ -565,6 +544,8 @@ async function connect(id, match = false,token) {
   play();
 }
 async function play() {
+  beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
+  recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
     gen++;$(".invite").hidden=true;
     panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g===58?PointMatch(panel()):Arena.run(g-58,panel())
@@ -579,7 +560,7 @@ async function play() {
   step = 0;
   info = "";
   show(txt("준비 중…"));
-  if(g<25){$(".sendRecord").hidden=true;await solo()}
+  if(g<25){$(".sendRecord").hidden=true;if(bot&&!measured.includes(g))await practiceSolo();else await solo()}
   else await duel();
 }
 const who = (i) => "<b>" + nicks[i] + "</b>",
@@ -597,6 +578,7 @@ async function sync(values) {
   return [0, 1].map((i) => rows.find((a) => a[0] == key + i)[1]);
 }
 async function turn(i, fn, secret = true) {
+  if(bot)return fn(i);
   if (room) {
     let val = me === i ? await fn(i) : null;
     return (await sync(val))[i];
@@ -611,10 +593,16 @@ async function turn(i, fn, secret = true) {
   return fn(i);
 }
 async function both(fn) {
+  if(bot){
+    const v=await fn(0);
+    const cpu=g===53||g===57?await fn(1):opponent(v);
+    return [v,cpu]
+  }
   if (room) return sync(await fn(me));
   return [await turn(0, fn), await turn(1, fn)];
 }
 function end(message, sub = "") {
+  if(bot&&measured.includes(g))[message,sub]=soloResult(message,sub);
   impact("lock");
   let records = get("results", {});
   records[g] = [message, sub]
@@ -663,6 +651,7 @@ function end(message, sub = "") {
 }
 function finish(a, sub = "") {
   let w = a[0] == a[1] ? -1 : +(a[1] > a[0]);
+  if(w===(room?me:0))recordVictory();
   let stats = get("stats" + g, [0, 0, 0]);
   if (!room || !get("seen" + room, false)) {
     stats[w + 1]++;
@@ -742,7 +731,7 @@ async function aim(type = 0) {
           pct(y - (type ? 0 : 0.28)) +
           ";width:56%;height:" +
           (type ? "3px" : "56%") +
-          ';border:2px solid #bcff48;border-radius:50%"></div>',
+          ';border:2px solid #60efd3;border-radius:50%"></div>',
     [u, v] = await point(
       title(["원 중심 찍기", "선의 중점 찍기", angle + "° 지점 찍기"][type]) +
         txt(
@@ -1383,6 +1372,11 @@ async function duel() {
     while (used.length < 12) {
       let i = used.length % 2,
         x = await turn(i, async () => {
+          if(bot&&i===1){
+            let free=A(12).filter(x=>!used.includes(x)),p=pick(free);
+            if(scan[i]&&difficulty&&poison[0].includes(p)&&free.length>1)return [pick(free.filter(x=>x!==p)),1];
+            return [p,0]
+          }
           let options = A(12).map((j) =>
               used.includes(j)
                 ? "×"
@@ -1495,6 +1489,7 @@ async function duel() {
       let t = await turn(
         i,
         async () => {
+          if(bot&&i===1){const t=Math.min(local,delay+fluctuate(660,360,185));show(title("AI가 폭탄을 넘겨요"));await wait(t);return t}
           let start = now();
           show(
             title(who(i) + " 폭탄을 넘겨요!") +
@@ -1565,6 +1560,7 @@ async function duel() {
           enter("상대 암호 추측 " + (r + 1) + "/8<br>" + hist[i]),
         ),
         c = b.map((s, i) => sum([...s].map((x, j) => +(x == a[1 - i][j]))));
+      if(bot)guesses=guesses.filter(v=>sum([...v].map((x,j)=>+(x===b[1][j])))===c[1]);
       hist = hist.map((s, i) => s + b[i] + " · " + c[i] + "자리 일치<br>");
       if (c.includes(3)) return finish(compare(c), "암호 " + a.join(" / "));
     }
@@ -1622,7 +1618,7 @@ async function duel() {
 }
 async function physical() {
   if (g == 41) return chase();
-  if (g == 38 && !room) {
+  if (g == 38 && !room && !bot) {
     await next(
       title("양쪽에서 동시에 눌러요!") +
         txt("터치 또는 키보드 A와 L을 사용하세요."),
@@ -1679,7 +1675,7 @@ async function physical() {
           await wait(t);
           tone(350, 0.1);
           panel().animate(
-            [{ background: "#96cc36" }, { background: "#1b1d23" }],
+            [{ background: "#60efd3" }, { background: "#1b1d23" }],
             180,
           );
         }
@@ -1695,7 +1691,7 @@ async function physical() {
   let target = 5 + random(6),
     arr = await both(async (i) => {
       if (g == 37) {
-        await next(title("초록색에 누르세요"), "준비");
+        await next(title("민트색에 누르세요"), "준비");
         show(btn("기다리세요", "big red"));
         let start = null;
         return new Promise((resolve) => {
@@ -1744,7 +1740,7 @@ async function physical() {
         for (let j = 0; j < 3; j++) {
           let k = rnd(5);
           show(
-            title("초록 공을 따라가세요") +
+            title("민트색 공을 따라가세요") +
               '<div class="field">' +
               A(5)
                 .map(
@@ -1830,7 +1826,7 @@ async function physical() {
 async function chase() {
   let scores = [0, 0];
   for (let i of sides) {
-    let path = await turn(i, async () => {
+    let path = bot&&i===1?botTrail():await turn(i, async () => {
       await next(
         title("🐈 도망자") + txt("8초 동안 고양이를 드래그해 추격을 피하세요."),
         "시작",
@@ -1857,7 +1853,7 @@ async function chase() {
       }
       return p;
     });
-    scores[1 - i] = await turn(1 - i, async () => {
+    scores[1 - i] = bot&&i===0?fluctuate(5,10,16):await turn(1 - i, async () => {
       await next(
         title("🐈‍⬛ 추격자") +
           txt("상대가 움직인 경로를 따라가는 고양이를 직접 눌러 잡아요!"),
@@ -1919,6 +1915,7 @@ async function mind() {
     for (let j = 0; j < 24; j++) {
       let i = j % 2,
         t = await turn(i, async () => {
+          if(bot&&i===1)return j>tier(3,7,13)&&Math.random()<.48?null:rnd(10);
           let x = s.length
             ? await input(title("이전 " + s.length + "자리 입력"))
             : "";
@@ -1946,6 +1943,7 @@ async function mind() {
             owned[i].some((y) => dist(x, y, 6) == 1),
         );
       if (!valid.length) continue;
+      if(bot&&i===1){owned[i].push(difficulty?valid.sort((x,y)=>dist(x,0,6)-dist(y,0,6))[0]:pick(valid));continue}
       let t = await turn(
         i,
         async () => {
@@ -2021,7 +2019,7 @@ async function mind() {
       hands = [cards.slice(0, 4), cards.slice(4, 8)];
     for (let j = 0; j < 6; j++) {
       let i = j % 2,
-        [x, y] = await turn(
+        [x, y] = bot&&i===1?cpuCard(hands):await turn(
           i,
           async () => [
             await choose(
@@ -2047,7 +2045,7 @@ async function mind() {
       log = [];
     for (let j = 0; j < 12; j++) {
       let i = j % 2,
-        x = await turn(
+        x = bot&&i===1?words[1]+' 하면 뭐가 생각나? 나는 '+pick(['주말','친구','게임','공원','하늘','간식'])+'!':await turn(
           i,
           () =>
             input(
@@ -2064,6 +2062,7 @@ async function mind() {
     return finish(pts, words.map(esc).join(" / "));
   }
   if (g == 52) {
+    if(bot)return artDuel();
     for (let j = 0; j < 4; j++) {
       let i = j % 2,
         opts = shuffle(
@@ -2093,6 +2092,7 @@ async function mind() {
       for (let j = 0; j < (hunt ? 12 : 20); j++) {
         let prev = [...p],
           moves = await both(async (i) => {
+            if(bot&&i===1)return cpuMove(p,walls,h,hunt);
             let found = dist(p[i], p[1 - i], 7),
               enemy = fake >= 0 && h == i ? fake : p[1 - i],
               scan = false,
@@ -2225,7 +2225,7 @@ async function mind() {
         x = 10 + random(80),
         y = 2 + random(8),
         z = 10 + random(90),
-        v = await turn(i, () =>
+        v = bot&&i===1?(Math.random()<tier(.4,.7,.92)?x*y+z:-1):await turn(i, () =>
           input(
             title(x + " × " + y + " + " + z) + txt(bids[i] + "초 안에 입력"),
             "정답",
@@ -2252,7 +2252,7 @@ function resultImage(str) {
     if(g===58&&panel().saveBoard)panel().saveBoard(c);
     else c.drawImage(pic, 0, 0, 1000, 460);
     c.textAlign = "center";
-    c.fillStyle = "#bcff48";
+    c.fillStyle = "#60efd3";
     c.font = "bold 32px sans-serif";
     c.fillText("한판각   /   " + names[g], 500, 550);
     c.fillStyle = "white";

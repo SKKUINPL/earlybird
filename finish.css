@@ -35,7 +35,7 @@ button,input{letter-spacing:-.02em}
 .hpWave{position:fixed;pointer-events:none;width:34px;height:34px;border:2px solid #ffffffb0;z-index:99;border-radius:50%;animation:wave .37s ease-out both}
 @keyframes wave{from{transform:translate(-50%,-50%) scale(.3)}to{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
 @keyframes arrive{from{opacity:.08;transform:translateY(10px) scale(.985)}}
-@keyframes land{0%{opacity:0;transform:translateY(-45%) scale(1.38)}55%{opacity:1;transform:translateY(2%) scale(.89);box-shadow:0 0 0 2px #ff78a5a8,0 0 16px #ff638a80}80%{transform:scale(1.07)}100%{transform:none}}
+@keyframes land{0%{opacity:0;transform:translateY(-45%) scale(1.38)}55%{opacity:1;transform:translateY(2%) scale(.89);box-shadow:0 0 0 2px #60efd3a8,0 0 16px #60efd380}80%{transform:scale(1.07)}100%{transform:none}}
 @keyframes picked{0%{transform:scale(.45);opacity:.2}68%{transform:scale(1.16)}}
 @keyframes deal{from{opacity:0;transform:translate(14px,-8px) rotate(7deg)}}
 @keyframes halo{from{filter:brightness(1)}to{filter:brightness(1.7)}}

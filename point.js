@@ -1,9 +1,9 @@
 function PointMatch(box){
  const N=15, board=Array(225).fill(0),dirs=[1,15,16,14],hist=[],bank=[10,10],self=room?me:0,peer=1-self,online=!!room;
- const coord=i=>'ABCDEFGHIJKLMNO'[i%N]+(15-Math.floor(i/N)),sum=a=>a.reduce((s,x)=>s+x,0);
+ const sum=a=>a.reduce((s,x)=>s+x,0);
  const runs=len=>board.flatMap((_,i)=>dirs.map(d=>Array.from({length:len},(_,j)=>i+d*j)).filter(a=>a.at(-1)<225&&Math.abs(a.at(-1)%15-i%15)<len));
  const triples=runs(3),lines=runs(5),enemy=online?'친구':'AI';
- let choices,pts=[],phase='pick',bid,other,r=1,owner=0,until,hard=false,win=[],result='',clock;
+ let choices,pts=[],phase='pick',bid,other,r=1,owner=0,until,hard=difficulty===2,win=[],result='',clock;
  const left=()=>bank[self]-sum(bid),carry=x=>Math.floor(x/2);
  const btn=(id,t,on=true,c='')=>`<button data-p="${id}" class="${c}" ${on?'':'disabled'}>${t}</button>`;
  const orb=p=>`<i class="orb s${p}"></i>`;
@@ -21,7 +21,7 @@ function PointMatch(box){
    fill.addColorStop(0,p===1?'#656f88':'white');fill.addColorStop(1,p===1?'#070914':'#b1bddd');
    c.fillStyle=fill;c.beginPath();c.arc(x(i),y(i),13,0,2*Math.PI);c.fill();c.stroke()
   });
-  c.lineCap='round';c.strokeStyle='#ff6895';c.shadowColor='#ff4b85';c.shadowBlur=9;c.lineWidth=5;
+  c.lineCap='round';c.strokeStyle='#60efd3';c.shadowColor='#60efd3';c.shadowBlur=9;c.lineWidth=5;
   win.forEach(a=>{c.beginPath();c.moveTo(x(a[0]),y(a[0]));c.lineTo(x(a[4]),y(a[4]));c.stroke()});
   c.restore()
  };
@@ -34,7 +34,7 @@ function PointMatch(box){
   return w;
  }
  function robot(){
-  const scores=pts.map(i=>Math.pow(weight(i),hard?.78:.45)*(.6+Math.random()));
+  const scores=pts.map(i=>Math.pow(weight(i),tier(.06,.45,.78))*(.6+Math.random()));
   other=[1,1,1];
   for(let k=3;k<bank[peer]-1;k++){
    let q=Math.random()*sum(scores);other[q<scores[0]?0:q<scores[0]+scores[1]?1:2]++;
@@ -82,6 +82,7 @@ function PointMatch(box){
   transition('result',3)
  }
  function finish(t){
+  if(t==='승리했어요!')recordVictory();
   pts=[];
   result=t;phase='over';clearInterval(clock);draw();complete(box,t+' · '+r+'라운드',true)
  }
@@ -100,7 +101,7 @@ function PointMatch(box){
   else if(phase==='pick'){pts=choices.find(a=>pts.every(i=>a.includes(i)));confirm()}
   else if(phase==='think'){
    const w=board.map((x,i)=>x?0:weight(i));
-   pts=choices.map(a=>[a,sum(a.map(i=>w[i]))+Math.random()*(hard?3:15)]).sort((a,b)=>b[1]-a[1])[0][0];bet()
+   pts=choices.map(a=>[a,sum(a.map(i=>w[i]))+Math.random()*tier(140,15,3)]).sort((a,b)=>b[1]-a[1])[0][0];bet()
   }
  }
  function draw(){
@@ -108,17 +109,16 @@ function PointMatch(box){
   const h=hist[0],action={pick:'세 점을 고르세요',think:'AI가 세 점을 고르는 중',bet:'포인트를 나눠 거세요',result:'라운드 결과',wait:'친구를 기다리는 중',over:result}[phase];
   let control='';
   if(phase==='pick')control=`<div class="spread">세 점 선택 <b>${pts.length} / 3</b></div>가로, 세로, 대각선으로 이어지는 빈 세 점을 차례로 눌러요.<div class="flex">${btn('clear','다시')}${btn('ok','세 점 확정',pts.length===3,'hot')}</div>`;
-  if(phase==='bet')control=`<div class="spread">베팅 ${sum(bid)}P · 남음 ${left()}P <b>이월 +${carry(left())}P</b></div><div class="chips">${Array.from({length:bank[self]},(_,i)=>`<i class="${i<sum(bid)?'used':i<sum(bid)+carry(left())?'saved':''}"></i>`).join('')}</div>${bid.map((x,j)=>`<div class="betrow"><small>${j+1} · ${coord(pts[j])}</small>${btn('-'+j,'−',x>1)}<strong>${x}</strong>${btn('+'+j,'+',left()>0)}${btn('a'+j,'전부',left()>0)}</div>`).join('')}<div class="flex">${btn('min','1·1·1')}${btn('even','균등')}${btn('send','베팅 확정',true,'hot')}</div>점마다 최소 1P · 남은 점수의 절반을 이월해요. 소수점은 버려요.`;
+  if(phase==='bet')control=`<div class="spread">베팅 ${sum(bid)}P · 남음 ${left()}P <b>이월 +${carry(left())}P</b></div><div class="chips">${Array.from({length:bank[self]},(_,i)=>`<i class="${i<sum(bid)?'used':i<sum(bid)+carry(left())?'saved':''}"></i>`).join('')}</div>${bid.map((x,j)=>`<div class="betrow"><small>${j+1}번</small>${btn('-'+j,'−',x>1)}<strong>${x}</strong>${btn('+'+j,'+',left()>0)}${btn('a'+j,'전부',left()>0)}</div>`).join('')}<div class="flex">${btn('min','1·1·1')}${btn('even','균등')}${btn('send','베팅 확정',true,'hot')}</div>점마다 최소 1P · 남은 점수의 절반을 이월해요. 소수점은 버려요.`;
   if(phase==='result')control='잠시 후 다음 라운드가 시작돼요.';
   if(phase==='over')control=btn('show','결과 보기',true,'hot');
   if(phase==='think'||phase==='wait')control=action+'…';
   box.innerHTML=`<div class="ptable"><div class="spread"><div><small>ROUND ${String(r).padStart(2,'0')}</small><div class="phead">${action}</div></div><strong class="timer">${result?'종료':''}</strong></div>
   <div class="meter"><i></i></div><div class="sides">${[self,peer].map(p=>`<span class="${owner===p?'active':''}">${orb(p+1)} ${p===self?'나':enemy} ${p===owner?'· 선택':''}<small>${p===self?bank[p]+' P':'비공개'}</small></span>`).join('')}</div>
-  <div class="pboard">${board.map((x,i)=>{let j=pts.indexOf(i);return `<button aria-label="${coord(i)}" data-p="${i}" class="${j>=0&&!x?'sel':valid.has(i)&&pts.length?'hint':[48,56,112,168,176].includes(i)?'star':''}" ${valid.has(i)?'':'disabled'}>${x?orb(x):j>=0?phase==='pick'?'✓':j+1:''}</button>`}).join('')}
+  <div class="pboard">${board.map((x,i)=>{let j=pts.indexOf(i);return `<button aria-label="${i%15+1}열 ${1+Math.floor(i/15)}행" data-p="${i}" class="${j>=0&&!x?'sel':valid.has(i)&&pts.length?'hint':[48,56,112,168,176].includes(i)?'star':''}" ${valid.has(i)?'':'disabled'}>${x?orb(x):j>=0?phase==='pick'?'✓':j+1:''}</button>`}).join('')}
   <svg viewBox="0 0 150 150">${win.map(a=>`<line x1="${a[0]%15*10+5}" y1="${Math.floor(a[0]/15)*10+5}" x2="${a[4]%15*10+5}" y2="${Math.floor(a[4]/15)*10+5}"/>`).join('')}</svg></div></div>
   <div class="rail"><div>${control}</div>
-  ${h?`<div><div class="spread">R${h.r} 결과 <b>이월 +${h.add}P</b></div><div class="marks">${h.pts.map((i,j)=>`<span>${coord(i)}${orb(h.marks[j])}${h.bid[j]}P</span>`).join('')}</div></div>`:''}
-  ${!online&&!result?`<div class="flex">AI 난이도 ${btn('normal','보통',true,hard?'':'hot')}${btn('hard','어려움',true,hard?'hot':'')}</div>`:''}
+  ${h?`<div><div class="spread">R${h.r} 결과 <b>이월 +${h.add}P</b></div><div class="marks">${h.pts.map((i,j)=>`<span>${j+1}번${orb(h.marks[j])}${h.bid[j]}P</span>`).join('')}</div></div>`:''}
   <div class="log">라운드 기록 · 내 베팅${result?' / 상대 베팅':''}${hist.map(a=>`<div class="spread">R${a.r} ${a.owner===self?'나':enemy}<span>${a.marks.map(orb).join('')}</span>${a.bid.join('·')}${result?' / '+a.other.join('·'):''}</div>`).join('')}</div>
   <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 선택한 쪽이 얻어요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요.</details>
   ${!result&&!online?btn('quit','기권'):''}</div>`;
@@ -138,8 +138,7 @@ function PointMatch(box){
   else impact('tap');
   if(v==='show')return showResult(box,result+' · '+r+'라운드');
   if(v==='quit')return finish('기권했어요');
-  if(v==='hard'||v==='normal')hard=v==='hard';
-  else if(phase==='pick'){
+  if(phase==='pick'){
    if(v==='clear')pts=[];
    else if(v==='ok'&&pts.length===3)return confirm();
    else if(!isNaN(+v))pts=pts.includes(+v)?pts.filter(i=>i!==+v):[...pts,+v]

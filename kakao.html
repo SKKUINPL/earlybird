@@ -8,7 +8,7 @@
   if(!state||q.get('state')!==state||!q.get('code'))throw Error();
   const resp=await fetch('https://hanpangak-play-627.auburnpumpkin512.chatgpt.site/api/kakao',{method:'POST',body:JSON.stringify({code:q.get('code')}),signal:AbortSignal.timeout(14000)});
   const data=await resp.json();if(!resp.ok||!data.name)throw Error();
-  sessionStorage.setItem('hp-member',data.name);
+  sessionStorage.setItem('hp-member',data.name);sessionStorage.setItem('hp-ticket',data.ticket);
   notice=data.joined?'한판각에 가입했어요. 반가워요!':data.name+'님, 다시 만나 반가워요!'
  }catch{if(q.get('error')==='access_denied')notice='카카오 로그인을 취소했어요.'}
  sessionStorage.setItem('hp-message',notice);

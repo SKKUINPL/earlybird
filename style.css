@@ -10,7 +10,7 @@ body {
     "Apple SD Gothic Neo",
     "Malgun Gothic",
     sans-serif;
-  --lime: #bdff48;
+  --lime: #60efd3;
   letter-spacing: -0.035em;
 }
 button,
@@ -309,8 +309,8 @@ small {
   width: 17px;
 }
 .liked svg {
-  fill: #ff5976;
-  color: #ff5976;
+  fill: #60efd3;
+  color: #60efd3;
 }
 .empty {
   text-align: center;
@@ -358,7 +358,7 @@ small {
   background: #4a505d;
 }
 .panel .primary:hover {
-  background: #cfff86;
+  background: #60efd3;
 }
 .choices {
   display: flex;
@@ -539,8 +539,8 @@ small {
     inset: 0;
     background: linear-gradient(
       90deg,
-      #c2fb40 12%,
-      #c2fb40c9 39%,
+      #60efd3 12%,
+      #60efd3c9 39%,
       transparent 65%
     );
   }
