@@ -37,12 +37,19 @@ async function run(id){
  function draw(msg='',actions=''){
  show('<section class="sv"><strong>'+head+'</strong>'+body+'<h3>'+msg+' <small id="svtime"></small></h3>'+actions+'<div class="svlog">'+map(log.slice(-14).reverse(),s=>'<div>'+s+'</div>')+'</div></section>')
  }
+ function wager(max,call=0,unit=1){
+ if(!max)return '';
+ if(max<=5)return map(seq(max),i=>btn(i+1,'↑ '+(call+i+1)*unit));
+ return '<div class="svbet"><input aria-label="'+t('올릴 칩','Raise by')+'" type="range" min="1" max="'+max+'" step="1" value="1" data-unit="'+unit+'" data-call="'+call+'">'+btn(1,t('베팅 ','Bet ')+(call+1)*unit,'primary svraise')+btn(max,t('올인 ','All in ')+(call+max)*unit)+'</div>'
+ }
  async function input(msg,actions,ms=0,def=-1){
  draw(msg,actions);
  return new Promise(resolve=>{
  let done=false,timer,until=Date.now()+ms;
  function submit(v){if(done||gen!==serial)return;done=true;clearInterval(timer);resolve(v)}
  panel().querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>submit(+b.dataset.sv));
+ const slider=panel().querySelector?.('.svbet input');
+ if(slider)slider.oninput=()=>{const button=panel().querySelector('.svraise');button.dataset.sv=slider.value;button.textContent=t('베팅 ','Bet ')+(+slider.dataset.call+Number(slider.value))*Number(slider.dataset.unit)};
  if(ms){const tick=()=>{if(gen!==serial)return clearInterval(timer);let left=Math.ceil((until-Date.now())/1000);if(left<=0)submit(def);else if($('#svtime'))$('#svtime').textContent=left+'s'};timer=setInterval(tick,200);tick()}
  })
  }
@@ -272,7 +279,7 @@ if(id===87){
  if(price===cap)continue;
  while(q.length&&active.length>1){
  let p=q.shift(),diff=price-paid[p],roomLeft=cap-price;
- paint();let v=await turn(p,()=>input(phase+t('차 베팅',' · Bet'),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+map(seq(roomLeft),i=>btn(i+1,'+'+(i+1))))),()=>{
+ paint();let v=await turn(p,()=>input(phase+t('차 베팅',' · Bet'),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+wager(roomLeft,diff))),()=>{
  let k=Math.floor(assess(pub,hands[p]).key/11),strength=lv?k+Math.random():Math.random()*3;
  if(strength<.5||diff>8&&strength<1.4)return -1;
  if(!open&&(strength<2.2||!roomLeft||Math.random()<.7))return 0;
@@ -361,8 +368,8 @@ for(let r=1;;r++){
  let s=faces[0];
  if(faces.length>1){s=await input(t('승부할 면','Choose side'),row(map(faces,i=>btn(i,face[i]))+btn(-2,t('포기','Fold'))));if(s===-2)return [-1,-1]}
  let max=limit(s),more=max-price,opts=metal?Array.from(new Set([3,6,more].filter(x=>x>0&&x<=more&&raises<2))):seq(more).map(i=>i+1);
- let v=await input((double?face[s]+' · ':'')+(choice?phase+t('차 베팅',' · Bet'):t('베팅','Bet')),row((!open?btn(price,(diff?t('콜','Call')+' '+diff*mul(s):t('체크','Check')),'primary'):'')+(!(ind&&open)&&(!metal||diff)?btn(-1,t('폴드','Fold')):''))+row(map(opts,i=>btn(price+i,(metal?'Hit ':'↑ ')+(diff+i)*mul(s)))),ind?30000:0,-2);
- if(v===-2){if(++miss>=3)v=-3;else v=-1}return [s,v]
+ let v=await input((double?face[s]+' · ':'')+(choice?phase+t('차 베팅',' · Bet'):t('베팅','Bet')),row((!open?btn(0,(diff?t('콜','Call')+' '+diff*mul(s):t('체크','Check')),'primary'):'')+(!(ind&&open)&&(!metal||diff)?btn(-1,t('폴드','Fold')):''))+row(metal?map(opts,i=>btn(i,'Hit '+(diff+i))):wager(more,diff,mul(s))),ind?30000:0,-2);
+ if(v===-2){if(++miss>=3)v=-3;else v=-1}return [s,v<0?v:price+v]
  },()=>{
  let s=double?(side[p]===-1?(faces.includes(2)&&Math.min(...h[p])>h[o][0]&&Math.min(...h[p])>=7?2:+(h[p][1]>h[p][0])):side[p]):-1;
  let strength=ind?(11-h[o][0])/10:double?((s===2?Math.min(...h[p]):h[p][s])-Math.max(5,h[o][0])+5)/10:metal?h[p][0]*.5+h[p][1]*.15:phase===2?rank(h[p],pub)/54000:pub.includes(h[p][0])?.66:.35;
