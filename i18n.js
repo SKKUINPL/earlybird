@@ -2,6 +2,53 @@
 const localeKey='hp-language';
 let lang=localStorage.getItem(localeKey)==='en'?'en':'ko';
 const phrases=`
+나의 지뢰|My mine
+전체 대화 기록|Full conversation
+대화를 이어가세요|Continue the conversation
+대화|Chat
+상대가 입력 중…|Opponent is typing…
+지뢰 단어|Mine word
+지뢰 단어를 말할 때까지 번갈아 대화하세요|Alternate messages until a mine is triggered
+탄약 1개, 방어 2회로 시작. 방어권이 떨어지면 공격이나 장전만 가능해요. 최대 12턴|Start with 1 bullet and 2 blocks. When blocks run out, attack or reload. Maximum 12 turns
+방어권|Blocks left
+방어는 총 2번. 공격은 탄약 1개를 소모합니다.|Two blocks per match. Attacking spends one bullet.
+공격 성공|Attack successful
+남은 탄약으로 승부|Remaining ammo decides the match
+12초간 더 많이 눌러 줄을 당기세요|Tap more in 12 seconds to pull the rope
+당기기|Pull
+숫자 하나 추가|Add one digit
+기억한 숫자를 입력하세요|Enter the remembered digits
+상대의 기억력 확인 중|Opponent recalling digits
+기억하세요|Memorize
+반대 방향을 선택하세요|Choose the opposite direction
+표적을 눈으로 따라가세요|Track the target
+원래 민트색 공을 선택하세요|Choose the original mint ball
+내 리듬 만들기|Make your rhythm
+상대 리듬 듣기|Listen to the opponent
+빛과 소리에 집중하세요|Focus on the flash and sound
+같은 리듬으로 연주하세요|Play the same rhythm
+5번 탭하세요|Tap five times
+출구를 향해 이동하세요|Move towards the exit
+장애물 설치 또는 패스|Place an obstacle or pass
+공격자 이동 중|Attacker moving
+방어자 장애물 설치 중|Defender placing an obstacle
+기둥|Pillar
+가로 버스|Horizontal bus
+세로 버스|Vertical bus
+역할 교대|Switch roles
+탈출 실패|Escape failed
+추격 종료|Chase complete
+추격자|Pursuer
+도망자|Runner
+가짜 발소리|Decoy footsteps
+결투 · 신호 전에는 발사하지 마세요|Duel: don't fire before the signal
+상대보다 먼저 반응하세요|React before your rival
+발사|Fire
+흔들리는 다리|Shaky bridge
+버틴 시간|Survival time
+폭탄 넘기기|Pass the bomb
+남은 시간|Time left
+
 초대 코드 입력|Enter invite code
 초대 코드 준비 중…|Creating invite code…
 친구에게 초대 코드나 링크를 보내세요|Share your code or invite link
@@ -957,7 +1004,7 @@ const localeObserver=new MutationObserver(records=>{
 function setLanguage(value){
  if(!['ko','en'].includes(value))return;
  lang=value;localStorage.setItem(localeKey,lang);document.documentElement.lang=lang;
- document.title=lang==='en'?'One Game Angle | Free Online Board & Mini Games':'한판각 | 온라인 보드게임';
+ document.title=lang==='en'?'One Game Angle | Online Board Games':'한판각 | 온라인 보드게임';
  for(const el of document.querySelectorAll('.languageSelect'))el.value=lang;
  translateTree(document.body);
  // Update the current catalog without restarting a running game.
@@ -968,7 +1015,7 @@ function languageControl(){
 }
 function startLocalization(){
  document.documentElement.lang=lang;
- if(lang==='en')document.title='One Game Angle | Free Online Board & Mini Games';
+ if(lang==='en')document.title='One Game Angle | Online Board Games';
  translateTree(document.body);
  localeObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','alt']});
 }

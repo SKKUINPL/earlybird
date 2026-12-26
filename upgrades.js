@@ -11,7 +11,7 @@ const Upgrades=(()=>{
   return new Promise(resolve=>{let timer;const done=v=>{clearTimeout(timer);el.onclick=null;if(serial===gen)resolve(v)};el.onclick=e=>{let b=e.target.closest('[data-command]');if(b&&!b.disabled){impact('pick');done(b.dataset.command)}};if(ms)timer=setTimeout(()=>done(fallback),ms)})
  }
  async function exchange(i,fn,cpu,pass=true){
-  if(bot&&i===1)return cpu();
+  if(bot)return i===1?cpu():fn();
   if(room){
    let v=null;if(me===i)v=await fn();
    let out=await sync(v,true);return out[i]
@@ -35,11 +35,11 @@ const Upgrades=(()=>{
  async function words(){
   const log=[],mines=await pair(()=>input(title('상대가 말하면 터지는 단어'),'비밀 단어'),()=>pick(['여행','주말','바다','친구','커피','게임']));
   const prompts=['오늘 어떤 일이 있었어?','요즘 가장 즐겨 하는 건 뭐야?','쉬는 날에 어디에 가고 싶어?','어떤 음식이 생각나?','최근 재미있었던 이야기를 해 줘.','좋아하는 계절은 뭐야?','어릴 때 기억나는 일이 있어?'];
-  const transcript=(reveal=false)=>'<div class="mineChat">'+log.map(({i,s,hit})=>'<div class="mineBubble p'+i+'"><small>'+label(i)+'</small><p>'+highlight(s,reveal&&hit?mines[1-i]:'')+'</p></div>').join('')+'</div>';
+  const transcript=(reveal=false)=>'<div class="mineChat">'+log.map(({i,s,hit})=>'<div class="mineBubble p'+i+'"><small>'+label(i)+'</small><p data-no-localize>'+highlight(s,reveal&&hit?mines[1-i]:'')+'</p></div>').join('')+'</div>';
   for(let j=0;;j++){
    const i=j%2;
    if(room&&me!==i)ui('mine',header('상대 차례','대화 '+(j+1))+transcript()+'<p>상대가 입력 중…</p>');
-   const s=await exchange(i,()=>input('<section class="upgrade mine">'+header('나의 지뢰: '+esc(mines[i]),'대화 '+(j+1))+transcript()+'</section>'+title('대화를 이어가세요'),'메시지'),()=>pick(prompts)+' '+pick(['나는 여행을 좋아해.','오늘은 집에서 쉬었어.','친구랑 게임을 한 적 있어.','커피를 마시고 싶어.','주말에는 바다에 가고 싶어.']));
+   const s=await exchange(i,()=>{const pending=input('<section class="upgrade mine">'+header('나의 지뢰: '+esc(mines[i]),'대화 '+(j+1))+transcript()+'</section>'+title('대화를 이어가세요'),'메시지');let chat=panel().querySelector('.mineChat');if(chat)chat.scrollTop=chat.scrollHeight;return pending},()=>pick(prompts)+' '+pick(['나는 여행을 좋아해.','오늘은 집에서 쉬었어.','친구랑 게임을 한 적 있어.','커피를 마시고 싶어.','주말에는 바다에 가고 싶어.']));
    if(s==null)return;
    const hit=s.toLocaleLowerCase().includes(mines[1-i].toLocaleLowerCase());
    log.push({i,s,hit});impact(hit?'poison':'tap');
