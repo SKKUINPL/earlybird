@@ -34,7 +34,7 @@ function lobby(i,join){
   try{
    const {rows,mine,expired}=await ranking(mode);
    if(!board.isConnected||id!==serial)return;
-   body.innerHTML=rows.length?rows.map(({tag,wins,name},j)=>`<div><b>${j+1}</b><span>${esc(name||("플레이어 "+tag.toUpperCase()))}</span><strong>${+wins}승</strong></div>`).join(''):'첫 승리의 주인공을 기다리고 있어요.';
+   body.innerHTML=rows.length?rows.map(({tag,wins,name},j)=>`<div><b>${j+1}</b><span data-no-localize>${podiumMedal(j+1)}${esc(name||("플레이어 "+tag.toUpperCase()))}</span><strong>${+wins}승</strong></div>`).join(''):'첫 승리의 주인공을 기다리고 있어요.';
    if(expired)foot.innerHTML='로그인이 만료됐어요. <button onclick="account()">다시 로그인</button>';
    else if(mine!==null)foot.textContent=profileName()+' · 내 기록 '+mine+'승'
   }catch{if(id===serial)body.textContent='순위를 불러오지 못했어요.'}

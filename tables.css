@@ -85,3 +85,21 @@ dialog.report[open]{max-height:90vh;max-height:90dvh;overflow-y:auto;grid-templa
 .erRow:nth-child(-n+3) span:first-child{color:#ffd375}
 .erRow span:nth-child(2){color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .erRow.erMe,.erRow.erMe span{background:#1b3640;color:#88ffdf}
+
+body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;height:22px;margin:-3px 6px 0 0;flex:none;filter:drop-shadow(0 1px 2px #0004)}
+.card .championline svg.podiumMedal{width:14px;height:17px;margin:0 -2px 0 0}
+.rankBody>div>span{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.recallGame{width:100%;min-width:0;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
+.recallGame canvas{display:block;max-width:100%;height:auto;margin:22px auto;pointer-events:none}
+.recallGame .recallBar,.recallGame .recallTime,.recallGame .recallKeys,.recallGame output{width:min(100%,350px);margin:0 auto}
+.recallBar{height:6px;border-radius:9px;overflow:hidden;background:#243447}
+.recallBar i{display:block;height:100%;background:#5af5cd}
+.recallTime{display:flex;justify-content:space-between;padding:8px 0;color:#bcd0dc;font-variant-numeric:tabular-nums}
+.recallTime strong{color:#5af5cd}
+.recallGame.urgent .recallTime strong{color:#ff8879}
+.recallGame.urgent .recallBar i{background:#ff8879}
+.recallGame output{display:block;background:#0a1622;border-radius:10px;color:white;font:700 clamp(18px,5vw,28px)/2 monospace}
+.recallKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-top:12px}
+.panel .recallKeys button{padding:0;margin:0;height:clamp(42px,7vh,58px);font-size:20px;touch-action:manipulation}
+.panel .recallKeys button:last-child{background:#5af5cd;color:#082226;font-size:16px}
+.panel .recallKeys button:disabled{opacity:.42}

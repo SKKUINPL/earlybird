@@ -35,7 +35,7 @@ function soloLobby(i,box){
  foot.innerHTML=ticket()?'내 기록 확인 중…':'로그인하면 랭킹에 도전할 수 있어요. <button onclick="account()">로그인</button>';
  memberRequest('ranks',{game:i,mode:'solo'}).then(({rows,mine,expired})=>{
   if(!board.isConnected)return;
-  body.innerHTML=rows.length?rows.map((r,j)=>'<div><b>'+(j+1)+'</b><span data-no-localize>'+esc(r.name)+'</span><strong>'+formatSolo(i,r.record)+'</strong></div>').join(''):'첫 기록의 주인공을 기다리고 있어요.';
+  body.innerHTML=rows.length?rows.map((r,j)=>'<div><b>'+(j+1)+'</b><span data-no-localize>'+podiumMedal(j+1)+esc(r.name)+'</span><strong>'+formatSolo(i,r.record)+'</strong></div>').join(''):'첫 기록의 주인공을 기다리고 있어요.';
   if(expired)foot.innerHTML='로그인이 만료됐어요. <button onclick="account()">다시 로그인</button>';
   else if(ticket())foot.innerHTML='<span data-no-localize>'+esc(profileName())+'</span> · 내 기록 '+formatSolo(i,mine)
  }).catch(()=>{if(board.isConnected)body.textContent='순위를 불러오지 못했어요.'})

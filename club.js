@@ -216,9 +216,18 @@ function resultRanks(id,lobbyOnly=false){
    for(const text of [place(row.position||i+1),row.name,value(solo?row.record:row.wins)]){
     const field=document.createElement('span');field.textContent=text;line.append(field)
    }
+   line.children[1].insertAdjacentHTML('afterbegin',podiumMedal(row.position||i+1));
    list.append(line)
   }
  }
  loadRanks().catch(()=>{mine.textContent=pending?tr('저장 여부와 순위를 확인하지 못했어요.','Save and rank unavailable.'):tr('순위를 불러오지 못했어요.','Rankings unavailable.')});
  return root
+}
+
+// Keep the numeric position visible alongside the podium medal.
+function podiumMedal(place){
+ const palette=[null,['#ffed9c','#eca623','#87500b'],['#f1f7ff','#a7bed7','#435776'],['#ffd4aa','#d78650','#743817']][Number(place)];
+ if(!palette)return '';
+ const [light,base,ink]=palette;
+ return `<svg class="podiumMedal" aria-hidden="true" viewBox="0 0 24 28"><path fill="#648eff" d="M2 1h7l6 11H8z"/><path fill="#ff627e" d="M22 1h-7L9 12h7z"/><circle cx="12" cy="17" r="10" fill="${base}"/><circle cx="12" cy="17" r="8.5" fill="none" stroke="${light}" stroke-width="1.6"/><path fill="${ink}" d="M12 11l1.8 3.7 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6z"/></svg>`
 }

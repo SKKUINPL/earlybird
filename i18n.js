@@ -413,7 +413,7 @@ const more=`
 오늘 투표에서 적은 쪽을 골라 보세요. 내일 결과 공개|Vote for the minority today. Results tomorrow
 사람의 답과 AI가 쓴 예시를 구별해요|Distinguish human answers from AI-written examples
 매번 10초 안에 결정하세요. 어떤 인생이 기다릴까요|Decide within ten seconds each time. What life awaits you?
-기억할 숫자 개수를 걸고 잠깐 보인 숫자를 복원하세요|Bid on how many digits you can remember, then recall them
+3~15자리 숫자가 1.8초 동안 보여요. 5초 안에 입력하세요. 시간이 끝나면 자동으로 제출돼요|Memorize 3–15 digits in 1.8 seconds. Enter them within 5 seconds. Your answer is submitted automatically when time runs out
 진영을 골라 5초간 줄을 당겨요. 모두의 기록이 합산됩니다|Choose a side and pull for five seconds. All players' results are combined
 물건의 가상 판매가를 추측하세요. 오차가 작을수록 고득점|Guess the item's virtual price. Smaller error earns more points
 시간 표시 없이 목표 시간에 멈추세요|Stop at the target time without seeing the clock
