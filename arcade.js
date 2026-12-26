@@ -94,7 +94,7 @@ const art = [
 names.push(...Arena.titles);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const catalogTabs=[{id:0,label:cats[0]},{id:1,label:cats[1]},{id:2,label:"1대1"},{id:5,label:cats[5]}];
-const retiredGames=new Set([0,8,9,12,14,15,19,20,21,24]);
+const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,18,19,20,21,23,24]);
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   order = [58,59,60,61,62,63,64,
     13,
