@@ -308,9 +308,9 @@ small {
 .heart svg {
   width: 17px;
 }
-.liked svg {
-  fill: #60efd3;
-  color: #60efd3;
+.heart.liked svg {
+  fill: #ff4d5e;
+  color: #ff4d5e;
 }
 .empty {
   text-align: center;
