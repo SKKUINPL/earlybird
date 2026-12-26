@@ -44,3 +44,16 @@
 [lang=en] .bar nav{gap:14px}[lang=en] .bar .logo{font-size:20px;letter-spacing:-.04em;margin-right:10px;white-space:nowrap}
 [lang=en] .card strong{font-size:1rem;overflow-wrap:anywhere}
 @media(max-width:800px){.bar>label{order:3;width:100%;margin:0}.bar .logo{margin-right:auto}.bar .languageSelect{padding:7px 6px}.bar .profile{padding:7px}.bar nav{order:4}}
+
+
+/* Champion footer: independent of the retired strategy-game stylesheet. */
+.card{display:flex;flex-direction:column;height:100%;align-items:stretch;padding-bottom:12px}
+.card>img{flex:0 0 auto}
+.card>strong,.card>small{flex:0 0 auto}
+.card>.championline{display:flex;align-items:center;gap:6px;margin:auto 12px 0;padding-top:9px;min-height:29px;border-top:1px solid #67dbc526;color:#c8dfdb;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;letter-spacing:0;min-width:0;overflow:hidden}
+.card>small{margin-bottom:9px}
+.card .champPlace{flex:none;background:#f0ce72;color:#362b13;border-radius:4px;padding:2px 5px;font-size:11px;line-height:1.15;font-weight:700;white-space:nowrap}
+.card .champName{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#e7f2ee}
+.card .champWins{flex:none;font-size:11px;color:#9db6bf;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .champEmpty{font-size:11px;font-weight:500;color:#91a9a6}
+@media(max-width:520px){.card>.championline{margin-left:9px;margin-right:9px;gap:5px}}

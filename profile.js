@@ -59,7 +59,7 @@ async function refreshOverall(){
 let championMap=null,championBusy=false,championStamp=0,championError=false;
 function championLine(i){
  const row=championMap?.[i];
- return '<div class="championline" data-champion="'+i+'">'+(row?'<b>1위</b><span class="champAvatar" aria-hidden="true">'+esc(Array.from(row.name)[0]||'◆')+'</span><span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+Number(row.wins)+'승</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
+ return '<div class="championline" data-champion="'+i+'">'+(row?'<b class="champPlace">1위</b><span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+Number(row.wins)+'승</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
 }
 async function refreshChampions(){
  if(championBusy||Date.now()-championStamp<20000)return;

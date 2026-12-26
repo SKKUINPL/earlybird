@@ -171,6 +171,7 @@ async function loadViews(id){
 function recordView(id){loadViews(id)}
 function cardRating(i){
  const rating=Math.max(0,Math.min(5,Number(statsMap[i]?.rating||0))),rated=Number(statsMap[i]?.votes||0)>0;
+ if(!rated||!Number.isFinite(rating)||rating<1)return '';
  const rounded=Math.round(rating*10)/10;
- return '<span class="cardRating" aria-label="'+(rated?'별점 '+rounded.toFixed(1)+' / 5':'아직 별점 없음')+'"><span class="starTrack" aria-hidden="true">'+Array.from({length:5},(_,j)=>'<span class="cardStar"><span style="width:'+Math.max(0,Math.min(100,Math.round((rounded-j)*100)))+'%">★</span>★</span>').join('')+'</span><b>'+(rated?rounded.toFixed(1):'—')+'</b></span>'
+ return '<span class="cardRating" aria-label="'+('별점 '+rounded.toFixed(1)+' / 5')+'"><span class="starTrack" aria-hidden="true">'+Array.from({length:5},(_,j)=>'<span class="cardStar"><span style="width:'+Math.max(0,Math.min(100,Math.round((rounded-j)*100)))+'%">★</span>★</span>').join('')+'</span><b>'+rounded.toFixed(1)+'</b></span>'
 }
