@@ -2,6 +2,8 @@
 const localeKey='hp-language';
 let lang=localStorage.getItem(localeKey)==='en'?'en':'ko';
 const phrases=`
+· 선공|· First
+· 후공|· Second
 한판각 종합 랭킹|Overall Leaderboard
 전 게임 순위 포인트|Ranking points across all games
 한판각|One Game Angle
@@ -20,7 +22,7 @@ const phrases=`
 소리 전환|Toggle sound
 계정 · 로그인 또는 회원가입|Account · Sign in or register
 오늘의 추천|Today's Pick
-세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요|Three spots, ten points. Outsmart the AI and connect five stones
+세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요. 같은 금액이면 후공이 이겨요|Three spots, ten points. Outsmart the AI and connect five stones. The second player wins tied bids
 선을 겹치지 않고 모든 색을 연결하세요|Connect every color without crossing lines
 한 걸음 먼저 길을 막고 별을 차지하세요|Block the path and claim the stars
 바로 플레이|Play now
@@ -310,7 +312,7 @@ AI 승리|AI wins
 점마다 최소 1P · 남은 점수의 절반을 이월해요. 소수점은 버려요|At least 1P per point · Carry half of unused points, rounded down
 잠시 후 다음 라운드가 시작돼요|The next round starts shortly
 비공개|Hidden
-선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 선택한 쪽이 얻어요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요|Alternate choosing points. The higher bid wins each point; ties go to the chooser. Start with 10P plus carryover. Choices lock automatically after 90 seconds. Connect at least five stones to win; simultaneous lines result in a draw
+선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요|Alternate choosing points. The higher bid wins each point; ties go to the second player for that round. Start with 10P plus carryover. Choices lock automatically after 90 seconds. Connect at least five stones to win; simultaneous lines result in a draw
 기권했어요|You forfeited
 기권|Resign
 동시 오목|Simultaneous five-in-a-row
@@ -347,7 +349,7 @@ AI 승리|AI wins
 백|White
 흑|Black
 다음 라운드|Next round
-선택한 세 점에 각각 1P 이상을 걸어 다섯 돌을 이으세요|Bid at least 1P on each of three selected points and connect five stones
+선택한 세 점에 각각 1P 이상을 걸어 다섯 돌을 이으세요. 같은 금액이면 후공이 이겨요|Bid at least 1P on each of three selected points and connect five stones. The second player wins tied bids
 내 주황 말을 상하좌우 두 칸 안에서 옮겨요. 제자리도 가능해요. 이동 후 이웃 칸을 누르면 사이에 벽이 생겨요. 두 말의 길이 끊기면 각자 갈 수 있는 땅을 비교해요. 별이 있는 땅은 2점|Move your orange piece up to two squares orthogonally, or stay. Then select an adjacent square to place a wall. When the pieces are separated, compare reachable territory. Stars are worth two points
 같은 기호 두 개를 상하좌우로 이어 빈칸을 모두 채워요. 선을 겹칠 수 없어요. 시작점을 다시 누르면 그 선만 지워져요|Connect pairs of matching symbols orthogonally and fill all squares. Lines cannot cross. Tap a starting point again to erase its line
 내 금색 말을 선택하면 갈 수 있는 칸이 나타나요. 왕은 모든 방향, 차는 직선, 상은 대각선, 졸은 앞으로 한 칸. 끝에 간 졸은 왕처럼 움직여요. 잡은 말은 상대 끝줄 외의 빈칸에 놓을 수 있어요. 왕을 잡거나 상대 끝줄에서 한 턴 버티면 승리. 60수는 무승부|Select a gold piece to see its legal moves. King moves in all directions, rook straight, bishop diagonally, pawn one step forward. A promoted pawn moves like a king. Drop captured pieces on empty squares except the opponent's back row. Capture the king or survive one turn on the far row to win. Draw after 60 moves

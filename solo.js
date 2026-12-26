@@ -13,9 +13,11 @@ function saveSoloRecord(i,value){
   if(local.best==null||(m.low?v<local.best:v>local.best))local.best=v;
   save(soloKey(i),local);
   if(ticket()&&!sessionStorage.getItem('hp-needs-nick')){
-   memberRequest('ranks',{game:i,mode:'solo',record:v,...(i===4?{edition:4}:{})}).then(()=>{championStamp=0;championMap=null}).catch(()=>{if(g===i&&panel()?.isConnected)panel().insertAdjacentHTML('beforeend','<p class="soloNotice">온라인 기록을 저장하지 못했어요. 이 기기에는 저장됐어요.</p>')})
+   trackResultRank(memberRequest('ranks',{game:i,mode:'solo',record:v,...(i===4?{edition:4}:{})}))
   }
  }else save(soloKey(i),local);
+ if([17,22].includes(i)&&ticket()&&!sessionStorage.getItem('hp-needs-nick'))
+  trackResultRank(memberRequest('ranks',{game:i,mode:'participation',match:matchKey}));
  return local
 }
 function soloLobby(i,box){
@@ -28,7 +30,7 @@ function soloLobby(i,box){
  board.innerHTML='<div class="rankTop"><h3>'+I('Trophy')+' '+(metric?'최고 기록 랭킹':'개인 참여 기록')+'</h3></div><div class="rankBody"></div><div class="rankFoot"></div>';
  box.after(board);
  const body=board.querySelector('.rankBody'),foot=board.querySelector('.rankFoot');
- if(!metric){body.textContent='공동 참여 또는 취향 게임에는 승패 랭킹이 없어요.';foot.textContent='이 기기에서 '+Number(local.games||0)+'회 참여';return}
+ if(!metric){const ranks=resultRanks(i,true);board.replaceChildren(ranks);return}
  body.textContent='순위를 불러오고 있어요.';
  foot.innerHTML=ticket()?'내 기록 확인 중…':'로그인하면 랭킹에 도전할 수 있어요. <button onclick="account()">로그인</button>';
  memberRequest('ranks',{game:i,mode:'solo'}).then(({rows,mine,expired})=>{

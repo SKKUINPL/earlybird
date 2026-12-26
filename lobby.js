@@ -11,8 +11,7 @@ async function ranking(mode,match){
 function recordVictory(){
  if(g<25||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
  ranked=true;
- const pane=panel();
- ranking(room?'friend':'ai',room||matchKey).then(()=>{if(pane.isConnected)pane.dataset.recorded='yes'}).catch(()=>{if(pane.isConnected)pane.insertAdjacentHTML('afterend','<p>승리 기록을 등록하지 못했어요. 로그인 상태를 확인해 주세요.</p>')})
+ trackResultRank(ranking(room?'friend':'ai',room||matchKey))
 }
 function lobby(i,join){
  bot=false;ranked=false;

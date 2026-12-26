@@ -71,3 +71,17 @@
 .stage .panel.arena .court .royal{width:min(100%,53vh)}
 .poker .actionTray button{padding:7px 10px}.sv.poker .svbet{margin:3px auto}.mypair h2{font-size:18px}
 }
+
+dialog.report[open]{max-height:90vh;max-height:90dvh;overflow-y:auto;grid-template-columns:minmax(0,1fr);gap:9px;padding:18px;overscroll-behavior:contain}
+.endRanks{box-sizing:border-box;align-self:center;justify-self:center;width:min(100%,470px);margin:8px auto;background:#101e28;border:1px solid #314550;border-radius:15px;overflow:hidden;text-align:left;font:600 14px/1.45 Pretendard,system-ui,sans-serif;color:#ebf4ff;letter-spacing:normal;font-variant-numeric:tabular-nums}
+.erHead,.erRow{display:flex;align-items:center;gap:9px;padding:10px 14px}
+.erHead{font-size:15px;font-weight:800}
+.endRanks .erHead svg{width:18px;height:18px;color:#ffd375;margin:0}
+.erHead span{margin-left:auto;font-size:11px;color:#ffd375;letter-spacing:1px}
+.erMine{background:#16403f;color:#88ffdf;padding:8px 14px;font-size:13px}
+.erList{max-height:min(186px,24vh);overflow-y:auto;scrollbar-width:thin;text-align:center;padding:8px 0;font-size:13px;color:#acbdcb}
+.erRow{padding:7px 14px;text-align:left}
+.erRow span:first-child{width:35px;flex:none}
+.erRow:nth-child(-n+3) span:first-child{color:#ffd375}
+.erRow span:nth-child(2){color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.erRow.erMe,.erRow.erMe span{background:#1b3640;color:#88ffdf}

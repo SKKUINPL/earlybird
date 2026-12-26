@@ -73,7 +73,7 @@ function PointMatch(box){
   receive('b',v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isInteger(x)&&x>=1)&&sum(v)<=bank[peer],v=>{other=v;reveal()},bid)
  }
  function reveal(){
-  const marks=pts.map((i,j)=>board[i]=1+(bid[j]===other[j]?owner:bid[j]>other[j]?self:peer));
+  const marks=pts.map((i,j)=>board[i]=1+(bid[j]===other[j]?1-owner:bid[j]>other[j]?self:peer));
   const add=carry(left());bank[self]=10+add;bank[peer]=10+carry(bank[peer]-sum(other));
   hist.unshift({pts,marks,bid,other,owner,add,r});
   win=lines.filter(a=>board[a[0]]&&a.every(i=>board[i]===board[a[0]]));
@@ -114,13 +114,13 @@ function PointMatch(box){
   if(phase==='over')control=btn('show','결과 보기',true,'hot');
   if(phase==='think'||phase==='wait')control=action+'…';
   box.innerHTML=`<div class="ptable"><div class="spread"><div><small>ROUND ${String(r).padStart(2,'0')}</small><div class="phead">${action}</div></div><strong class="timer">${result?'종료':''}</strong></div>
-  <div class="meter"><i></i></div><div class="sides">${[self,peer].map(p=>`<span class="${owner===p?'active':''}">${orb(p+1)} ${p===self?'나':enemy} ${p===owner?'· 선택':''}<small>${p===self?bank[p]+' P':'비공개'}</small></span>`).join('')}</div>
+  <div class="meter"><i></i></div><div class="sides">${[self,peer].map(p=>`<span class="${owner===p?'active':''}">${orb(p+1)} ${p===self?'나':enemy} ${p===owner?'· 선공':'· 후공'}<small>${p===self?bank[p]+' P':'비공개'}</small></span>`).join('')}</div>
   <div class="pboard">${board.map((x,i)=>{let j=pts.indexOf(i);return `<button aria-label="${i%15+1}열 ${1+Math.floor(i/15)}행" data-p="${i}" class="${j>=0&&!x?'sel':valid.has(i)&&pts.length?'hint':[48,56,112,168,176].includes(i)?'star':''}" ${valid.has(i)?'':'disabled'}>${x?orb(x):j>=0?phase==='pick'?'✓':j+1:''}</button>`}).join('')}
   <svg viewBox="0 0 150 150">${win.map(a=>`<line x1="${a[0]%15*10+5}" y1="${Math.floor(a[0]/15)*10+5}" x2="${a[4]%15*10+5}" y2="${Math.floor(a[4]/15)*10+5}"/>`).join('')}</svg></div></div>
   <div class="rail"><div>${control}</div>
   ${h?`<div><div class="spread">R${h.r} 결과 <b>이월 +${h.add}P</b></div><div class="marks">${h.pts.map((i,j)=>`<span>${j+1}번${orb(h.marks[j])}${h.bid[j]}P</span>`).join('')}</div></div>`:''}
   <div class="log">라운드 기록 · 내 베팅${result?' / 상대 베팅':''}${hist.map(a=>`<div class="spread">R${a.r} ${a.owner===self?'나':enemy}<span>${a.marks.map(orb).join('')}</span>${a.bid.join('·')}${result?' / '+a.other.join('·'):''}</div>`).join('')}</div>
-  <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 선택한 쪽이 얻어요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요.</details>
+  <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요.</details>
   ${!result&&!online?btn('quit','기권'):''}</div>`;
   if(h&&(phase==='result'||phase==='over'&&win.length)){
    h.pts.forEach((i,j)=>{

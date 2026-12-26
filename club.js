@@ -48,7 +48,7 @@ function showResult(box,t){
  if(room)d.querySelector('button').textContent='친구와 재대결';
  const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>{$('.invite').hidden=false;$('.invite').scrollIntoView({block:'center'})},()=>{},()=>home()];
  d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)d.close();actions[i]()});
- rating(d);box.parentElement.append(d);d.onclose=()=>d.remove();d.showModal()
+ rating(d);box.parentElement.append(d);d.querySelector('h2').after(resultRanks(g));d.onclose=()=>d.remove();d.showModal()
 }
 function complete(box,t,modal=false){
  guard();impact('end',.12);box.classList.add('cool');
@@ -58,7 +58,11 @@ function complete(box,t,modal=false){
   const share=$('.invite .sendRecord');
   if(share){share.hidden=false;share.textContent='내 기록 비교하기';share.onclick=()=>{share.hidden=true;reportScore(label)}}
  }
- if(!modal)rating(box);
+ if(!modal){
+  const ranks=resultRanks(g),actions=box.querySelector('.choices');
+  if(actions)actions.before(ranks);else box.append(ranks);
+  rating(box)
+ }
  setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('cool');if(modal)showResult(box,label)},1100)
 }
 async function reportScore(t){
@@ -174,4 +178,47 @@ function cardRating(i){
  if(!rated||!Number.isFinite(rating)||rating<1)return '';
  const rounded=Math.round(rating*10)/10;
  return '<span class="cardRating" aria-label="'+('별점 '+rounded.toFixed(1)+' / 5')+'"><span class="starTrack" aria-hidden="true">'+Array.from({length:5},(_,j)=>'<span class="cardStar"><span style="width:'+Math.max(0,Math.min(100,Math.round((rounded-j)*100)))+'%">★</span>★</span>').join('')+'</span><b>'+rounded.toFixed(1)+'</b></span>'
+}
+
+let pendingResultRank;
+function trackResultRank(request){
+ pendingResultRank={key:matchKey,game:g,promise:request.then(data=>{
+  championStamp=0;championMap=null;
+  return data
+ }).catch(()=>null)}
+}
+function resultRanks(id,lobbyOnly=false){
+ const en=lang==='en', tr=(ko,eng)=>en?eng:ko;
+ const activity=[17,22].includes(id),solo=!!soloMetrics[id],local=id>=25&&!room&&!bot;
+ const mode=activity?'participation':solo?'solo':room||local?'friend':'ai';
+ const label=activity?tr('참여 랭킹','Plays'):solo?tr('최고 기록 랭킹','Personal bests'):mode==='friend'?tr('친구전 랭킹','Friends'):tr('AI전 랭킹','Against AI');
+ const root=document.createElement('section');
+ root.className='endRanks';root.setAttribute('data-no-localize','');
+ root.innerHTML='<div class="erHead">'+I('Trophy')+label+'<span>TOP 10</span></div><div class="erMine" role="status"></div><div class="erList"></div>';
+ const mine=root.querySelector('.erMine'),list=root.querySelector('.erList');
+ mine.textContent=tr('순위 확인 중…','Loading ranks…');
+ const pending=!lobbyOnly&&pendingResultRank?.game===id&&pendingResultRank.key===matchKey?pendingResultRank.promise:null;
+ const value=n=>solo?formatSolo(id,n).replace('점',tr('점','pts')):Number(n).toLocaleString()+(activity?tr('회',' plays'):tr('승',n===1?' win':' wins'));
+ const place=n=>en?'#'+n:n+'위';
+ async function loadRanks(){
+  const saved=await pending;
+  const data=saved||await memberRequest('ranks',{game:id,mode});
+  if(!root.isConnected)return;
+  mine.textContent=local?tr('한 기기 대전은 순위에 반영되지 않아요.','Local matches are unranked.'):
+   !ticket()||data.expired?tr('로그인하면 내 순위도 볼 수 있어요.','Sign in to see your rank.'):
+   sessionStorage.getItem('hp-needs-nick')?tr('닉네임을 설정하면 기록이 등록돼요.','Choose a nickname to join the rankings.'):
+   tr('내 순위  ','My rank  ')+(data.position?place(data.position):tr('미등록','Unranked'))+(data.mine!=null?'  ·  '+value(data.mine):'');
+  if(pending&&!saved)mine.append(document.createElement('br'),tr('이번 기록 저장을 확인하지 못했어요.','Save unconfirmed.'));
+  if(!data.rows.length)list.textContent=tr('아직 등록된 기록이 없어요.','No entries yet.');
+  for(const [i,row] of data.rows.entries()){
+   const line=document.createElement('div');
+   line.className='erRow'+(Number(row.is_me)?' erMe':'');
+   for(const text of [place(row.position||i+1),row.name,value(solo?row.record:row.wins)]){
+    const field=document.createElement('span');field.textContent=text;line.append(field)
+   }
+   list.append(line)
+  }
+ }
+ loadRanks().catch(()=>{mine.textContent=pending?tr('저장 여부와 순위를 확인하지 못했어요.','Save and rank unavailable.'):tr('순위를 불러오지 못했어요.','Rankings unavailable.')});
+ return root
 }
