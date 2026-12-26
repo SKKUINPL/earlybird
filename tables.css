@@ -33,11 +33,11 @@
 .court .royal .arrived{border-color:#ffc878}
 .court .royal .picked,.court .royal .legal{box-shadow:inset 0 0 0 3px #6affd9,inset 0 0 26px #6affd975}
 .court .royal .legal:empty:after{content:'';width:19%;aspect-ratio:1;border-radius:50%;background:#82ffdc;box-shadow:0 0 14px #50fadb}
-.stage .court .royal button b.piece{position:relative;width:79%;height:79%;border-radius:20%;background:linear-gradient(140deg,#fffef5,#f5dfb6);box-shadow:0 4px #b89a66,0 7px 9px #1c0e0bcc,inset 0 1px 3px white;color:#b5482b;outline:2px solid currentColor;outline-offset:-5px;font:bold clamp(22px,min(8vw,4vh),40px)/1 serif;container-type:inline-size}
+.stage .court .royal button b.piece{position:absolute;inset:9% 10.5% 12%;width:79%;height:79%;border-radius:20%;background:linear-gradient(140deg,#fffef5,#f5dfb6);box-shadow:0 4px #b89a66,0 7px 9px #1c0e0bcc,inset 0 1px 3px white;color:#b5482b;outline:2px solid currentColor;outline-offset:-5px;font:bold clamp(22px,min(8vw,4vh),40px)/1 serif;container-type:inline-size}
 .stage .court .royal button.blue b.piece{color:#037366;transform:rotate(180deg)}
-.court .piece small{position:absolute;bottom:11%;font:bold 11cqw/1 sans-serif;color:inherit}
+.court .piece small{position:absolute;bottom:16%;font:bold 10cqw/1 sans-serif;color:inherit}
 .court .piece i{width:100%;height:100%;position:absolute;inset:0;transform:rotate(var(--angle))}
-.court .piece i:before{content:'';position:absolute;top:8%;left:45%;width:10%;height:9%;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.court .piece i:before{content:'';position:absolute;top:8%;left:46%;width:8%;height:7%;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .stage .panel.arena:has(.court)>details{margin:8px auto}
 .poker>section{display:grid;gap:10px}
 .tabletop{background:radial-gradient(ellipse at top,#205746,#092d2a);border-color:#418777;box-shadow:inset 0 0 48px #06171377}
