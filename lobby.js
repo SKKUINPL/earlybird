@@ -72,7 +72,8 @@ function beginMatch(){
  matchKey=uid();ranked=false;botStep=0;botCash=100;
  if(bot)nicks=['나','AI · '+levels[difficulty]];
  $('.stage em').textContent=room?'친구 대전':bot?'AI · '+levels[difficulty]:g<25||g>=58?'혼자 플레이':'한 기기로 둘이';
- if(bot)$('.invite').hidden=true
+ if(bot)$('.invite').hidden=true;
+ if(bot&&measured.includes(g))$('.stage em').textContent+=' · 목표 '+targetFor(g)+({1:'km',12:'%',13:'ms'}[g]||'점')
 }
 function soloInfo(i){
  return measured.includes(i)?'내 기록으로 AI 목표에 도전해요.':'AI와 진행하는 별도 연습 경기예요. 전체 참여 기록에는 영향을 주지 않아요.'

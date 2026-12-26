@@ -544,6 +544,7 @@ async function connect(id, match = false,token) {
   play();
 }
 async function play() {
+  if(room)await api(room,"p"+me,[nicks[me],uid()]);
   beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
@@ -978,6 +979,7 @@ async function solo() {
           : ["🔴 레드", "🔵 블루"],
       t = await choose(title("오늘의 진영 선택"), teams),
       v = await tap(teams[t]);
+    if(bot)return end(teams[t]+" +"+v);
     let rows = values(await all(d, [t, v], uid())),
       scores = teams.map((s, i) =>
         sum(rows.filter((x) => x[0] == i).map((x) => x[1])),

@@ -2,7 +2,7 @@
 const Arena=(()=>{
 const join=(arr,fn)=>arr.map(fn).join(''),pickOne=a=>a[Math.floor(Math.random()*a.length)],sum=a=>a.reduce((v,x)=>v+x,0),seq=n=>Array.from({length:n},(_,i)=>i);
 const titles=['포인트오목','벽바둑','컬러링크','십이장기','힛스테이','흑과백','한붓길'];
-const colors=['#60ead5','#ff9870','#b39bff','#ffce79','#70e4aa','#60efd3','#94cbff'];
+const colors=['#60ead5','#74f5bc','#72e6ed','#a0f3ce','#70e4aa','#a3f8ea','#63dfc9'];
 const rules=[
 '선택한 세 점에 각각 1P 이상을 걸어 다섯 돌을 이으세요.',
 '내 주황 말을 상하좌우 두 칸 안에서 옮겨요. 제자리도 가능해요. 이동 후 이웃 칸을 누르면 사이에 벽이 생겨요. 두 말의 길이 끊기면 각자 갈 수 있는 땅을 비교해요. 별이 있는 땅은 2점!',
@@ -130,10 +130,10 @@ if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=fals
 act=v=>{if(v==='undo'&&history.length){paths=JSON.parse(history.pop());active=k===6?0:-1;mark=''}
 if(v==='hint'){paths=k===6?[[path[0]]]:sets.map(()=>[]);history=[];active=0;mark='첫 길을 표시했어요';paths[0]=(k===6?path:sets[0]).slice(0,k===6?4:sets[0].length)}
 if(v==='clear')reset();if(v==='next'){level++;started=Date.now();matchKey=uid();ranked=false;make()}if(typeof v==='number')move(v,true)};
-function track(e,start){if(done||busy)return;let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tiles button');if(!el||!box.contains(el))return;let i=+el.dataset.act;if(!start&&paths[active]?.at(-1)===i)return;move(i,start);draw()}
+function track(e,start){if(done||busy)return;let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tiles button');if(!el||!box.contains(el))return;let i=+el.dataset.act;if(!start&&paths[active]?.at(-1)===i)return;if(start||i!==paths[active]?.at(-1))impact('pick',0,i%3);move(i,start);draw()}
 box.onpointerdown=e=>{if(!busy&&!done&&e.target.closest('.tiles button')){drag=true;box.setPointerCapture(e.pointerId);track(e,true)}};
 box.onpointermove=e=>{if(drag)track(e,false)};box.onpointerup=box.onpointercancel=()=>drag=false;
-const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#60efd3','#80baff'];
+const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#f88053','#80baff'];
 render=()=>line('STAGE '+level,bot?'AI '+(tier(3,1.65,.85)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
 let j=paths.findIndex(p=>p.includes(i)),t=k===2?ends(i):clues.indexOf(i),p=paths[j]||[],idx=p.indexOf(i),col=ink[k===6?0:j<0?t:j];
 let dirs=j<0?'':join([p[idx-1],p[idx+1]].filter(v=>v!==undefined),v=>'<i class="d'+(v===i-1?'l':v===i+1?'r':v<i?'u':'b')+'"></i>');

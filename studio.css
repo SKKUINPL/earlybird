@@ -14,7 +14,7 @@
 .orb{display:inline-block;width:20px;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 5px #0008,inset 0 0 0 1px #ffffff2b;vertical-align:middle}
 .s1{background:radial-gradient(circle at 32% 22%,#656d7f,#242635 36%,#080914 70%,#363d53)}
 .s2{background:radial-gradient(circle at 33% 21%,white,#f5f7ff 40%,#a6adc7 85%,white)}
-.pboard{display:grid;position:relative;isolation:isolate;aspect-ratio:1;margin-top:12px;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:radial-gradient(ellipse at 45% 33%,#302033,#111423 66%,#0b0d16);box-shadow:0 0 0 1px #8587ab66,0 -1px 0 #60efd3,0 1px 0 #639cff;border-radius:9px;container-type:inline-size}
+.pboard{display:grid;position:relative;isolation:isolate;aspect-ratio:1;margin-top:12px;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:radial-gradient(ellipse at 45% 33%,#183b40,#0e1c26 66%,#09131c);box-shadow:0 0 0 1px #8587ab66,0 -1px 0 #60efd3,0 1px 0 #639cff;border-radius:9px;container-type:inline-size}
 .pboard:before{content:'';position:absolute;inset:3.33333%;background:linear-gradient(#9497af77 1px,transparent 1px),linear-gradient(90deg,#9497af77 1px,transparent 1px);background-size:calc(100% / 14) calc(100% / 14);box-shadow:1px 1px #9497af77;z-index:-1}
 .point .pboard button,.point .pboard button:hover{padding:0;border:0;background:none;font-size:2.65cqw;min-width:0;min-height:0;height:100%;width:100%;opacity:1;border-radius:50%;position:relative;touch-action:manipulation}
 .point .pboard button:not(:disabled):hover{background:#60efd328}

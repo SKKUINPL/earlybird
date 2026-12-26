@@ -20,7 +20,10 @@ function opponent(mine){
  case 31:{let v=ammo?(Math.random()<tier(.25,.49,.64)?0:pick([1,2])):pick([1,2,2]);ammo+=v-1;return v}
  case 33:return j&&guesses.length&&difficulty?pick(guesses):String(100+rnd(900));
  case 34:{if(!j)return sampleCells(25,3);let x=rnd(5);return A(5).map(y=>y*5+(x=Math.max(0,Math.min(4,x+rnd(3)-1))))}
- case 35:return A(10).map(()=>[rnd(2),rnd(2)]);
+ case 35:return A(10).map(i=>{
+   const history=mine.slice(0,i),likely=history.length?+(sum(history.map(x=>x[0]))>history.length/2):rnd(2);
+   return [rnd(2),Math.random()<tier(.05,.4,.87)?likely:rnd(2)]
+  });
  case 37:return fluctuate(510,325,220);
  case 38:return fluctuate(16,29,44);
  case 39:return fluctuate(680,305,108,.65);
@@ -44,7 +47,7 @@ function cpuCard(hands){
 }
 function cpuMove(p,walls,h,hunt){
  let opts=A(49).filter(x=>!walls.includes(x)&&dist(x,p[1],7)<=1);
- if(Math.random()<tier(.2,.55,.82))opts.sort((a,b)=>(hunt&&h===0?-1:1)*(dist(a,p[0],7)-dist(b,p[0],7)));
+ if(Math.random()<tier(.2,.55,.82))opts.sort((a,b)=>(!hunt||h===1?1:-1)*(dist(a,p[0],7)-dist(b,p[0],7)));
  else opts=[pick(opts)];
  return [opts[0],false,-1]
 }

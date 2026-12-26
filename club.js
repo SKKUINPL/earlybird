@@ -46,14 +46,14 @@ function showResult(box,t){
  d.innerHTML='<small>한판각　/　'+names[g]+'</small><h2></h2><button class="hot">한 판 더</button><button>결과 이미지 저장</button><button>친구 초대</button><button>기록 보기</button><button>게임 목록</button>';
  d.querySelector('h2').textContent=t;
  if(room)d.querySelector('button').textContent='친구와 재대결';
- const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>$('.invite').scrollIntoView({block:'center'}),()=>{},()=>home()];
+ const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>{$('.invite').hidden=false;$('.invite').scrollIntoView({block:'center'})},()=>{},()=>home()];
  d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)d.close();actions[i]()});
  rating(d);box.parentElement.append(d);d.onclose=()=>d.remove();d.showModal()
 }
 function complete(box,t,modal=false){
  guard();impact('end',.12);box.classList.add('cool');
  const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
- if(room){$('.invite').remove();installInvite(g,'')}
+ if(room){$('.invite').remove();installInvite(g,'')}else if(bot&&g>=25&&$('.invite')&&!$('.invite .host')){$('.invite').remove();installInvite(g,'');$('.invite').hidden=true}
  if(challenge){
   const share=$('.invite .sendRecord');
   if(share){share.hidden=false;share.textContent='내 기록 비교하기';share.onclick=()=>{share.hidden=true;reportScore(label)}}
