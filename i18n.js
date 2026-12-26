@@ -2,6 +2,13 @@
 const localeKey='hp-language';
 let lang=localStorage.getItem(localeKey)==='en'?'en':'ko';
 const phrases=`
+초대 코드 입력|Enter invite code
+초대 코드 준비 중…|Creating invite code…
+친구에게 초대 코드나 링크를 보내세요|Share your code or invite link
+두 사람 모두 새로고침한 뒤 새 방에서 시작해 주세요|Both players should refresh and start a new room
+재연결 중|Reconnecting
+판정 중|Resolving
+자동 베팅|Auto bid
 · 선공|· First
 · 후공|· Second
 한판각 종합 랭킹|Overall Leaderboard
@@ -312,7 +319,7 @@ AI 승리|AI wins
 점마다 최소 1P · 남은 점수의 절반을 이월해요. 소수점은 버려요|At least 1P per point · Carry half of unused points, rounded down
 잠시 후 다음 라운드가 시작돼요|The next round starts shortly
 비공개|Hidden
-선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요|Alternate choosing points. The higher bid wins each point; ties go to the second player for that round. Start with 10P plus carryover. Choices lock automatically after 90 seconds. Connect at least five stones to win; simultaneous lines result in a draw
+선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 남은 선택이나 베팅을 무작위로 정해요. 위에서 아래로, 같은 줄은 왼쪽부터 번호가 붙어요. 정확히 다섯 돌을 이으면 승리해요. 6목 이상은 무효예요. 동시에 완성하면 무승부예요|Alternate choosing points. The higher bid wins each point; ties go to the second player for that round. Start with 10P plus carryover. Missing moves and bids are randomized after 90 seconds. Points are numbered top to bottom, then left to right. Only exactly five stones win. Longer lines do not count. Simultaneous lines result in a draw
 기권했어요|You forfeited
 기권|Resign
 동시 오목|Simultaneous five-in-a-row

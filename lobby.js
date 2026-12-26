@@ -50,7 +50,7 @@ function lobby(i,join){
    opts.querySelector('#cpu').onclick=()=>{bot=true;play()};
    if(opts.querySelector('.practice'))opts.querySelector('.practice').onclick=()=>{bot=false;play()}
   }else{
-   opts.innerHTML=single?'<p>친구에게 아래 링크를 보내고 각자 게임을 마친 뒤 결과를 비교하세요.</p><button id="soloStart" class="launch">게임 시작</button>':`<input id="nick" maxlength="12" ${profileName()?'readonly':''} placeholder="닉네임 (선택)" value="${esc(profileName()||get('nick',''))}">${join?'<button class="launch" id="enter">초대 방 입장</button>':'<p>초대 방을 먼저 열고 친구에게 링크를 보내세요.</p><button class="launch" id="hostNow">초대 방 열기</button>'+(i<58?'<div class="others"><button id="pair">한 기기로 둘이</button><button id="randomPair">랜덤 매칭</button></div>':'')}`;
+   opts.innerHTML=single?'<p>친구에게 아래 링크를 보내고 각자 게임을 마친 뒤 결과를 비교하세요.</p><button id="soloStart" class="launch">게임 시작</button>':`<input id="nick" maxlength="12" ${profileName()?'readonly':''} placeholder="닉네임 (선택)" value="${esc(profileName()||get('nick',''))}">${join?'<button class="launch" id="enter">초대 방 입장</button>':'<p>친구에게 초대 코드나 링크를 보내세요.</p><button class="launch" id="hostNow">초대 방 열기</button><button class="joinByCode" onclick="enterCode()">초대 코드 입력</button>'+(i<58?'<div class="others"><button id="pair">한 기기로 둘이</button><button id="randomPair">랜덤 매칭</button></div>':'')}`;
    if(single)$('#soloStart').onclick=()=>play();
    else if(join)$('#enter').onclick=()=>connect(join);
    else{

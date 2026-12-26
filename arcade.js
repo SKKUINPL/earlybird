@@ -94,7 +94,7 @@ const art = [
 names.push(...Arena.titles);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const catalogTabs=[{id:0,label:cats[0]},{id:1,label:cats[1]},{id:2,label:"1대1"},{id:5,label:cats[5]}];
-const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,18,19,20,21,23,24]);
+const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,18,19,20,21,22,23,24]);
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   order = [58,59,60,61,62,63,64,...A(11).map(i=>77+i),
     13,
@@ -283,7 +283,7 @@ function catalog() {
           "</button>",
       )
       .join("") +
-    '</div><div class="heading"><h2>' +
+    '<button class="joinByCode" onclick="enterCode()">초대 코드 입력</button></div><div class="heading"><h2>' +
     (q
       ? "검색 결과"
       : nav
@@ -497,18 +497,62 @@ async function copy(x, b) {
     prompt("복사할 내용", x);
   }
 }
+let pointKey='',pointProof='';
+async function registerPointSeat(){
+ pointKey=uid();
+ pointProof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pointKey))),v=>v.toString(16).padStart(2,'0')).join('');
+}
+async function offerCode(target,matchId,game){
+ if(!target)return;
+ const en=lang==='en';
+ target.disabled=true;
+ try{
+  const data=await memberRequest('table',{action:'create',room:matchId,game});
+  if(!target.isConnected)return;
+  target.innerHTML='<small>'+(en?'Invite code · 10 min':'초대 코드 · 10분 유효')+'</small><b data-no-localize>'+data.code+'</b><small>'+(en?'Tap to copy':'눌러서 복사')+'</small>';
+  target.onclick=()=>copy(data.code,target.lastElementChild)
+ }catch{
+  target.textContent=en?'Retry invite code':'초대 코드 다시 받기';
+  target.onclick=()=>offerCode(target,matchId,game)
+ }finally{target.disabled=false}
+}
+function enterCode(){
+ if(!ticket()||sessionStorage.getItem('hp-needs-nick'))return account();
+ const d=document.createElement('dialog'),en=lang==='en';
+ d.className='report codeDialog';
+ d.setAttribute('data-no-localize','');
+ d.innerHTML='<h2>'+(en?'Join with a code':'초대 코드로 입장')+'</h2><form><input aria-label="'+(en?'Invite code':'초대 코드')+'" placeholder="AB23" maxlength="4" autocapitalize="characters" autocomplete="off" required pattern="[A-Za-z2-9]{4}"><output role="status"></output><button class="hot">'+(en?'Join':'입장하기')+'</button></form><button>'+(en?'Cancel':'취소')+'</button>';
+ document.body.append(d);d.onclose=()=>d.remove();d.lastElementChild.onclick=()=>d.close();d.showModal();
+ const input=d.querySelector('input'),output=d.querySelector('output'),submit=d.querySelector('.hot');
+ input.oninput=()=>input.value=input.value.toUpperCase().replace(/[^A-Z2-9]/g,'');
+ d.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;
+  try{
+   const data=await memberRequest('table',{action:'join',code:input.value});
+   if(!d.open)return;
+   if(data.expired){d.close();account();return}
+   if(data.limited){output.textContent=en?'Try again in a minute.':'1분 뒤 다시 시도해 주세요.';return}
+   if(!order.includes(data.game)||!data.room){output.textContent=en?'Invalid, expired or full room.':'코드가 틀렸거나 만료 또는 입장 완료된 방이에요.';return}
+   d.close();openGame(data.game,data.room);connect(data.room)
+  }catch{output.textContent=en?'Please try again.':'연결을 확인하고 다시 시도해 주세요.'}
+  finally{submit.disabled=false}
+ }
+}
 async function connect(id, match = false,token) {
   if(g<25)return;
-  gen++; leaveLobby();bot=false;
+  const generation=++gen;
+  const name = profileName() || $("#nick")?.value.trim() || get("nick", "");
+  leaveLobby();bot=false;
   if(g>=58){panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}))}
   $(".invite button:first-child")?.remove();
   $(".invite output").textContent=match?"상대를 찾고 있어요.":id?"친구의 입장을 기다려요.":"친구에게 아래 링크를 보내세요.";
   if(match)$(".invite").hidden=true;
-  let name = profileName() || $("#nick")?.value.trim() || get("nick", "");
+
   save("nick", name);
   me = id ? 1 : 0;
   room = id || token || uid();
   show(txt("방을 준비하고 있어요…"));
+  if(g===58){await registerPointSeat();if(generation!==gen)return}
   if (match) {
     show(title("상대 찾는 중…") + txt("같은 게임에 참가한 상대를 기다려요."));
     while (true) {
@@ -528,18 +572,19 @@ async function connect(id, match = false,token) {
   if (!me && !match) {
     show(
       title("친구를 초대하세요") +
-        '<canvas id="qr"></canvas><input readonly value="' +
+        '<button class="roomCode" disabled>초대 코드 준비 중…</button><canvas id="qr"></canvas><input readonly value="' +
         esc(url) +
         '">' +
         btn(I("Copy") + " 초대 링크 복사", "primary") +
         txt("상대가 들어오면 바로 시작해요."),
     );
-    $(".panel button").onclick = (e) => copy(url, e.currentTarget);
+    $(".panel button.primary").onclick = (e) => copy(url, e.currentTarget);
     if (window.QR) QR.toCanvas($("#qr"), url, { width: 175 });
     else $("#qr").remove();
   }
-  let seat = uid(),
-    rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat]);
+  const seat=g===58?pointProof:uid();
+  let rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat, g===58?"om3":"v1"]);
+  if(!me&&!match)offerCode($(".roomCode"),room,g);
   if (me && rows.find((r) => r[0] == "p1")?.[1]?.[1] !== seat) {
     show(title("이미 두 명이 입장한 방이에요."));
     return;
@@ -548,11 +593,14 @@ async function connect(id, match = false,token) {
     await wait(1100);
     rows = await api(room);
   }
+  if(g===58&&rows.some(([k,v])=>/^p[01]$/.test(k)&&v[2]!=="om3")){
+    show(txt("두 사람 모두 새로고침한 뒤 새 방에서 시작해 주세요."));return
+  }
   nicks = [0, 1].map((i) => esc(rows.find((a) => a[0] == "p" + i)[1][0]));
   play();
 }
 async function play() {
-  if(room)await api(room,"p"+me,[nicks[me],uid()]);
+  if(room)await api(room,"p"+me,g===58?[nicks[me],pointProof,"om3"]:[nicks[me],uid()]);
   beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
@@ -1373,15 +1421,6 @@ async function solo() {
       while (k--) {r = await all("", 1, uid());climbed++}
     }
     return end(r.length + "층 도착","내가 올라간 층 "+climbed,climbed);
-  }
-  if (g == 22) {
-    let r = await all(),
-      p = await draw(
-        (r.length ? sketch(last(r)[1]) : "") + txt("아래에 이어 그려주세요."),
-      );
-    await all("", p, uid());
-    await next((r.length ? sketch(last(r)[1]) : "") + sketch(p));
-    return end("그림을 이었어요!");
   }
   if (g == 23) {
     let r = await all(),

@@ -103,3 +103,13 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 .panel .recallKeys button{padding:0;margin:0;height:clamp(42px,7vh,58px);font-size:20px;touch-action:manipulation}
 .panel .recallKeys button:last-child{background:#5af5cd;color:#082226;font-size:16px}
 .panel .recallKeys button:disabled{opacity:.42}
+
+.filters .joinByCode,.lobby .joinByCode{border:1px solid #55e0c582;color:#75f2d7;background:#11332f}
+.filters .joinByCode{margin-left:auto}
+.lobby .joinByCode{width:100%;margin-top:8px}
+.panel button.roomCode{display:grid;gap:3px;justify-items:center;max-width:100%;width:275px;margin:12px auto;background:#0b2629;color:#88fadd;border:1px solid #4ce5cd66;padding:10px;border-radius:14px}
+.panel .roomCode b{font:800 32px/1.15 monospace;letter-spacing:6px;color:white}
+.roomCode small{font-size:12px}
+.codeDialog form{display:grid;gap:10px}
+.codeDialog form input{box-sizing:border-box;min-width:0;width:100%;text-align:center;letter-spacing:7px;font:700 28px monospace;background:#071a24;color:#94ffe5;border-radius:10px;padding:12px;border:1px solid #62dcca}
+.codeDialog output{font-size:14px;color:#ffbc91}

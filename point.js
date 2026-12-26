@@ -47,36 +47,87 @@ function PointMatch(box){
   if(!choices.length)return finish('무승부');
   owner=(r-1)%2;pts=[];
   if(owner===self)transition('pick');
-  else if(online){transition('wait');receive('p',v=>Array.isArray(v)&&v.length===3&&new Set(v).size===3&&choices.some(a=>v.every(i=>a.includes(i))),v=>{pts=v;bet()})}
   else transition('think',1.6);
  }
- async function receive(key,valid,then,value){
-  const k='om'+r+key,slot=key==='p'?k:k+peer;
-  let rows=await api(room,value?k+self:undefined,value,false);
-  while(box.isConnected){
-   const entry=rows.find(x=>x[0]===slot);
-   if(entry){if(!valid(entry[1]))return finish('상대 입력 오류');then(entry[1]);return}
-   await wait(750);rows=await api(room)
-  }
+ const matchRoom=room,matchGen=gen;
+ let pending=null,inFlight=false,pollTimer,version='',failures=0;
+ const live=()=>box.isConnected&&gen===matchGen&&!result;
+ function schedule(delay){
+  clearTimeout(pollTimer);
+  if(live())pollTimer=setTimeout(poll,delay)
  }
- async function confirm(){
-  if(online){transition('wait');await api(room,'om'+r+'p',pts);if(!box.isConnected)return}
+ function sendMove(action,value){
+  pending={action,value:[...value],round:r};phase='wait';draw();schedule(0)
+ }
+ async function poll(){
+  if(!live()||inFlight)return;
+  const job=pending;
+  inFlight=true;
+  try{
+   const state=await memberRequest('table',{room:matchRoom,seat:self,key:pointKey,action:'poll',value:[],...job});
+   if(!live())return;
+   failures=0;
+   if(state.upgrade){clearInterval(clock);result='version';box.innerHTML=txt('두 사람 모두 새로고침한 뒤 새 방에서 시작해 주세요.');return}
+   if(state.waiting){schedule(1000);return}
+   if(pending!==job){schedule(0);return}
+   pending=null;
+   applyState(state);
+   schedule(Math.max(100,Math.min(950,state.ms+20)))
+  }catch{
+   if(!live())return;
+   failures++;
+   schedule(1100)
+  }finally{inFlight=false}
+ }
+ function applyState(s){
+  until=Date.now()+s.ms;
+  const stamp=s.r+'-'+s.phase+'-'+s.mine.length;
+  if(version===stamp&&!pending&&phase!=='wait')return;
+  if(version===stamp&&phase==='wait'&&(s.phase==='pick'&&owner!==self||s.phase==='bet'&&s.mine.length))return;
+  version=stamp;
+  r=s.r;owner=(r-1)%2;pts=s.pts;bank[self]=s.bank;win=s.win;
+  while(hist.length<s.hist.length){
+   const h=s.hist[hist.length],n=hist.length+1;
+   h.pts.forEach((i,j)=>board[i]=h.marks[j]);
+   hist.unshift({...h,bid:h.bets[self],other:h.bets[peer],owner:(n-1)%2,add:s.bank-10,r:n});
+   h.marks.forEach((m,j)=>impact('stone',j*.155,m))
+  }
+  if(s.phase==='over')return finish(!win.length?'무승부':new Set(win.map(a=>board[a[0]])).size>1?'동시 오목 · 무승부':board[win[0][0]]===self+1?'승리했어요!':'패배했어요');
+  phase=s.phase;
+  if(phase==='pick'){
+   choices=triples.filter(a=>a.every(i=>!board[i]));
+   if(owner!==self)phase='wait'
+  }
+  if(phase==='bet'){
+   if(s.mine.length){bid=s.mine;phase='wait'}
+   else bid=pts.map(()=>Math.floor(bank[self]/3))
+  }
+  draw()
+ }
+ function confirm(){
+  pts.sort((a,b)=>a-b);
+  if(online)return sendMove('pick',pts);
   bet()
  }
  function bet(){
-  bid=pts.map(()=>Math.floor(bank[self]/3));if(!online)robot();transition('bet')
+  pts.sort((a,b)=>a-b);
+  bid=pts.map(()=>Math.floor(bank[self]/3));robot();transition('bet')
  }
  function submit(){
   if(left()<0||bid.some(x=>!Number.isInteger(x)||x<1))return;
-  if(!online)return reveal();
-  transition('wait');
-  receive('b',v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isInteger(x)&&x>=1)&&sum(v)<=bank[peer],v=>{other=v;reveal()},bid)
+  if(online)return sendMove('bet',bid);
+  reveal()
+ }
+ function exactFive(a){
+  const d=a[1]-a[0],c=board[a[0]];
+  const extendsLine=(i,j)=>Math.abs(i%15-j%15)<=1&&board[j]===c;
+  return c&&a.every(i=>board[i]===c)&&!extendsLine(a[0],a[0]-d)&&!extendsLine(a[4],a[4]+d)
  }
  function reveal(){
   const marks=pts.map((i,j)=>board[i]=1+(bid[j]===other[j]?1-owner:bid[j]>other[j]?self:peer));
   const add=carry(left());bank[self]=10+add;bank[peer]=10+carry(bank[peer]-sum(other));
   hist.unshift({pts,marks,bid,other,owner,add,r});
-  win=lines.filter(a=>board[a[0]]&&a.every(i=>board[i]===board[a[0]]));
+  win=lines.filter(exactFive);
   marks.forEach((m,j)=>impact("stone",j*.155,m));
   if(win.length)return finish(new Set(win.map(a=>board[a[0]])).size>1?'동시 오목 · 무승부':board[win[0][0]]===self+1?'승리했어요!':'패배했어요');
   transition('result',3)
@@ -93,12 +144,12 @@ function PointMatch(box){
   if(pausedAt){until+=Date.now()-pausedAt;pausedAt=0}
   let ms=until-Date.now(),sec=Math.max(0,Math.ceil(ms/1000));
   const el=box.querySelector('.timer');
-  el.textContent=phase==='wait'?'대기 중':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  el.textContent=failures?'재연결 중':online&&ms<=0?'판정 중':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   box.querySelector('.meter i').style.width=Math.max(0,ms/(phase==='think'?16:phase==='result'?30:900))+'%';
-  if(ms>0||phase==='wait')return;
+  if(online||ms>0||phase==='wait')return;
   if(phase==='result'){r++;start()}
-  else if(phase==='bet')submit();
-  else if(phase==='pick'){pts=choices.find(a=>pts.every(i=>a.includes(i)));confirm()}
+  else if(phase==='bet'){bid=[1,1,1];while(left()>0)bid[rnd(3)]++;submit()}
+  else if(phase==='pick'){const options=choices.filter(a=>pts.every(i=>a.includes(i)));pts=[...options[rnd(options.length)]];confirm()}
   else if(phase==='think'){
    const w=board.map((x,i)=>x?0:weight(i));
    pts=choices.map(a=>[a,sum(a.map(i=>w[i]))+Math.random()*tier(140,15,3)]).sort((a,b)=>b[1]-a[1])[0][0];bet()
@@ -118,9 +169,9 @@ function PointMatch(box){
   <div class="pboard">${board.map((x,i)=>{let j=pts.indexOf(i);return `<button aria-label="${i%15+1}열 ${1+Math.floor(i/15)}행" data-p="${i}" class="${j>=0&&!x?'sel':valid.has(i)&&pts.length?'hint':[48,56,112,168,176].includes(i)?'star':''}" ${valid.has(i)?'':'disabled'}>${x?orb(x):j>=0?phase==='pick'?'✓':j+1:''}</button>`}).join('')}
   <svg viewBox="0 0 150 150">${win.map(a=>`<line x1="${a[0]%15*10+5}" y1="${Math.floor(a[0]/15)*10+5}" x2="${a[4]%15*10+5}" y2="${Math.floor(a[4]/15)*10+5}"/>`).join('')}</svg></div></div>
   <div class="rail"><div>${control}</div>
-  ${h?`<div><div class="spread">R${h.r} 결과 <b>이월 +${h.add}P</b></div><div class="marks">${h.pts.map((i,j)=>`<span>${j+1}번${orb(h.marks[j])}${h.bid[j]}P</span>`).join('')}</div></div>`:''}
+  ${h?`<div><div class="spread">R${h.r} 결과${h.auto?.[self]?' · 자동 베팅':''} <b>이월 +${h.add}P</b></div><div class="marks">${h.pts.map((i,j)=>`<span>${j+1}번${orb(h.marks[j])}${h.bid[j]}P</span>`).join('')}</div></div>`:''}
   <div class="log">라운드 기록 · 내 베팅${result?' / 상대 베팅':''}${hist.map(a=>`<div class="spread">R${a.r} ${a.owner===self?'나':enemy}<span>${a.marks.map(orb).join('')}</span>${a.bid.join('·')}${result?' / '+a.other.join('·'):''}</div>`).join('')}</div>
-  <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 자동 확정돼요. 다섯 돌 이상을 이으면 승리해요. 동시에 완성하면 무승부예요.</details>
+  <details><summary>게임 방법</summary>선택권은 번갈아 가져요. 각 점은 높은 베팅이 가져가며 동점은 그 라운드의 후공이 가져가요. 매번 기본 10P에 이월분을 더해요. 90초가 지나면 남은 선택이나 베팅을 무작위로 정해요. 위에서 아래로, 같은 줄은 왼쪽부터 번호가 붙어요. 정확히 다섯 돌을 이으면 승리해요. 6목 이상은 무효예요. 동시에 완성하면 무승부예요.</details>
   ${!result&&!online?btn('quit','기권'):''}</div>`;
   if(h&&(phase==='result'||phase==='over'&&win.length)){
    h.pts.forEach((i,j)=>{
@@ -138,10 +189,11 @@ function PointMatch(box){
   else impact('tap');
   if(v==='show')return showResult(box,result+' · '+r+'라운드');
   if(v==='quit')return finish('기권했어요');
+  if(online&&Date.now()>=until)return;
   if(phase==='pick'){
    if(v==='clear')pts=[];
    else if(v==='ok'&&pts.length===3)return confirm();
-   else if(!isNaN(+v))pts=pts.includes(+v)?pts.filter(i=>i!==+v):[...pts,+v]
+   else if(!isNaN(+v))pts=pts.includes(+v)?pts.filter(i=>i!==+v):[...pts,+v].sort((a,b)=>a-b)
   }else if(phase==='bet'){
    if(v==='send')return submit();
    if(v==='min')bid=[1,1,1];
@@ -153,5 +205,6 @@ function PointMatch(box){
   draw();tick();
   if(picking)box.querySelector('[data-p="'+v+'"]')?.classList.add('picked')
  };
- clock=setInterval(tick,150);start()
+ if(online){phase='wait';until=Date.now();draw();poll()}else start();
+ clock=setInterval(tick,150)
 }
