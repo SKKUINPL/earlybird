@@ -5,3 +5,28 @@
 .account .nickform{display:grid;text-align:left;margin:18px 0;gap:8px}.nickform label{font-size:14px;font-weight:700}.nickform input{width:100%;box-sizing:border-box;border:1px solid #77efce48;border-radius:10px;padding:12px 14px;background:#0b1a22;color:#f5f9fb;font:inherit;outline:none}.nickform input:focus{border-color:#60efd3}.nickform small{font-size:12px;color:#a5bfc6}.account .nickform .saveNick{background:#60efd3;color:#0b2926;padding:12px;border-radius:12px;width:100%}.account:has(.nickform) .talk{background:#ffffff13;color:#eff6f7}.account:has(.nickform) .brand{margin-bottom:8px}
 @media(max-width:1000px){.homeLayout{grid-template-columns:minmax(0,1fr) 260px;gap:14px}.overall{padding:13px}.homeMain .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media(max-width:760px){.homeLayout{display:flex;flex-direction:column;gap:18px;padding-top:13px}.homeMain,#rankSide{width:100%}.homeMain{display:contents}#hero{order:0;width:100%}#rankSide{order:1}#catalog{order:2;width:100%}.homeMain .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.overall{padding:15px}.overallrows{max-height:260px;overflow:auto}.rankAd .adspace{min-height:70px}}
+
+/* Keep ranking typography independent of the global card metadata styles. */
+.overall small,.rankAd small{margin:0;display:block;line-height:1.4}
+.rankhead{align-items:center}
+.rankemblem{flex:0 0 42px}
+.rankhead>div{min-width:0}
+.myrank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.myrank>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.myrank>div>small{font-size:12px;color:#a9c3c7;white-space:nowrap}
+.myrank>div>.grade{font-size:15px;line-height:1.3;gap:5px}
+.myrank>strong{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:4px;white-space:nowrap;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.myrank>strong>small{display:inline;margin:0;font-size:12px;color:#60efd3;font-weight:700;letter-spacing:0}
+.myrank>span,.myrank>p,.myrank>button{grid-column:1/-1;width:auto;min-width:0}
+.myrank>span{padding-top:9px;border-top:1px solid #60efd31a;line-height:1.4;overflow-wrap:anywhere}
+.overallrow>div{align-content:center}
+.overallrow small{margin:0;line-height:1.35}
+.overallrow .points{gap:3px}
+.overallrow .points strong,.grade{white-space:nowrap}
+.rankempty{display:grid;justify-items:center;gap:6px;text-align:center;min-width:0}
+.rankempty p{margin:0;text-align:center;line-height:1.5}
+.rankempty small{margin:0;text-align:center}
+.gradeGuide{align-items:center;column-gap:10px;row-gap:7px}
+.gradeGuide>small{text-align:right;white-space:nowrap}
+.rankAd small{margin:0 0 6px}
+@media(max-width:350px){.myrank{gap:8px}.myrank>strong{font-size:22px}.myrank>div>.grade{font-size:14px}}
