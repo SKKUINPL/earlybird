@@ -8,6 +8,7 @@ const phrases=`
 종합 랭킹|Overall leaderboard
 전체|All
 싱글|Solo
+1대1|1v1
 심리 1대1|Mind Games
 피지컬 1대1|Reflex Games
 두뇌 1대1|Brain Games
@@ -528,7 +529,7 @@ const more=`
 원 중심 찍기|Mark the circle center
 선의 중점 찍기|Mark the midpoint
 지점 찍기|Mark the point
-오른쪽 선부터 반시계 방향으로 재세요|Measure counterclockwise from the right line
+왼쪽 선부터 시계 방향으로 재세요|Measure clockwise from the left line
 오차가 적을수록 고득점|Smaller error earns more points
 지우기|Erase
 아직 비교할 응답이 없어요|No responses to compare yet

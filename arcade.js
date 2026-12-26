@@ -93,6 +93,8 @@ const art = [
 ];
 names.push(...Arena.titles);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
+const catalogTabs=[{id:0,label:cats[0]},{id:1,label:cats[1]},{id:2,label:"1대1"},{id:5,label:cats[5]}];
+const retiredGames=new Set([9,21]);
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   order = [58,59,60,61,62,63,64,
     13,
@@ -106,7 +108,7 @@ const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
     3,
     49,
     ...A(58).filter((i) => ![13, 25, 38, 26, 53, 20, 37, 2, 3, 49].includes(i)),
-  ];
+  ].filter(i=>!retiredGames.has(i));
 let nav = 0,
   filter = 0,
   sort = get("catalogSort", 0),
@@ -253,7 +255,7 @@ function fav(i) {
 function catalog() {
   let ids = [order, favs, recent][nav].filter(
     (i) =>
-      order.includes(i) && (!filter || cat(i) == filter) &&
+      order.includes(i) && (!filter || (filter===2 ? cat(i)>=2 && cat(i)<=4 : cat(i)===filter)) &&
       (names[i]+" "+tr(names[i],"en"))
         .replaceAll(" ", "")
         .toLowerCase()
@@ -266,9 +268,9 @@ function catalog() {
   else ids.sort((a,b)=>Number(viewMap[b]||0)-Number(viewMap[a]||0)||order.indexOf(a)-order.indexOf(b));
   $("#catalog").innerHTML =
     '<div class="filters">' +
-    cats
+    catalogTabs
       .map(
-        (v, i) =>
+        ({label:v,id:i}) =>
           '<button onclick="filter=' +
           i +
           ';catalog()" class="' +
@@ -285,7 +287,7 @@ function catalog() {
       : nav
         ? ["", "즐겨찾기", "최근 플레이"][nav]
         : filter
-          ? cats[filter]
+          ? catalogTabs.find(tab=>tab.id===filter)?.label || "전체 게임"
           : "전체 게임") +
     " <b>" +
     ids.length +

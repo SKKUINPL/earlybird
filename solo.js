@@ -1,5 +1,5 @@
 // Single-player best records. Lower errors rank first; scores rank highest first.
-const soloMetrics={0:{unit:'개 적중',max:20},1:{unit:'km',low:true,max:20016},4:{unit:'점',max:400},5:{unit:'점',max:2610},6:{unit:'점',max:10000},10:{unit:'점',max:1500},11:{unit:'점',max:10000},12:{unit:'%',low:true,max:10000000,scale:100},13:{unit:'ms',low:true,max:30000},20:{unit:'회',max:1000000},21:{unit:'층',max:1000000}};
+const soloMetrics={0:{unit:'개 적중',max:20},1:{unit:'km',low:true,max:20016},4:{unit:'점',max:400},5:{unit:'점',max:2610},6:{unit:'점',max:10000},10:{unit:'점',max:1500},11:{unit:'점',max:10000},12:{unit:'%',low:true,max:10000000,scale:100},13:{unit:'ms',low:true,max:30000},20:{unit:'회',max:1000000}};
 const soloKey=i=>i===4?'soloPersonal_4_four':'soloPersonal_'+i;
 function formatSolo(i,v){
  const m=soloMetrics[i];if(!m||v==null||!Number.isFinite(+v))return '기록 없음';
@@ -47,13 +47,13 @@ function olympicLine(x,y,u,v,color,width=2){return '<line x1="'+x*100+'" y1="'+y
 function olympicSvg(content){return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="olympicArt" aria-hidden="true">'+content+'</svg>'}
 async function olympicTarget(type){
  const x=.32+Math.random()*.36,y=.32+Math.random()*.36,angle=25+rnd(125),r=.34;
- const target=type===2?[.5+r*Math.cos(angle*Math.PI/180),.5-r*Math.sin(angle*Math.PI/180)]:[x,y];
- let base=type===0?'<circle cx="'+100*x+'" cy="'+100*y+'" r="25" fill="none" stroke="#60efd3" stroke-width="2" vector-effect="non-scaling-stroke"/>':type===1?olympicLine(x-.25,y+.12,x+.25,y-.12,'#60efd3',3):olympicLine(.5,.5,.92,.5,'#e7f5f1',3)+'<circle cx="50" cy="50" r="1.1" fill="#e7f5f1"/>';
+ const target=type===2?[.5-r*Math.cos(angle*Math.PI/180),.5-r*Math.sin(angle*Math.PI/180)]:[x,y];
+ let base=type===0?'<circle cx="'+100*x+'" cy="'+100*y+'" r="25" fill="none" stroke="#60efd3" stroke-width="2" vector-effect="non-scaling-stroke"/>':type===1?olympicLine(x-.25,y+.12,x+.25,y-.12,'#60efd3',3):olympicLine(.5,.5,.08,.5,'#e7f5f1',3)+'<circle cx="50" cy="50" r="1.1" fill="#e7f5f1"/>';
  const name=['원 중심 찍기','선의 중점 찍기','각도 맞추기'][type];
- const [u,v]=(await point('<p class="trialLabel">종목 '+(type+1)+' / 4</p>'+title(name)+txt(type===2?angle+'° · 오른쪽 선부터 반시계 방향으로 재세요.':'오차가 적을수록 고득점!'),olympicSvg(base),1)).map(olympicClamp);
+ const [u,v]=(await point('<p class="trialLabel">종목 '+(type+1)+' / 4</p>'+title(name)+txt(type===2?angle+'° · 왼쪽 선부터 시계 방향으로 재세요.':'오차가 적을수록 고득점!'),olympicSvg(base),1)).map(olympicClamp);
  let error,score,detail,overlay='';
  if(type===2){
-  const guessed=(Math.atan2(.5-v,u-.5)*180/Math.PI+360)%360;
+  const guessed=(Math.atan2(.5-v,.5-u)*180/Math.PI+360)%360;
   error=Math.min(Math.abs(guessed-angle),360-Math.abs(guessed-angle));
   score=Math.max(0,100-Math.round(error));
   detail='내 답 '+guessed.toFixed(1)+'° · 정답 '+angle+'° · 오차 '+error.toFixed(1)+'°';
