@@ -80,7 +80,7 @@ const $ = (s) => document.querySelector(s),
   user = get("id", uid()),
   day = () => Math.floor((Date.now() + 32400000) / 86400000);
 save("id", user);
-const cats = ["전체", "싱글 게임", "심리 1대1", "피지컬 1대1", "두뇌 1대1"],
+const cats = ["전체", "싱글", "심리 1대1", "피지컬 1대1", "두뇌 1대1"],
   ci = ["LayoutGrid", "Gamepad2", "Swords", "Zap", "Brain"];
 const names =
   "대한민국 평균인 찾기|인간 GPS|취향 DNA|절대 누르지 마세요|눈대중 올림픽|인간의 욕심|지역 대항전|오늘의 소수파|가짜 인간 찾기|10초의 인생|기억력 경매|전국민 줄다리기|가격 감각 테스트|인간 시계|세상에서 가장 외로운 선택|모두의 생명체|인터넷 땅따먹기|인류 평균 얼굴|전 국민 운전대|50%를 피하라|돌멩이 키우기|100만 층 엘리베이터|끝없는 그림|인류의 마지막 한마디|대한민국 눈치게임|독이 든 와인|100원 전쟁|거짓말 탐지기|배신의 버튼|폭탄 돌리기|상대의 생각 읽기|마지막 한 발|욕심의 탑|금고 도둑|함정 설계자|너는 나를 얼마나 잘 알아?|배신의 계단|서부의 결투|클릭 줄다리기|인간 스톱워치|눈대중 대결|커서 술래잡기|흔들리는 다리|동체시력 대결|리듬 복사|선 넘지 마세요|반대로 하세요|기억력 폭탄|땅따먹기|미로 설계 대결|숫자 훔치기|단어 지뢰|그림 이어 그리기|보이지 않는 추격자|가짜 그림 찾기|기억력 도둑|시간 경매|제한된 시야".split(
@@ -91,10 +91,10 @@ const art = [
   18, 29, 23, 46, 28, 1, 3, 35, 25, 8, 5, 41, 44, 16, 20, 10, 58, 13, 2, 47, 52,
   49, 37, 59, 31, 40, 14, 38, 57, 9, 42, 43, 53, 4, 50, 56, 27, 55,
 ];
-names.push(...Arena.titles);
-cats.push("보드 · 퍼즐");ci.push("Puzzle"); cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
+names.push(...Arena.titles,...Strategy.titles);
+cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
-  order = [58,59,60,61,62,63,64,
+  order = [58,59,60,61,62,63,64,...A(Strategy.titles.length).map(i=>i+65),
     13,
     25,
     38,
@@ -185,6 +185,7 @@ function home(n = nav) {
   hero();
   catalog();
   rankingPanel();
+  refreshChampions();
   scrollTo(0, 0);
 }
 function search(v) {
@@ -252,7 +253,7 @@ function fav(i) {
 function catalog() {
   let ids = [order, favs, recent][nav].filter(
     (i) =>
-      (!filter || cat(i) == filter || filter===6&&i>=58) &&
+      (!filter || cat(i) == filter) &&
       names[i]
         .replaceAll(" ", "")
         .toLowerCase()
@@ -308,7 +309,7 @@ function catalog() {
           '">' +
           I(ci[cat(i)]) +
           (i>=58?([60,64].includes(i)?"퍼즐 · 시간 대결":"전략 · AI / 친구"):cats[cat(i)]) +
-          '</small></button><button aria-label="즐겨찾기" class="heart ' +
+          '</small>'+championLine(i)+'</button><button aria-label="즐겨찾기" class="heart ' +
           (favs.includes(i) ? "liked" : "") +
           '" onclick="fav(' +
           i +
@@ -550,7 +551,7 @@ async function play() {
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
     gen++;$(".invite").hidden=true;
-    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g===58?PointMatch(panel()):Arena.run(g-58,panel())
+    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g>=65?Strategy.run(g-65,panel()):g===58?PointMatch(panel()):Arena.run(g-58,panel())
   }
   if(room)$(".invite").hidden=true;
   gen++;

@@ -116,6 +116,7 @@ function installInvite(id,join){
 }
 const gallery=[];
 function poster(i){
+ if(i>=65)return Strategy.art[i-65];
  if(i>=58)return Arena.art[i-58];
  if(gallery[i])return gallery[i];
  const c=Arena.colors[(i+Math.floor(i/5))%7],ink='#131c36';

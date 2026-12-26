@@ -55,3 +55,22 @@ async function refreshOverall(){
   rows.innerHTML=v.rows.length?v.rows.map(r=>'<div class="overallrow"><b class="place p'+Number(r.placement)+'">'+Number(r.placement)+'</b><div><strong>'+esc(r.name)+'</strong><small>'+Number(r.games)+'개 게임 순위권</small></div><div class="points">'+rankBadge(r.score)+'<strong>'+Number(r.score).toLocaleString('ko-KR')+'P</strong></div></div>').join(''):'<div class="rankempty">'+I('Trophy')+'<p>아직 순위권 기록이 없어요.</p><small>첫 번째 챔피언이 되어 보세요!</small></div>'
  }catch{if(side.isConnected&&side._rankRequest===pending)rows.textContent='순위를 불러오지 못했어요.'}
 }
+
+let championMap=null,championBusy=false,championStamp=0,championError=false;
+function championLine(i){
+ const row=championMap?.[i];
+ return '<div class="championline" data-champion="'+i+'">'+(row?'<b>1위</b><span class="champAvatar" aria-hidden="true">'+esc(Array.from(row.name)[0]||'◆')+'</span><span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+Number(row.wins)+'승</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
+}
+async function refreshChampions(){
+ if(championBusy||Date.now()-championStamp<20000)return;
+ championBusy=true;
+ try{
+  const v=await memberRequest('ranks',{champions:true});
+  if(!Array.isArray(v.rows))throw Error();
+  championMap=Object.fromEntries(v.rows.map(r=>[Number(r.game),r]));championStamp=Date.now();championError=false;
+ }catch{championError=true}
+ finally{
+  championBusy=false;
+  document.querySelectorAll('[data-champion]').forEach(el=>{el.outerHTML=championLine(Number(el.dataset.champion))})
+ }
+}
