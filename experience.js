@@ -33,23 +33,27 @@ function profileName(){return sessionStorage.getItem('hp-member')||''}
 function profileLabel(){
  return personIcon+'<span>'+(profileName()?'내 계정':'로그인')+'</span>'
 }
-function account(){
+function account(first=false){
+ if(document.querySelector("dialog.account[open]"))return;
+ first=first||!!sessionStorage.getItem("hp-needs-nick");
  const dialog=document.createElement('dialog');dialog.className='account';
  const name=profileName();
  dialog.innerHTML=`<button class="close" aria-label="닫기">×</button><div class="brand">${logo}한판각</div>
- <h2>${name?esc(name)+'님':'로그인 또는 회원가입'}</h2>
- <p>${name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
+ <h2>${first?'닉네임 설정':name?esc(name)+'님':'로그인 또는 회원가입'}</h2>
+ <p>${first?'랭킹에 표시할 닉네임을 설정해 주세요.':name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
+ ${name?`<form class="nickform"><label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small>한글·영문·숫자, _ 또는 -</small><button type="submit" class="saveNick">${first?'가입 완료':'닉네임 변경'}</button></form>`:''}
  <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
- <button class="guest">${name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
+ <button class="guest">${first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
- <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 기록은 서버에 저장하며 랭킹에는 임의의 플레이어 번호와 승수가 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
+ <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 승수, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
+ if(name)addNickname(dialog,first);
  const close=()=>dialog.close(),out=dialog.querySelector('output'),go=dialog.querySelector('.talk');
  dialog.querySelector('.close').onclick=dialog.querySelector('.guest').onclick=close;
  dialog.onclose=()=>dialog.remove();
  dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)close()};
  go.onclick=async()=>{
-  if(name){fetch(service+'/ranks',{method:'POST',body:JSON.stringify({logout:true,ticket:ticket()})}).catch(()=>{});sessionStorage.removeItem('hp-ticket');sessionStorage.removeItem('hp-member');$('.profile').innerHTML=profileLabel();close();if($('.ladder'))openGame(g);return}
+  if(name){fetch(service+'/ranks',{method:'POST',body:JSON.stringify({logout:true,ticket:ticket()})}).catch(()=>{});sessionStorage.removeItem('hp-ticket');clearMember();close();if($('.ladder'))openGame(g);else refreshOverall();return}
   if(!window.Kakao?.isInitialized()){out.textContent='카카오 연결을 확인하고 다시 시도해 주세요.';return}
   go.disabled=true;out.textContent='카카오 연결 확인 중…';
   try{
@@ -62,13 +66,15 @@ function account(){
   }catch{out.textContent='카카오 로그인 서버에 연결할 수 없어요. 지금은 게스트로 플레이해 주세요.';go.disabled=false}
  };
  if(room&&location.hash){out.textContent='온라인 경기 중에는 로그인하면 대전에서 나가게 돼요.'}
- dialog.showModal()
+ dialog.showModal();
+ if(first)dialog.querySelector("#accountNick")?.focus()
 }
 function readyExperience(){
  const notice=sessionStorage.getItem('hp-message');sessionStorage.removeItem('hp-message');
  if(notice){
   const toast=document.createElement('div');toast.className='hpToast';toast.textContent=notice;document.body.append(toast);setTimeout(()=>toast.remove(),4700)
  }
+ if(ticket())refreshMember();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button:not(:disabled)');

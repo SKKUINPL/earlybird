@@ -9,7 +9,7 @@ async function ranking(mode,match){
  return v
 }
 function recordVictory(){
- if(ranked||!ticket()||(!room&&!bot))return;
+ if(ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
  ranked=true;
  const pane=panel();
  ranking(room?'friend':'ai',room||matchKey).then(()=>{if(pane.isConnected)pane.dataset.recorded='yes'}).catch(()=>{if(pane.isConnected)pane.insertAdjacentHTML('afterend','<p>승리 기록을 등록하지 못했어요. 로그인 상태를 확인해 주세요.</p>')})
@@ -34,7 +34,7 @@ function lobby(i,join){
   try{
    const {rows,mine,expired}=await ranking(mode);
    if(!board.isConnected||id!==serial)return;
-   body.innerHTML=rows.length?rows.map(({tag,wins},j)=>`<div><b>${j+1}</b><span>플레이어 ${esc(tag.toUpperCase())}</span><strong>${+wins}승</strong></div>`).join(''):'첫 승리의 주인공을 기다리고 있어요.';
+   body.innerHTML=rows.length?rows.map(({tag,wins,name},j)=>`<div><b>${j+1}</b><span>${esc(name||("플레이어 "+tag.toUpperCase()))}</span><strong>${+wins}승</strong></div>`).join(''):'첫 승리의 주인공을 기다리고 있어요.';
    if(expired)foot.innerHTML='로그인이 만료됐어요. <button onclick="account()">다시 로그인</button>';
    else if(mine!==null)foot.textContent=profileName()+' · 내 기록 '+mine+'승'
   }catch{if(id===serial)body.textContent='순위를 불러오지 못했어요.'}
@@ -50,7 +50,7 @@ function lobby(i,join){
    opts.querySelector('#cpu').onclick=()=>{bot=true;play()};
    if(opts.querySelector('.practice'))opts.querySelector('.practice').onclick=()=>{bot=false;play()}
   }else{
-   opts.innerHTML=single?'<p>친구에게 아래 링크를 보내고 각자 게임을 마친 뒤 결과를 비교하세요.</p><button id="soloStart" class="launch">게임 시작</button>':`<input id="nick" maxlength="12" placeholder="닉네임 (선택)" value="${esc(get('nick',''))}">${join?'<button class="launch" id="enter">초대 방 입장</button>':'<p>초대 방을 먼저 열고 친구에게 링크를 보내세요.</p><button class="launch" id="hostNow">초대 방 열기</button>'+(i<58?'<div class="others"><button id="pair">한 기기로 둘이</button><button id="randomPair">랜덤 매칭</button></div>':'')}`;
+   opts.innerHTML=single?'<p>친구에게 아래 링크를 보내고 각자 게임을 마친 뒤 결과를 비교하세요.</p><button id="soloStart" class="launch">게임 시작</button>':`<input id="nick" maxlength="12" ${profileName()?'readonly':''} placeholder="닉네임 (선택)" value="${esc(profileName()||get('nick',''))}">${join?'<button class="launch" id="enter">초대 방 입장</button>':'<p>초대 방을 먼저 열고 친구에게 링크를 보내세요.</p><button class="launch" id="hostNow">초대 방 열기</button>'+(i<58?'<div class="others"><button id="pair">한 기기로 둘이</button><button id="randomPair">랜덤 매칭</button></div>':'')}`;
    if(single)$('#soloStart').onclick=()=>play();
    else if(join)$('#enter').onclick=()=>connect(join);
    else{

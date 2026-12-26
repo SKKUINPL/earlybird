@@ -181,9 +181,10 @@ function home(n = nav) {
   sort = 0;
   app.innerHTML =
     header() +
-    '<div class="wrap"><div id="hero"></div><section id="catalog"></section></div>';
+    '<div class="wrap homeLayout"><div class="homeMain"><div id="hero"></div><section id="catalog"></section></div><aside id="rankSide" aria-label="종합 랭킹"></aside></div>';
   hero();
   catalog();
+  rankingPanel();
   scrollTo(0, 0);
 }
 function search(v) {
@@ -496,7 +497,7 @@ async function connect(id, match = false,token) {
   $(".invite button:first-child")?.remove();
   $(".invite output").textContent=match?"상대를 찾고 있어요.":id?"친구의 입장을 기다려요.":"친구에게 아래 링크를 보내세요.";
   if(match)$(".invite").hidden=true;
-  let name = $("#nick")?.value.trim() || get("nick", "");
+  let name = profileName() || $("#nick")?.value.trim() || get("nick", "");
   save("nick", name);
   me = id ? 1 : 0;
   room = id || token || uid();
