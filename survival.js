@@ -34,7 +34,11 @@ async function run(id){
  seed=room?parseInt(room.slice(-8),16):rnd(1e9);
  let step=0,log=[],head='',body='';
  const who=p=>p===self?t('나','You'):p===opp&&room?t('친구','Friend'):'AI '+(p||1),vs=a=>who(self)+' '+a[self]+'　·　'+who(opp)+' '+a[opp];
+ let pokerAside;
  function draw(msg='',actions=''){
+ if(id===87&&pokerAside){
+ show('<div class="sv duo poker"><section>'+body+'<div class="actionTray"><h3>'+msg+'</h3>'+actions+'</div></section>'+pokerAside()+'</div>');return
+ }
  show('<section class="sv"><strong>'+head+'</strong>'+body+'<h3>'+msg+' <small id="svtime"></small></h3>'+actions+'<div class="svlog">'+map(log.slice(-14).reverse(),s=>'<div>'+s+'</div>')+'</div></section>')
  }
  function wager(max,call=0,unit=1){
@@ -270,28 +274,40 @@ if(id===87){
  let deck=shuffle(seq(40).map(i=>i%10+1)),hands=seq(N).map(()=>deck.splice(-2)),pub=[],pot=0,paid=seq(N).fill(0),shots=[],active=seats.slice();
  function pay(p,x){chips[p]-=x;paid[p]+=x;pot+=x}
  seats.forEach(p=>pay(p,ante));log=[];
- function paint(){
- head='R'+r+'　POT '+pot+'　'+t('생존선 ','Goal ')+goal;
- body=row(map(seats,p=>'<small>'+(active.includes(p)?'':'× ')+who(p)+' '+chips[p]+' (+'+paid[p]+')</small>'))+row(map(pub,v=>badge(v,'sv2')))+row(who(self)+map(hands[self],v=>badge(v,'sv3'))+label(assess(pub,hands[self]).key))
+ let acting=-1,phaseName='',revealed=false;
+ const card=v=>v?'<span class="pip" data-v="'+v+'">'+v+'</span>':'<span class="pip back">✥</span>';
+ const metrics=(name,value)=>'<div><small>'+name+'</small><strong>'+value+'</strong></div>';
+ const person=p=>'<strong><i class="seatDot" style="--seat:'+['#69f1da','#6bb3ff','#dfa5fb','#ffc372','#ff8672'][p]+'"></i>'+who(p)+(p===seats[0]?' <em>D</em>':'')+'</strong>';
+ function paint(p=-1,title=''){
+ acting=p;phaseName=title;
+ const mine=assess(pub,hands[self]),boardOnly=assess(pub,[]).key===mine.key;
+ head='';
+ body='<section class="tabletop"><div class="turnbar"><strong>ROUND '+String(r).padStart(2,'0')+'</strong><span>'+phaseName+'</span></div><div class="deal">'+map(seq(4),i=>card(pub[i]))+'</div><div class="metrics">'+metrics(t('선','Dealer'),who(seats[0]))+metrics(t('기본 베팅','Ante'),ante)+metrics(t('상한','Cap'),cap)+metrics(t('생존선','Goal'),goal)+metrics('POT',pot)+'</div></section>'+
+ '<section class="opponents">'+map(seats.filter(i=>i!==self),i=>'<div class="seat '+(acting===i?'current ':'')+(active.includes(i)?'':'folded')+'">'+person(i)+'<div class="deal">'+map(hands[i],v=>card(revealed&&active.includes(i)?v:null))+'</div><small>◉ '+chips[i]+'　'+(active.includes(i)?'+'+paid[i]:'Fold')+'</small></div>')+'</section>'+
+ '<section class="personal '+(acting===self?'current':'')+'"><div class="turnbar">'+person(self)+'<span>◉ '+chips[self]+'　'+t('이번 판','In pot')+' '+paid[self]+'</span></div><div class="mypair"><div class="deal">'+map(hands[self],card)+'</div><div><small>'+t('내 족보','My hand')+'</small><h2>'+label(mine.key)+'</h2><small>'+(active.includes(self)?boardOnly?t('공유 카드만으로도 보이는 족보예요','Visible on the board'):t('내 개인 카드가 쓰였어요','Uses a private card'):t('이번 판은 폴드했어요','Folded'))+'</small></div></div></section>'
  }
+ const guide=[t('가장 큰 숫자','Highest card'),t('같은 숫자 2장','Two equal cards'),t('서로 다른 두 쌍','Two distinct pairs'),t('같은 숫자 3장','Three equal cards'),t('연속된 숫자 5장','Five in sequence'),t('트리플과 한 쌍','Trips and a pair'),t('같은 숫자 4장','Four equal cards')];
+ pokerAside=()=>'<aside><h4>'+t('진행 기록','Action log')+'</h4><div class="ledger">'+map(log.slice(-24).reverse(),v=>'<div>'+v+'</div>')+'</div><h4>'+t('족보 순위','Hand rankings')+'</h4>'+map(seq(7),i=>'<div class="keyline"><strong>'+(i+1)+'　'+types[6-i]+'</strong><small>'+guide[6-i]+'</small></div>')+'<p>'+t('숫자와 족보를 함께 맞히면 같은 패가 전부 최하위가 돼요. 모두 저격당하면 판돈을 나눠요.','Name a number and a hand. All matches drop to last place. If everyone is hit, split the pot.')+'</p></aside>';
+ log.push(t('기본 베팅','Ante')+' · '+ante+' × '+seats.length);
  for(let phase=1;phase<=2&&active.length>1;phase++){
  pub.push(...deck.splice(-2));let q=active.slice(),price=paid[q[0]],open=true;
  if(price===cap)continue;
  while(q.length&&active.length>1){
  let p=q.shift(),diff=price-paid[p],roomLeft=cap-price;
- paint();let v=await turn(p,()=>input(phase+t('차 베팅',' · Bet'),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+wager(roomLeft,diff))),()=>{
+ paint(p,phase+t('차 베팅',' · Bet'));let v=await turn(p,()=>input(t('내 차례','Your turn')+' · '+(diff?t('콜까지 ','To call ')+diff:t('최소 1칩','Minimum 1')),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+wager(roomLeft,diff))),()=>{
  let k=Math.floor(assess(pub,hands[p]).key/11),strength=lv?k+Math.random():Math.random()*3;
  if(strength<.5||diff>8&&strength<1.4)return -1;
  if(!open&&(strength<2.2||!roomLeft||Math.random()<.7))return 0;
  return Math.min(roomLeft,Math.max(1,Math.floor(strength*2)))
  });
+ log.push(who(p)+' · '+(v<0?t('폴드','Fold'):v===0?t('콜 ','Call ')+diff:t('베팅 ','Bet ')+(diff+v)));
  if(v<0){active=active.filter(x=>x!==p);continue}
  pay(p,diff+v);open=false;
  if(v){price+=v;let i=active.indexOf(p);q=active.slice(i+1).concat(active.slice(0,i))}
  }
  }
  if(active.length>1)for(let p of active){
- paint();let shot=await turn(p,async()=>{
+ paint(p,t('저격','Snipe'));let shot=await turn(p,async()=>{
  let k=await input(t('저격할 족보','Target hand'),row(map(types,(s,i)=>btn(i,s))+btn(-1,t('통과','Skip'))));
  if(k<0)return -1;
  return k*11+await input(types[k],row(map(seq(10).map(i=>i+1).filter(i=>k!==4||i>=5),v=>btn(v,v))))
@@ -306,7 +322,7 @@ if(id===87){
  let ranks=active.map(p=>assess(pub,hands[p])),vals=ranks.map(a=>shots.includes(a.key)?-1:a.value),wins=active.filter((p,i)=>vals[i]===Math.max(...vals));
  wins.forEach((p,i)=>chips[p]+=Math.floor(pot/wins.length)+(i<pot%wins.length));
  if(active.length>1)active.forEach((p,i)=>log.push(who(p)+'　'+hands[p].join(' · ')+'　'+label(ranks[i].key)+(vals[i]<0?' ✕':'')));
- paint();await review(wins.map(who).join(' · ')+'　+'+pot);
+ revealed=active.length>1;paint(-1,t('라운드 결과','Round result'));await review(wins.map(who).join(' · ')+'　'+(wins.length>1?t('분배 ','Split '):'+')+pot);
  while(live.length>1&&live.some(p=>chips[p]>=goal)){
  let p=live.find(p=>chips[p]>=goal);if(p===self)return done(self,t('생존 성공','Survived')+' · '+chips[p]);
  live=live.filter(i=>i!==p);let extra=chips[p]-goal;while(extra-->0)chips[live.slice().sort((a,b)=>chips[a]-chips[b])[0]]++;

@@ -174,21 +174,23 @@ function header() {
     '</button>'+languageControl()+'<button class="profile" onclick="account()" aria-label="계정 · 로그인 또는 회원가입">'+profileLabel()+'</button></div></header>' 
   );
 }
-function home(n = nav) {
+function home(n = nav, restore = null) {
+  if (!arguments.length && history.state?.hpGame && $(".stage")) {history.back();return}
   gen++;
   if (location.hash) history.replaceState(null, "", location.pathname);
   nav = n;
-  filter = 0;
-  q = "";
+  filter = restore?.filter || 0;
+  q = restore?.q || "";
   sort = get("catalogSort", 0);
   app.innerHTML =
     header() +
     '<div class="wrap homeLayout"><div class="homeMain"><div id="hero"></div><section id="catalog"></section></div><aside id="rankSide" aria-label="종합 랭킹"></aside></div>';
+  if(q)$("label input").value=q;
   hero();
   catalog();
   rankingPanel();
   refreshChampions();
-  scrollTo(0, 0);
+  scrollTo(0, restore?.y || 0);
 }
 function search(v) {
   if (!$("#catalog")) {
@@ -455,6 +457,10 @@ async function api(channel, slot, payload, match) {
 }
 function openGame(i, join = "") {
   if(!order.includes(i))return home(0);
+  if (!history.state?.hpGame && !location.hash) {
+    history.replaceState({hpList:true,nav,filter,q,y:scrollY}, "", location.href);
+    history.pushState({hpGame:i}, "", "#"+i);
+  }
   if(g!==i||!$(".stage"))recordView(i);
   gen++;
   g = i;
@@ -463,7 +469,7 @@ function openGame(i, join = "") {
   info = "";
   q = "";
   nicks = ["1P", "2P"];
-  history.replaceState(null, "", "#" + i + (join ? "-" + join : ""));
+  history.replaceState({hpGame:i}, "", "#" + i + (join ? "-" + join : ""));
   app.innerHTML =
     header() +
     '<div class="stage"><div class="row"><button onclick="home()">' +
@@ -890,7 +896,17 @@ async function solo() {
       ["🏛️", "아테네", 24, 38],
       ["🎡", "런던 아이", 0, 51],
     ]);
+    const facts={
+      "도쿄 타워":["일본","Japan","도쿄의 방송탑으로, 파리 에펠탑에서 디자인 영감을 받았어요.","This Tokyo broadcasting tower was inspired by the Eiffel Tower in Paris."],
+      "자유의 여신상":["미국","United States","프랑스가 미국에 선물한 동상으로 뉴욕항의 리버티섬에 있어요.","A gift from France, the statue stands on Liberty Island in New York Harbor."],
+      "이스터섬":["칠레","Chile","남태평양에 있는 이 섬은 라파누이라고도 해요. 거대한 모아이 석상으로 유명해요.","Also called Rapa Nui, this South Pacific island is famous for its giant moai statues."],
+      "메카":["사우디아라비아","Saudi Arabia","이슬람의 성지예요. 전 세계 무슬림들이 이곳의 카바 신전을 향해 기도해요.","Muslims around the world face the Kaaba in this holy city when praying."],
+      "아테네":["그리스","Greece","그리스의 수도로, 아크로폴리스 언덕 위에 파르테논 신전이 있어요.","The Parthenon stands on the Acropolis above the Greek capital."],
+      "런던 아이":["영국","United Kingdom","런던 템스강 남쪽 강변에 있는 대관람차예요. 강 건너편에는 영국 의회가 있어요.","This observation wheel sits on the south bank of the Thames, across from the Houses of Parliament."]
+    };
+    let trial=0;
     for (let [pic, name, x, y] of locs.slice(0, 4)) {
+      trial++;
       let [u, v] = await point(
         title(pic + " " + name) +
           txt("왼쪽 서경 180° · 중앙 0° · 오른쪽 동경 180°"),
@@ -924,8 +940,10 @@ async function solo() {
           pct((90 - y) / 180) +
           '">🏁</span>',
       );
-      panel().insertAdjacentHTML("beforeend", txt("오차 " + km + " km"));
-      await wait(1700);
+      const [ko,en,fact,english]=facts[name], isEN=lang==='en', serial=gen;
+      $(".field").onpointerdown=null;
+      panel().insertAdjacentHTML("beforeend",'<section class="gpsAnswer"><small>'+trial+' / 4　·　'+(isEN?'Distance':'오차')+' '+km.toLocaleString()+' km</small><h3>'+tr(name)+' · '+(isEN?en:ko)+'</h3><p>'+(isEN?english:fact)+'</p><button class="primary">'+(trial<4?(isEN?'Next question':'다음 문제'):(isEN?'View result':'결과 보기'))+' →</button></section>');
+      await new Promise(resolve=>$(".gpsAnswer button").onclick=()=>{if(serial===gen)resolve()});
     }
     return end("평균 오차 " + Math.round(n / 4) + " km","",Math.round(n/4));
   }
@@ -2276,10 +2294,20 @@ function resultImage(str) {
 }
 function init() {
   let m = location.hash.match(/^#(\d+)(?:-([a-f0-9]{32}))?$/);
-  if (m && +m[1] < names.length) openGame(+m[1], m[2]);
-  else home();
+  if(m && order.includes(+m[1])){
+    if(history.state?.hpGame==null){
+      const url=location.href;
+      history.replaceState({hpList:true,nav:0},"",location.pathname+location.search);
+      history.pushState({hpGame:+m[1]},"",url);
+    }
+    openGame(+m[1],m[2]);
+  }else{
+    const state=history.state;
+    home(state?.nav??0,state?.hpList?state:null);
+  }
 }
-window.addEventListener("hashchange", init);
+history.scrollRestoration="manual";
+window.addEventListener("popstate",init);
 init();
 startLocalization();
 readyExperience();

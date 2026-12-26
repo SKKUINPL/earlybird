@@ -60,7 +60,7 @@ const zone=box.querySelector('.playzone');
 function draw(){
 const before=[...zone.querySelectorAll('.tiles button')].map(x=>x.textContent+'|'+x.className.replace(' moving',''));
 const html=render();
-zone.innerHTML=(live?line('친구 대전',done?'종료':busy?'친구를 기다려요…':puzzle?'같은 판 · 시간 대결':'내 차례')+html.replaceAll('AI','친구'):html)+(done?'<div class="outcome">'+done+button(live?'결과 보기':'다시 하기','reset','go')+'</div>':'');
+zone.innerHTML=(live&&k!==3?line('친구 대전',done?'종료':busy?'친구를 기다려요…':puzzle?'같은 판 · 시간 대결':'내 차례')+html.replaceAll('AI','친구'):html)+(done?'<div class="outcome">'+done+button(live?'결과 보기':'다시 하기','reset','go')+'</div>':'');
 if(before.length)zone.querySelectorAll('.tiles button').forEach((el,i)=>{
  if(before[i]!==el.textContent+'|'+el.className && el.matches('.mine,.foe,.spot,.traced,.royal button:has(b)'))el.classList.add('moving')
 });
@@ -140,7 +140,7 @@ let dirs=j<0?'':join([p[idx-1],p[idx+1]].filter(v=>v!==undefined),v=>'<i class="
 return [dirs+(t>=0?'<b>'+(k===2?'◆●▲★✚■'[t]:t+1)+'</b>':p.at(-1)===i?'<i class="end"></i>':''),j>=0?'traced':'','--ink:'+(col||'#fff')]},'paths')+note(mark||(k===2?'같은 기호를 잇고 모든 칸을 채우세요':'1부터 숫자 순서대로 모든 칸을 지나세요'))+(live&&done?'':done?button('다음 퍼즐 →','next','go'):line(button('되돌리기','undo'),button('첫 길 보기','hint'),button('비우기','clear')))
 }
 if(k===3){
-n=3;let boardState=[-2,-1,-3,0,-4,0,0,4,0,3,1,2],hands=[[],[]],source=null,turn=0,log='내 금색 말을 선택하세요';
+n=3;let boardState=[-2,-1,-3,0,-4,0,0,4,0,3,1,2],hands=[[],[]],source=null,turn=0,records=[],lastMove=-1;
 const letters=['','王','車','象','卒','將'],hand=p=>hands[p===1?0:1];
 function moves(b,p){let out=[];for(let i=0;i<12;i++)if(b[i]*p>0){
 let t=Math.abs(b[i]);for(let j=0;j<12;j++){let dx=Math.abs(i%3-j%3),dy=Math.floor(i/3)-Math.floor(j/3);
@@ -152,21 +152,37 @@ if(real&&i<0)hand(p).splice(-i-1,1);if(i>=0)b[i]=0;
 if(real&&taken&&Math.abs(taken)!==1)hand(p).push(Math.abs(taken)===5?4:Math.abs(taken));
 b[j]=piece===p*4&&(p===1?j<3:j>=9)?5*p:piece;
 if(taken===-p||b.some((x,h)=>x===-p&&(p===1?h>=9:h<3)))return true;return false}
-function place(m,p){if(apply(boardState,m,p,true)||!moves(boardState,-p).length){end(p===1?'왕좌를 차지했어요!':'AI 승리');return true}if(++turn>=60){end('60수 무승부');return true}}
+function place(m,p){
+const [i,j]=m,from=i<0?hand(p)[-i-1]:Math.abs(boardState[i]),coord=x=>'ABC'[x%3]+(4-Math.floor(x/3));
+records.push('<div><small>'+String(turn+1).padStart(2,'0')+'</small> '+(p===1?L('나','You'):live?L('친구','Friend'):'AI')+'　'+letters[from]+' '+(i<0?'＋':coord(i)+' → ')+coord(j)+(boardState[j]?' × '+letters[Math.abs(boardState[j])]:'')+'</div>');
+lastMove=j;if(apply(boardState,m,p,true)||!moves(boardState,-p).length){end(p===1?'왕좌를 차지했어요!':'AI 승리');return true}if(++turn>=60){end('60수 무승부');return true}}
 function reply(v){
  if(!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger))return end('수신 오류');
  const m=moves(boardState,-1).find(([x,y])=>x===(v[0]<0?v[0]:11-v[0])&&y===11-v[1]);
  if(!m)return end('잘못된 이동');
- place(m,-1);log='친구가 '+(m[1]%3+1)+'열 '+(Math.floor(m[1]/3)+1)+'행에 놓았어요'
+ place(m,-1)
 }
 if(live&&me)exchange(undefined,reply);
 act=v=>{if(typeof v==='string'){source=-Number(v.slice(1))-1;return}
-if(boardState[v]>0){source=v;return}
+if(boardState[v]>0){source=source===v?null:v;return}
 let m=moves(boardState,1).find(([i,j])=>i===source&&j===v);if(!m)return;source=null;if(live){exchange(m,reply);place(m,1);return}if(place(m,1))return;
 let best=-Infinity,ai;for(let a of moves(boardState,-1)){let b=boardState.slice(),score=Math.random()*tier(20,3,1)+[0,100,4,3,2,6][Math.abs(b[a[1]])];if(apply(b,a,-1,false))score+=1000;
 if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(difficulty===0&&Math.random()<.55)score=Math.random()*28;if(difficulty===2)score-=moves(b,1).reduce((mx,[,j])=>Math.max(mx,Math.abs(b[j])),0);if(score>best){best=score;ai=a}}
-log='AI · '+letters[Math.abs(ai[0]<0?hand(-1)[-ai[0]-1]:boardState[ai[0]])]+' → '+(ai[1]%3+1)+'열 '+(Math.floor(ai[1]/3)+1)+'행';place(ai,-1)};
-render=()=>line('AI 포로 '+(hand(-1).map(t=>letters[t]).join(' ')||'—'),turn+' / 60수')+board(12,i=>[boardState[i]?'<b>'+letters[Math.abs(boardState[i])]+'</b>':'',(boardState[i]>0?'gold':'blue')+(source===i?' spot':moves(boardState,1).some(([a,b])=>a===source&&b===i)?' hint':'')],'royal')+line('내 포로',...hand(1).map((t,i)=>button(letters[t],'h'+i,source===-i-1?'go':'')))+note(log)
+place(ai,-1)};
+const L=(a,b)=>lang==='en'?b:a;
+const tile=(x)=>{
+ const z=Math.abs(x),arrows=['','01234567','0246','1357','0','01234567'][z];
+ return '<b class="piece">'+letters[z]+'<small>'+['','왕','차','상','졸','장'][z]+'</small>'+join([...arrows],d=>'<i aria-hidden="true" style="--angle:'+d*45+'deg"></i>')+'</b>'
+};
+function reserve(p){
+ return '<div class="bench"><strong>'+(p===1?L('내 포로','My captures'):L('상대 포로','Their captures'))+'</strong>'+(hand(p).length?join(hand(p),(z,i)=>p===1?button(letters[z],'h'+i,source===-i-1?'go':''):'<span>'+letters[z]+'</span>'):'<small>'+L('아직 잡은 말이 없어요','No captures yet')+'</small>')+'</div>'
+}
+render=()=>{
+ let targets=moves(boardState,1).filter(a=>a[0]===source).map(a=>a[1]);
+ let grid=board(12,i=>[boardState[i]?tile(boardState[i]):'',(boardState[i]>0?'gold':'blue')+(source===i?' picked':targets.includes(i)?' legal':'')+(lastMove===i?' arrived':'')],'royal');
+ return '<div class="duo court"><section><div class="turnbar"><strong>MOVE '+String(Math.min(turn+1,60)).padStart(2,'0')+' / 60</strong><span>'+(done|| (busy?L('친구 차례','Friend’s turn'):source==null?L('내 차례 · 말을 선택하세요','Your turn · select a piece'):L('빛나는 칸으로 이동하세요','Choose a highlighted square')))+'</span></div>'+reserve(-1)+grid+reserve(1)+'</section><aside><h4>'+L('대국 기록','Move history')+'</h4><div class="ledger">'+(records.slice().reverse().join('')||L('첫 수를 기다리고 있어요','Waiting for the first move'))+'</div><h4>'+L('말의 이동','Movement')+'</h4>'+join([1,2,3,4,5],z=>'<div class="keyline"><strong>'+letters[z]+'</strong>'+[null,L('왕 · 모든 방향','King · any direction'),L('차 · 상하좌우','Rook · orthogonal'),L('상 · 대각선','Elephant · diagonal'),L('졸 · 앞으로','Pawn · forward'),L('장 · 모든 방향','Promoted · any direction')][z]+'</div>')+'<p>'+L('한 번에 한 칸씩 움직여요. 상대 왕을 잡거나 적진 끝줄에서 내 왕이 한 턴 버티면 이겨요.','Move one square. Capture their king or keep yours on their back rank for a turn.')+'</p></aside></div>'
+}
+
 }
 if(k===4||k===5){
 let hit=k===4,round=1,points=[0,0],limit,deck,hands,log=[],mine=seq(9),enemy=seq(9),cpu,spent=false;
