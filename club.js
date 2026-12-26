@@ -116,7 +116,6 @@ function installInvite(id,join){
 }
 const gallery=[];
 function poster(i){
- if(i>=65)return Strategy.art[i-65];
  if(i>=58)return Arena.art[i-58];
  if(gallery[i])return gallery[i];
  const c=Arena.colors[(i+Math.floor(i/5))%7],ink='#131c36';
@@ -158,4 +157,20 @@ function poster(i){
  else body=(k==='cat'?path('M-81 -42L-92 -105L-28 -69M81 -42L92 -105L28 -69',29,c):'')+(k==='rock'?slab(195,157,65,lit):disc)+circ(-39,-10,13,ink)+circ(39,-10,13,ink)+path(k==='mask'?'M-24 42L24 23':'M-24 24Q0 49 24 24',9);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320"><defs><linearGradient id="shine" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="600" height="320" fill="#151d36"/><g opacity=".21" stroke="${c}" fill="none">${repeat(10,j=>`<circle cx="300" cy="160" r="${125+j*24}"/>`)}</g>${group(300,163,(i%5-2)*5,.96,body)}</svg>`;
  return gallery[i]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}
+
+let viewMap={};
+async function loadViews(id){
+ try{
+  const rows=await postGame('views_v1',id===undefined?undefined:id+'_'+uid(),id);
+  if(!Array.isArray(rows)||!rows.every(r=>r&&typeof r.game!=='undefined'&&typeof r.views==='number'))return;
+  viewMap=Object.fromEntries(rows.map(r=>[Number(r.game),r.views]));
+  if($('#catalog')&&sort===0)catalog()
+ }catch{}
+}
+function recordView(id){loadViews(id)}
+function cardRating(i){
+ const rating=Math.max(0,Math.min(5,Number(statsMap[i]?.rating||0))),rated=Number(statsMap[i]?.votes||0)>0;
+ const rounded=Math.round(rating*10)/10;
+ return '<span class="cardRating" aria-label="'+(rated?'별점 '+rounded.toFixed(1)+' / 5':'아직 별점 없음')+'"><span class="starTrack" aria-hidden="true">'+Array.from({length:5},(_,j)=>'<span class="cardStar"><span style="width:'+Math.max(0,Math.min(100,Math.round((rounded-j)*100)))+'%">★</span>★</span>').join('')+'</span><b>'+(rated?rounded.toFixed(1):'—')+'</b></span>'
 }

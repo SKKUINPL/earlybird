@@ -17,7 +17,7 @@ function recordVictory(){
 function lobby(i,join){
  bot=false;ranked=false;
  const box=panel(),single=i<25,puzzle=i===60||i===64;
- const desc=i>=65?Strategy.rules[i-65]:i>=58?Arena.rules[i-58]:rules[i];
+ const desc=i>=58?Arena.rules[i-58]:rules[i];
  box.className='panel lobby';
  box.innerHTML=`<div class="intro"><img src="${poster(i)}" alt=""><div class="brief"><small>${cats[cat(i)]}</small><h1>${names[i]}</h1><p>${desc}</p></div></div>
  <div class="modes"><div class="modeTabs"><button data-mode="ai">AI 대전</button><button data-mode="friend">${single?'기록 비교':'친구 대전'}</button></div>

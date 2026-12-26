@@ -30,3 +30,17 @@
 .gradeGuide>small{text-align:right;white-space:nowrap}
 .rankAd small{margin:0 0 6px}
 @media(max-width:350px){.myrank{gap:8px}.myrank>strong{font-size:22px}.myrank>div>.grade{font-size:14px}}
+
+.rankNickname{grid-column:1/-1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;color:#e4faf5;line-height:1.3;border-bottom:1px solid #223a40;padding-bottom:10px}
+.rankSectionTitle{margin:0 0 10px;font-size:13px;font-weight:650;color:#93afb1;line-height:1.4}
+.languageControl{flex-shrink:0;display:flex;align-items:center}
+.languageSelect,.catalogSort{background:#122c33;color:#dff8f3;border:1px solid #2d555b;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;color-scheme:dark;max-width:100%}
+.bar .profile{white-space:nowrap;flex-shrink:0}
+.cardRating{position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:5px;background:#09191eea;border:1px solid #415252;border-radius:7px;padding:4px 6px;font-size:12px;font-variant-numeric:tabular-nums;color:#fff;z-index:1;line-height:1}
+.cardRating b{font-size:11px;font-weight:650;white-space:nowrap}
+.starTrack{display:flex;gap:1px}
+.cardStar{display:block;position:relative;color:#5b6c70;font-size:12px;line-height:1}
+.cardStar>span{display:block;color:#ffd66a;position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap}
+[lang=en] .bar nav{gap:14px}[lang=en] .bar .logo{font-size:20px;letter-spacing:-.04em;margin-right:10px;white-space:nowrap}
+[lang=en] .card strong{font-size:1rem;overflow-wrap:anywhere}
+@media(max-width:800px){.bar>label{order:3;width:100%;margin:0}.bar .logo{margin-right:auto}.bar .languageSelect{padding:7px 6px}.bar .profile{padding:7px}.bar nav{order:4}}

@@ -91,10 +91,10 @@ const art = [
   18, 29, 23, 46, 28, 1, 3, 35, 25, 8, 5, 41, 44, 16, 20, 10, 58, 13, 2, 47, 52,
   49, 37, 59, 31, 40, 14, 38, 57, 9, 42, 43, 53, 4, 50, 56, 27, 55,
 ];
-names.push(...Arena.titles,...Strategy.titles);
+names.push(...Arena.titles);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
 const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
-  order = [58,59,60,61,62,63,64,...A(Strategy.titles.length).map(i=>i+65),
+  order = [58,59,60,61,62,63,64,
     13,
     25,
     38,
@@ -109,11 +109,11 @@ const cat = (i) => (i>=58?5:i < 25 ? 1 : i < 37 ? 2 : i < 47 ? 3 : 4),
   ];
 let nav = 0,
   filter = 0,
-  sort = 0,
+  sort = get("catalogSort", 0),
   q = "",
   slide = 0,
-  favs = get("fav", []),
-  recent = get("recent", []),
+  favs = get("fav", []).filter(i=>order.includes(i)),
+  recent = get("recent", []).filter(i=>order.includes(i)),
   sound = get("sound", true),
   audio,
   gen = 0,
@@ -169,7 +169,7 @@ function header() {
     esc(q) +
     '" oninput="search(this.value)"></label><button class="mute" aria-label="소리 전환" onclick="sound=!sound;save(\'sound\',sound);this.innerHTML=I(sound?\'Volume2\':\'VolumeX\')">' +
     I(sound ? "Volume2" : "VolumeX") +
-    '</button><button class="profile" onclick="account()" aria-label="계정 · 로그인 또는 회원가입">'+profileLabel()+'</button></div></header>' 
+    '</button>'+languageControl()+'<button class="profile" onclick="account()" aria-label="계정 · 로그인 또는 회원가입">'+profileLabel()+'</button></div></header>' 
   );
 }
 function home(n = nav) {
@@ -178,7 +178,7 @@ function home(n = nav) {
   nav = n;
   filter = 0;
   q = "";
-  sort = 0;
+  sort = get("catalogSort", 0);
   app.innerHTML =
     header() +
     '<div class="wrap homeLayout"><div class="homeMain"><div id="hero"></div><section id="catalog"></section></div><aside id="rankSide" aria-label="종합 랭킹"></aside></div>';
@@ -253,14 +253,17 @@ function fav(i) {
 function catalog() {
   let ids = [order, favs, recent][nav].filter(
     (i) =>
-      (!filter || cat(i) == filter) &&
-      names[i]
+      order.includes(i) && (!filter || cat(i) == filter) &&
+      (names[i]+" "+tr(names[i],"en"))
         .replaceAll(" ", "")
         .toLowerCase()
         .includes(q.replaceAll(" ", "").toLowerCase()),
   );
-  if(!sort&&!nav)ids.sort((a,b)=>(statsMap[b]?.rating||get("star"+b,0))-(statsMap[a]?.rating||get("star"+a,0)));
-  if (sort) ids.sort((a, b) => names[a].localeCompare(names[b], "ko"));
+  const alphabetical=(a,b)=>tr(names[a]).localeCompare(tr(names[b]),lang==='en'?'en':'ko');
+  const avg=i=>Number(statsMap[i]?.rating||0);
+  if(sort===2)ids.sort(alphabetical);
+  else if(sort===1)ids.sort((a,b)=>avg(b)-avg(a)||Number(statsMap[b]?.votes||0)-Number(statsMap[a]?.votes||0)||alphabetical(a,b));
+  else ids.sort((a,b)=>Number(viewMap[b]||0)-Number(viewMap[a]||0)||order.indexOf(a)-order.indexOf(b));
   $("#catalog").innerHTML =
     '<div class="filters">' +
     cats
@@ -276,13 +279,7 @@ function catalog() {
           "</button>",
       )
       .join("") +
-    '<button class="random" onclick="openGame(' +
-    ids[Math.floor(Math.random() * ids.length)] +
-    ')" ' +
-    (!ids.length ? "disabled" : "") +
-    ">" +
-    I("Shuffle") +
-    ' 랜덤 게임</button></div><div class="heading"><h2>' +
+    '</div><div class="heading"><h2>' +
     (q
       ? "검색 결과"
       : nav
@@ -292,18 +289,15 @@ function catalog() {
           : "전체 게임") +
     " <b>" +
     ids.length +
-    '</b></h2><button onclick="sort=1-sort;catalog()">' +
-    (sort ? "가나다순" : nav ? "최근순" : "추천순") +
-    I("ChevronDown") +
-    '</button></div><div class="cards">' +
+    '</b></h2><select class="catalogSort" aria-label="정렬" onchange="sort=Number(this.value);save(\'catalogSort\',sort);catalog()">'+["인기순","별점순","가나다순"].map((label,i)=>'<option value="'+i+'" '+(sort===i?'selected':'')+'>'+label+'</option>').join("")+'</select></div><div class="cards">' +
     ids
       .map(
         (i) =>
           '<article><button class="card" onclick="openGame(' +
           i +
           ')"><img src="' +
-          poster(i) + '" alt="">'+(i>=58?'<span class="new">NEW</span>':"")+'<strong>' +
-          names[i] + (statsMap[i]?' · ★ '+Number(statsMap[i].rating).toFixed(1):get("star"+i,0)?' · ★ '+get("star"+i,0):'') +
+          poster(i) + '" alt="">'+cardRating(i)+'<strong>' +
+          names[i] +
           '</strong><small class="c' +
           cat(i) +
           '">' +
@@ -458,6 +452,8 @@ async function api(channel, slot, payload, match) {
   }
 }
 function openGame(i, join = "") {
+  if(!order.includes(i))return home(0);
+  if(g!==i||!$(".stage"))recordView(i);
   gen++;
   g = i;
   room = "";
@@ -551,7 +547,7 @@ async function play() {
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58){
     gen++;$(".invite").hidden=true;
-    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g>=65?Strategy.run(g-65,panel()):g===58?PointMatch(panel()):Arena.run(g-58,panel())
+    panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return g===58?PointMatch(panel()):Arena.run(g-58,panel())
   }
   if(room)$(".invite").hidden=true;
   gen++;
@@ -2258,17 +2254,18 @@ function resultImage(str) {
     c.textAlign = "center";
     c.fillStyle = "#60efd3";
     c.font = "bold 32px sans-serif";
-    c.fillText("한판각   /   " + names[g], 500, 550);
+    c.fillText(tr("한판각") + "   /   " + tr(names[g]), 500, 550);
     c.fillStyle = "white";
     c.font = "bold 44px sans-serif";
     let label = new DOMParser().parseFromString(str, "text/html").body
       .textContent;
+    label=tr(label);
     for (let [i, line] of (label.match(/.{1,22}/gu) || [])
       .slice(0, 4)
       .entries())
       c.fillText(line, 500, 640 + i * 60, 930);
     let a = document.createElement("a");
-    a.download = "한판각-" + names[g] + ".png";
+    a.download = tr("한판각")+"-" + tr(names[g]) + ".png";
     a.href = canvas.toDataURL();
     a.click();
   };
@@ -2281,5 +2278,7 @@ function init() {
 }
 window.addEventListener("hashchange", init);
 init();
+startLocalization();
 readyExperience();
 scores();
+loadViews();
