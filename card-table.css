@@ -1,0 +1,59 @@
+
+/* Playing cards and tables shared by Indian Poker and Black & White. */
+.panel:has(.game81){background:radial-gradient(ellipse at 50% 6%,#163d33,#100e19 82%);border-color:#7e93735e}
+.panel:has(.game63){background:radial-gradient(ellipse at 50% 0%,#2b2c36,#10121a 86%);border-color:#adb4c346}
+.panel :is(.game81,.game63)>strong{background:linear-gradient(115deg,#2e3740,#161a24);color:#f4e5bd;border-color:#b3a17d50}
+.panel .game81>strong{background:linear-gradient(115deg,#1a493d,#16231f)}
+.playcard{--paper:#f7f3e7;--ink:#172126;--edge:#d0c6b0;display:block;position:relative;isolation:isolate;width:var(--cardW,clamp(66px,16vw,115px));aspect-ratio:5/7;flex:none;border-radius:8%;background:linear-gradient(145deg,#fff9,transparent 65%),var(--paper);border:1px solid var(--edge);box-shadow:0 2px 0 var(--edge),0 6px 12px #0007,inset 0 0 0 2px #fff6;color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow:hidden;user-select:none}
+.playcard.red{--ink:#b02638}
+.playcard.onyx{--paper:#141720;--ink:#fff9ec;--edge:#41444c;background:linear-gradient(140deg,#4a4d56aa,transparent 55%),var(--paper);box-shadow:0 2px 0 #050609,0 6px 12px #0007,inset 0 0 0 1px #ffffff35}
+.playcard.ivory{--paper:#faf8f2;--ink:#20232b;--edge:#b8b8b1}
+.playcard.ruby{--paper:#661d32;--ink:#ffdca3;--edge:#c69c79;background:linear-gradient(145deg,#9b354a,#45111e);box-shadow:0 2px 0 #4e1a28,0 6px 12px #0007,inset 0 0 0 2px #caa286}
+.playcard .corner{position:absolute;top:5%;left:7%;display:grid;justify-items:center;line-height:.95;font-size:calc(var(--cardW,100px)*.17);font-weight:800}
+.playcard .corner i{font-size:.8em;font-style:normal;line-height:1}
+.playcard .corner.lower{top:auto;left:auto;bottom:5%;right:7%;transform:rotate(180deg)}
+.playcard .pipfield{position:absolute;inset:14% 18%;display:block}
+.playcard .pipfield i{position:absolute;font-style:normal;font-size:calc(var(--cardW,100px)*.19);line-height:1;transform:translate(-50%,-50%)}
+.playcard .monoRank,.playcard .zeroSeal{position:absolute;inset:18% 12%;display:grid;place-content:center;line-height:.9;font-weight:900;font-size:calc(var(--cardW,100px)*.52);text-shadow:0 1px 1px #0002}
+.playcard .monoRank i{font-style:normal;font-size:.46em;line-height:1.2;margin-top:5%}
+.playcard .zeroSeal{inset:28% 22%;border:1px solid #cbaa77;border-radius:50%;box-shadow:0 0 0 3px #bda16b35;color:#ead4a7}
+.playcard .backline{position:absolute;inset:7%;display:grid;place-items:center;border:1px solid currentColor;border-radius:6%;background:repeating-linear-gradient(45deg,transparent 0 5px,#ffffff1c 5px 6px,transparent 6px 11px),repeating-linear-gradient(-45deg,transparent 0 5px,#ffffff19 5px 6px,transparent 6px 11px);box-shadow:inset 0 0 0 3px var(--paper)}
+.playcard.ivory .backline{background:repeating-linear-gradient(45deg,#f6f4ec 0 5px,#d1cfca 5px 6px,#f6f4ec 6px 11px)}
+.playcard .backline b{display:grid;place-items:center;border:1px solid currentColor;width:52%;aspect-ratio:1;border-radius:50%;background:var(--paper);font-size:calc(var(--cardW,100px)*.32);box-shadow:0 0 0 3px #ad9b7a55}
+.pokerFelt,.duelFelt{display:flex;justify-content:space-evenly;align-items:center;gap:clamp(6px,2vw,22px);position:relative;max-width:760px;margin:10px auto 16px;padding:clamp(12px,3vw,30px) 8px;border-radius:24px;border:1px solid #aa925b75;background:radial-gradient(ellipse,#245a43,#153b2e 65%,#102820);box-shadow:inset 0 0 0 5px #08171340,inset 0 0 28px #0007,0 6px 16px #0003}
+.pokerFelt{--cardW:clamp(76px,18vw,132px)}
+.pokerSeat{display:grid;justify-items:center;gap:9px;min-width:0;flex:1}
+.pokerSeatTop{display:flex;gap:6px;align-items:center;color:#f4f7f1;font-size:16px}
+.pokerSeatTop span,.seatLabel small{color:#ffdf93;font-size:11px;background:#2b2418;border:1px solid #d9b66c77;border-radius:6px;padding:3px 7px}
+.chipBalance{display:flex;align-items:center;justify-content:center;gap:5px;color:#f8e0a8}
+.chipBalance b{font-size:20px}.chipBalance small{font-size:11px;color:#e4d9c3}
+.chipStack{display:inline-flex;vertical-align:middle;flex-direction:column-reverse;align-items:center;justify-content:center;min-width:24px;padding:2px}
+.chipStack i{display:block;width:25px;height:8px;margin-top:-1px;border-radius:50%;border:1px solid #e4b65d;background:repeating-conic-gradient(#c88b31 0deg 35deg,#fff3bd 36deg 50deg);box-shadow:0 2px 0 #6f481c,inset 0 0 0 4px #cc9a44}
+.chipStack.red i{border-color:#f7a5a9;background:repeating-conic-gradient(#b54959 0deg 35deg,#f7d9ce 36deg 50deg);box-shadow:0 2px 0 #6d2031,inset 0 0 0 4px #ae4752}
+.potCenter{display:grid;justify-items:center;align-content:center;gap:6px;min-width:64px;padding:12px 6px;border:1px solid #aa925b60;border-radius:50%/25%;background:#0a241b88;color:#fff0c4}
+.potCenter>span{font-size:10px;letter-spacing:.13em;font-weight:800}.potCenter>b{font-size:clamp(23px,5vw,34px);line-height:1}.potCenter small{font-size:10px;color:#ceccb8}.potCenter .chipStack i{width:36px;height:10px}
+.pokerCaption,.betCount{font-size:clamp(10px,2.6vw,12px);color:#d8e2d9;line-height:1.4}
+.betCount{color:#ffe2a0;border-top:1px solid #ffffff25;padding:5px}
+.panel .game81 .svbet{max-width:570px;justify-content:center;border:1px solid #d9b66544;border-radius:12px;background:#0e1818;padding:9px}
+.panel .game81 .svbet input{accent-color:#dfba70}
+.panel .game81 .svr button,.panel .game81 .svbet button{min-height:44px;padding:9px 16px}
+.panel .game81 .primary{background:#e9c47d!important;color:#2a2115!important}
+.duelFelt{--cardW:clamp(64px,15vw,98px);background:radial-gradient(ellipse,#343845,#151b25 70%);border-color:#aab8cf48;padding:15px}
+.cardSeat{display:grid;justify-items:center;gap:8px;flex:1}
+.seatLabel{font-weight:800;display:flex;align-items:center;gap:5px}
+.seatStatus{font-size:12px;color:#c5d0e0}
+.cardSlot{display:grid;place-items:center;width:var(--cardW);aspect-ratio:5/7;border:1px dashed #bec9df66;background:#0a0f1866;border-radius:8%;color:#9ca8c0;font-size:22px}
+.duelVs{font:italic 800 20px Georgia;color:#b7c5d8}
+.bwReserve{border:1px solid #ffffff1b;border-radius:12px;padding:9px 10px;background:#0d111b80;color:#c6cedb;font-size:12px}
+.miniCards{--cardW:clamp(18px,6vw,33px);display:flex;gap:5px;justify-content:center;margin-top:6px;min-height:20px}
+.bwHand{background:#121923;border:1px solid #aabbd34d;border-radius:14px;padding:10px 6px 14px;margin:10px auto;max-width:760px}
+.handLabel{display:flex;justify-content:space-between;font-weight:800;padding:0 6px 12px;color:#d3deec;font-size:12px}
+.cardFan{--cardW:clamp(27px,calc((100vw - 78px)/9),65px);display:flex;justify-content:center;gap:clamp(2px,.65vw,7px)}
+.panel .game63 button.cardPick{display:block;min-height:0;min-width:0;padding:0;background:none;border:0;border-radius:7%;box-shadow:none;transition:transform .16s ease}
+.panel .game63 button.cardPick.selected{transform:translateY(-6px);outline:2px solid #e8c77b;outline-offset:2px;filter:drop-shadow(0 0 6px #e8c77b)}
+.panel .game63 button.cardPick:hover{transform:translateY(-4px)}
+.usedCard{opacity:.27;filter:grayscale(1);position:relative}
+.usedCard:after{content:"";position:absolute;inset:50% 3% auto;height:2px;background:#fbcea8;transform:rotate(-50deg)}
+.panel .game63 .primary{min-width:45%;background:#e8c987!important;color:#2d2618!important}
+@media(prefers-reduced-motion:no-preference){.revealHand .playcard:not(.covered){animation:cardReveal .38s ease-out}@keyframes cardReveal{0%{transform:perspective(460px) rotateY(80deg) translateY(-8px);opacity:.55}100%{transform:none;opacity:1}}}
+@media(max-width:480px){.pokerFelt{gap:3px;padding:17px 4px;border-radius:15px}.pokerSeat{gap:7px}.pokerSeatTop{font-size:13px}.potCenter{min-width:42px;padding:9px 3px}.potCenter small{font-size:9px}.panel .game81 .svbet{flex-wrap:wrap}.panel .game81 .svbet input{flex-basis:100%}.cardFan{gap:2px;--cardW:clamp(22px,calc((100vw - 78px)/9),48px)}}
