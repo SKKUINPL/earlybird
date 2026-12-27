@@ -80,6 +80,16 @@ const phrases=`
 피지컬 1대1|Reflex Games
 두뇌 1대1|Brain Games
 더 지니어스 · 데블스 플랜|The Genius · The Devil's Plan
+데블스 플랜1|The Devil's Plan 1
+데블스 플랜2|The Devil's Plan 2
+데블스 플랜3|The Devil's Plan 3
+더 지니어스1|The Genius 1
+더 지니어스2|The Genius 2
+더 지니어스3|The Genius 3
+피의 게임X|Bloody Game X
+소사이어티 게임2|Society Game 2
+더 타임 호텔|The Time Hotel
+논리 퍼즐|Logic Puzzle
 게임 홈|Home
 즐겨찾기|Favorites
 최근 플레이|Recent

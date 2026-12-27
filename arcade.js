@@ -94,6 +94,28 @@ const art = [
 names.push(...Arena.titles);
 Quartet.list.forEach(([name],k)=>names[88+k]=name);
 cats.push("더 지니어스 · 데블스 플랜");ci.push("Brain");
+// Broadcast of first appearance (Korean series/season), including other survival shows.
+const gameSource = Object.freeze({
+  58: "데블스 플랜3", // 포인트오목
+  59: "데블스 플랜2", // 벽바둑 (first version)
+  60: "데블스 플랜3", // 컬러링크
+  61: "더 지니어스3", // 십이장기
+  62: "데블스 플랜3", // 힛스테이
+  63: "더 지니어스2", // 흑과백
+  64: "논리 퍼즐", // 한붓길: no verified broadcast appearance
+  77: "데블스 플랜3", // 그라데이션
+  78: "데블스 플랜3", // 무거운 13
+  79: "피의 게임X", // 초이스 홀덤
+  80: "소사이어티 게임2", // 러시아장기
+  81: "더 지니어스1", // 인디언 포커
+  82: "데블스 플랜1", // 블라인드 오목
+  83: "피의 게임X", // 3층 오목
+  84: "더 지니어스3", // 양면포커
+  85: "더 지니어스3", // 모노레일
+  86: "더 타임 호텔", // 금은동
+  87: "데블스 플랜2", // 스나이퍼 홀덤
+});
+
 const catalogTabs=[{id:0,label:cats[0]},{id:1,label:cats[1]},{id:2,label:"1대1"},{id:5,label:cats[5]}];
 const retiredGames=new Set([0,2,3,5,6,7,8,9,11,12,14,15,16,17,18,19,20,21,22,23,24,27,28,30,32,33,34,35,36,39,40,50,52,54,55,56,57]);
 const isSolo=i=>i<25||Quartet.has(i)||[37,42,45,46].includes(i);
@@ -307,7 +329,7 @@ function catalog() {
           cat(i) +
           '">' +
           I(ci[cat(i)]) +
-          (i>=58&&!isSolo(i)?([60,64].includes(i)?"퍼즐 · 시간 대결":"전략 · AI / 친구"):cats[cat(i)]) +
+          (gameSource[i] ?? cats[cat(i)]) +
           '</small>'+championLine(i)+'</button><button aria-label="즐겨찾기" class="heart ' +
           (favs.includes(i) ? "liked" : "") +
           '" onclick="fav(' +
