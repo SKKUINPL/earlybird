@@ -2,6 +2,13 @@
 const localeKey='hp-language';
 let lang=localStorage.getItem(localeKey)==='en'?'en':'ko';
 const phrases=`
+발사 신호에 반응하는 5회 도전! 반응이 빠를수록 높은 점수, 미리 누르면 해당 회차 0점.|Five quick-draw attempts. Faster reactions score higher; early shots score zero.
+좌우 버튼으로 균형을 잡고 최대 60초 동안 버텨요. 오래 버틸수록 높은 점수!|Balance left and right for up to 60 seconds. The longer you last, the higher your score!
+화살표의 반대 방향을 누르세요. 15문제의 정확도와 반응 속도로 점수를 얻어요.|Choose the opposite arrow. Score for accuracy and speed across 15 questions.
+사전에 있는 비밀 단어를 정하고 상대가 말하도록 유도하세요. 공백·숫자·기호는 지뢰로 사용할 수 없어요. 지뢰가 터질 때까지 번갈아 대화하세요.|Choose a dictionary word and lure your opponent into saying it. Spaces, numbers and symbols are not allowed. Alternate messages until a mine is triggered.
+무료 문맥 기반 연습봇입니다. 실제 GPT는 아니며 API 비용이 없습니다.|Free context-based practice bot (not GPT). No API fees.
+연습봇|Practice bot
+
 나의 지뢰|My mine
 전체 대화 기록|Full conversation
 대화를 이어가세요|Continue the conversation

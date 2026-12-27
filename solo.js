@@ -1,5 +1,5 @@
 // Single-player best records. Lower errors rank first; scores rank highest first.
-const soloMetrics={1:{unit:'km',low:true,max:20016},4:{unit:'점',max:400},10:{unit:'점',max:1500},45:{unit:'점',max:9999},13:{unit:'ms',low:true,max:30000}};
+const soloMetrics={1:{unit:'km',low:true,max:20016},4:{unit:'점',max:400},10:{unit:'점',max:1500},45:{unit:'점',max:9999},37:{unit:'점',max:5000},42:{unit:'점',max:6000},46:{unit:'점',max:3000},13:{unit:'ms',low:true,max:30000}};
 const soloKey=i=>i===4?'soloPersonal_4_four':'soloPersonal_'+i;
 function formatSolo(i,v){
  const m=soloMetrics[i];if(!m||v==null||!Number.isFinite(+v))return '기록 없음';
