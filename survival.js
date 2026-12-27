@@ -18,7 +18,8 @@ let body='',mint='#68f5d5',gold='#ffcd71',blue='#91a7ff',ink='#14213b';
 function dot(x,y,r,c,t=''){body+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#ffffff66" stroke-width="2"/>';if(t)label(x,y,t,ink,r)}
 function label(x,y,t,c,size){body+='<text x="'+x+'" y="'+(y+size*.34)+'" text-anchor="middle" font-family="Arial" font-weight="900" fill="'+c+'" font-size="'+size+'">'+t+'</text>'}
 function rect(x,y,w,h,c){body+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="8" fill="'+c+'" stroke="#ffffff55" stroke-width="2"/>'}
-if(k===10){[9,6,5,7].forEach((v,i)=>{rect(114+i*44,66,40,54,mint);label(114+i*44,66,v,ink,27)});label(180,123,"⌖","#ff695e",82)}else if(k===0)seq(7).forEach(i=>{rect(69+i*37,86,32,61,['#111524','#62687a','#adb2c5','#fff'][3-Math.abs(i-3)]);label(69+i*37,88,'0123789'[i],Math.abs(i-3)>1?mint:ink,22)})
+if(k===0){['#21232c','#555965','#aaacb5','#fff','#aaacb5','#555965','#21232c'].forEach((c,i)=>{let x=48+i*44;rect(x,85,38,57,c);body+='<ellipse cx="'+x+'" cy="61" rx="16" ry="5" fill="#151720"/>';rect(x,90,24,24,'#28b77b');label(x,90,[0,1,2,3,7,8,9][i],'white',17)})}
+else if(k===10){[9,6,5,7].forEach((v,i)=>{rect(114+i*44,66,40,54,mint);label(114+i*44,66,v,ink,27)});label(180,123,"⌖","#ff695e",82)}else if(k===0)seq(7).forEach(i=>{rect(69+i*37,86,32,61,['#111524','#62687a','#adb2c5','#fff'][3-Math.abs(i-3)]);label(69+i*37,88,'0123789'[i],Math.abs(i-3)>1?mint:ink,22)})
 else if(k===1)seq(3).forEach(i=>{rect(113+i*67,83,58,98,['#b24153','#197568','#445aa3'][i]);label(113+i*67,55,[11,12,9][i],'white',24);[6,5,1].slice(0,i===1?3:2).forEach((v,j)=>dot(113+i*67,118-j*20,10,gold,i===2?v-1:v))})
 else if([2,4,7].includes(k)) (k===2?['2','5','?']:k===4?['?','8']:['9','?']).forEach((v,i,a)=>{body+='<g transform="translate('+(180+(i-(a.length-1)/2)*72)+' 85) rotate('+((i-(a.length-1)/2)*14)+')">';rect(0,0,75,101,v==='?'?'#41447c':i?mint:'#fff6da');label(0,0,v,v==='?'?mint:ink,50);body+='</g>'})
 else if(k===9){body+='<path d="M66 56L281 79M180 68V135M135 135H225M94 59L72 105H116ZM262 77L240 122H284Z" fill="none" stroke="'+gold+'" stroke-width="5"/>';dot(94,90,14,gold);dot(252,109,10,'silver');dot(273,109,10,'peru')}
@@ -39,7 +40,7 @@ async function run(id){
  if(id===87&&pokerAside){
  show('<div class="sv duo poker"><section>'+body+'<div class="actionTray"><h3>'+msg+'</h3>'+actions+'</div></section>'+pokerAside()+'</div>');return
  }
- show('<section class="sv"><strong>'+head+'</strong>'+body+'<h3>'+msg+' <small id="svtime"></small></h3>'+actions+'<div class="svlog">'+map(log.slice(-14).reverse(),s=>'<div>'+s+'</div>')+'</div></section>')
+ show('<section class="sv game'+id+'"><strong>'+head+'</strong>'+body+'<h3>'+msg+' <small id="svtime"></small></h3>'+actions+'<div class="svlog">'+map(log.slice(-14).reverse(),s=>'<div>'+s+'</div>')+'</div></section>')
  }
  function wager(max,call=0,unit=1){
  if(!max)return '';
@@ -78,37 +79,65 @@ async function run(id){
 if(id===77||id===63){
  const grad=id===77,N=grad?7:9,shade=i=>grad?3-Math.abs(i-3):i%2*3,col=i=>'sv'+shade(i);
  let first=random(2),sets=[];
- const cup=(v,c)=>grad?'<span class="gradCup '+c+'"><b>'+v+'</b></span>':badge(v,c);
+ const cube=v=>'<b class="jade">'+v+'</b>',cup=(v,c)=>grad?'<span class="vessel tone'+c+'">'+(v==null?'':cube(v))+'</span>':badge(v,c);
+ const rack=s=>'<div class="rack">'+s+'</div>',off=s=>'<button disabled>'+s+'</button>';
  function build(a,s){if(a.length===7){if(s===30)sets.push(a);return}for(let v=last(a)||0;v<=9&&v+s<=30;v++)if(a.at(-2)!==v)build([...a,v],s+v)}
  if(grad)build([],0);
  async function setup(){
- let a=[0,1,2,3,7,8,9],until=Date.now()+300000;
- for(;;){body=row(map(a,(v,i)=>'<div>'+btn(i,'+')+cup(v,col(i))+btn(i+7,'−')+'</div>'));
- let valid=sum(a)<=30&&a.every((v,i)=>!i||v>=a[i-1]&&v!==a[i-2]);
- let x=await input('Σ '+sum(a)+' / 30 '+(valid?'✓':t('순서·중복·합 확인','Check order, repeats and sum')),row(btn(14,t('무작위','Shuffle'))+(valid?btn(15,t('배치 확정','Confirm'),'primary'):'')),Math.max(1,until-Date.now()));
- if(x<0)return pick(sets);if(x===15)return a;if(x===14)a=pick(sets).slice();else a[x%7]=Math.max(0,Math.min(9,a[x%7]+(x<7?1:-1)))
+ let a=[],until=Date.now()+300000;
+ for(;;){
+ const total=sum(a),ready=a.length===7;
+ body=rack(map(seq(7),i=>i<a.length?btn(30+i,cup(a[i],col(i)),'holder'):cup(null,col(i))))+
+ '<div class="meter">'+t('합계 ','Total ')+total+' / 30 <span>'+a.length+' / 7</span></div><div class="charge"><div style="width:'+total/30*100+'%"></div></div>';
+ const possible=n=>{const next=[...a,n];for(let v=0;next.length<7;v++)if(next.filter(x=>x===v).length<2){next.push(v);v--}return sum(next)<=30};
+ const bank='<div class="bank">'+map(seq(20),i=>{let n=i%10;return ready||!possible(n)||a.filter(x=>x===n).length>Math.floor(i/10)?off(cube(n)):btn(n,cube(n))})+'</div>';
+ let x=await input(t('숫자를 누르면 자동 정렬돼요 · 컵을 눌러 빼기','Tap to sort · tap a cup to remove'),bank+row(btn(14,t('비우기','Clear'))+btn(15,t('무작위','Shuffle'))+(ready?btn(16,t('배치 확정','Confirm'),'primary'):off(t('배치 확정','Confirm')))),Math.max(1,until-Date.now()));
+ if(x<0)return pick(sets);if(x===16&&ready)return a;
+ if(x===15)a=pick(sets).slice();else if(x===14)a=[];else if(x>=30)a.splice(x-30,1);else a.push(x);
+ a.sort((x,y)=>x-y);impact('glass')
  }}
+
+
+
+
+
  for(let match=1;match<=5;match++){
  head='SET '+match;log=[];
  let hands=grad?await both(setup,()=>rand(lv===2?sets.filter(a=>a[4]>=7):sets)):[seq(N),seq(N)],left=[seq(N),seq(N)],points=[0,0],hist=[];
  for(let r=1;r<=N;r++){
  const play=[],start=first;
- for(let p of [start,1-start]){
+
  head='R'+r+' / '+N+'　'+vs(points);
- body=row(map(left[opp].map(shade).sort(),c=>cup('?','sv'+c)))+row(cup(play[opp]==null?'…':'?',play[opp]==null?'':col(play[opp])));
- play[p]=await turn(p,()=>input(p===start?t('먼저 내세요','Lead'):t('상대 색을 보고 내세요','Respond to the shade'),row(map(left[p],i=>btn(i,grad?cup(hands[p][i],col(i)):hands[p][i],grad?'cupBtn':col(i))))),()=>{
+ function stage(sel,reveal=false){
+ const used=hist.map(h=>h.shades[opp]);
+ const enemy=map(seq(7),i=>{const j=used.indexOf(shade(i));if(j<0)return cup(null,col(i));used.splice(j,1);return '<span class="spent">'+cup(null,col(i))+'</span>'});
+ const duel=map([self,opp],q=>{let i=q===self?sel:play[q];return '<div>'+who(q)+(i==null?'<span class="mystery">?</span>':cup(q===self||reveal?hands[q][i]:null,col(i)))+'</div>'});
+ return '<div class="vault">'+who(opp)+t(' · 사용 표시는 실제 위치와 무관해요',' · usage by shade')+rack(enemy)+'</div><div class="showdown">'+duel.replace('</div><div>','</div><strong>VS</strong><div>')+'</div>'
+ }
+ const hand=(sel,active)=>rack(map(seq(7),i=>{let view=cup(hands[self][i],col(i));return !left[self].includes(i)?'<span class="spent">'+view+'</span>':active?btn(i,view,'holder'+(sel===i?' raised':'')):view}));
+ for(let p of [start,1-start]){
+ async function chooseCup(){
+ let sel=null;
+ for(;;){
+ body=stage(sel);
+ let x=await input(p===start?t('선공 · 컵을 선택하세요','Lead · choose a cup'):t('후공 · 상대 컵 색을 보고 고르세요','Respond to the shade'),hand(sel,true)+row(sel==null?off(t('컵 제출','Submit')):btn(99,hands[self][sel]+t(' 제출',' · Submit'),'primary')));
+ if(x===99&&sel!=null){body=stage(sel)+hand(sel,false);return sel}
+ sel=x;impact('glass')
+ }}
+ if(grad)body=stage(play[self])+hand(play[self],false);else body=row(map(left[opp].map(shade).sort(),c=>cup('?','sv'+c)))+row(cup(play[opp]==null?'…':'?',play[opp]==null?'':col(play[opp])));
+ play[p]=await turn(p,()=>grad?chooseCup():input(p===start?t('먼저 내세요','Lead'):t('상대 색을 보고 내세요','Respond to the shade'),row(map(left[p],i=>btn(i,grad?cup(hands[p][i],col(i)):hands[p][i],grad?'cupBtn':col(i))))),()=>{
  if(!lv||p===start||lv===1&&random(3)===0)return rand(left[p]);
  let c=shade(play[0]),pool=grad?sets.filter(a=>hist.every(h=>a.some((v,j)=>shade(j)===h.c&&v===h.n))).flatMap(a=>a.filter((v,j)=>shade(j)===c&&!hist.some(h=>h.c===c&&h.n===v))):seq(9).filter(i=>shade(i)===c&&!hist.some(h=>!h.d&&h.b===i));
  let value=i=>sum(pool.map(v=>Math.sign(hands[p][i]-v)))/Math.max(pool.length,1)-hands[p][i]*.115;
  return left[p].slice().sort((a,b)=>value(b)-value(a))[0]})
  }
  let val=play.map((i,p)=>hands[p][i]),w=result(val);if(w>=0){first=w;points[w]++}if(grad)impact('glass');
- hist.push({c:shade(play[0]),n:val[0],b:val[1],d:val[0]-val[1],val});
+ hist.push({shades:play.map(shade),c:shade(play[0]),n:val[0],b:val[1],d:val[0]-val[1],val});
  left.forEach((a,p)=>a.splice(a.indexOf(play[p]),1));
  let ending=Math.abs(points[0]-points[1])>N-r||r===N;
  log.push('R'+r+'　'+val[self]+' '+(w<0?'=':w===self?'>':'<')+' '+(grad?val[opp]:shade(play[opp])?'○':'●'));
  if(ending&&!grad)log=hist.map((h,i)=>'R'+(i+1)+'　'+vs(h.val));
- head=vs(points);body=row(map([self,opp],p=>cup(p===self||grad||ending?val[p]:'?',col(play[p]))));
+ head=vs(points);body=grad?stage(play[self],true)+hand(null,false):row(map([self,opp],p=>cup(p===self||grad||ending?val[p]:'?',col(play[p]))));
  await review(w<0?t('비겼어요','Tie'):who(w)+t(' 득점',' scores'));
  if(ending)break
  }
@@ -218,7 +247,12 @@ if([80,82,83].includes(id)){
 if(id===85){
  const shapes=['━','┃','┏','┓','┛','┗'],ends=[[1,-1],[100,-100],[1,100],[-1,100],[-1,-100],[1,-100]],dirs=ends.flat().slice(0,4);
  let b=new Map([[0,0],[1,0]]),proof=false,p=0,highlight=[];
- const rail=k=>{if(k==null)return '·';const paths=['M0 50H100','M50 0V100','M100 50Q50 50 50 100','M0 50Q50 50 50 100','M0 50Q50 50 50 0','M100 50Q50 50 50 0'],d=paths[k];return '<svg viewBox="0 0 100 100" class="railArt"><path d="'+d+'" stroke="#5a3927" stroke-width="40" stroke-dasharray="7 8" fill="none"/><path d="'+d+'" stroke="#a7b4b8" stroke-width="25" fill="none"/><path d="'+d+'" stroke="#493b2f" stroke-width="15" fill="none"/></svg>'};
+ const rail=(k,station=false)=>{
+ const d=['M0 50H100','M50 0V100','M100 50A50 50 0 0 0 50 100','M0 50A50 50 0 0 1 50 100','M0 50A50 50 0 0 0 50 0','M100 50A50 50 0 0 1 50 0'][k];
+ return '<svg viewBox="0 0 100 100" class="railArt">'+map(seq(36),i=>'<circle cx="'+(i*37%98)+'" cy="'+(i*53%97)+'" r="1.6" fill="#e5ffad" opacity=".55"/>')+
+ map([[36,'#887b62'],[32,'#c4b89b'],[41,'#533326','7 6'],[39,'#986345','5 8'],[26,'#383732'],[23,'#fff5da'],[17,'#6b5544'],[15,'#b39976','5 8']],([w,c,dash])=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>')+
+ (station?'<path fill="#ffdc91" stroke="#623724" stroke-width="3" d="M22 13H78V28H22Z"/><path fill="#eb6239" stroke="#753822" stroke-width="3" d="M12 16L29 4H71L88 16Z"/><path stroke="#43526a" stroke-width="8" d="M33 20v7M50 20v7M67 20v7"/><path fill="#ffe3af" stroke="#705642" stroke-width="3" d="M13 74H87V84H13Z"/>':'<circle cx="13" cy="14" r="7" fill="#36783d"/><circle cx="11" cy="11" r="5" fill="#65ac40"/>')+'</svg>'};
+ function canAdd(i,temp){const a=[...temp.keys(),i];return !b.has(i)&&!temp.has(i)&&b.size+temp.size<18&&(proof||a.length<=3&&aligned(a)&&a.some(k=>dirs.some(d=>b.has(k+d))))}
  function aligned(a){let x=a.slice().sort((a,b)=>a-b),d=x[1]-x[0];return x.length<2||[1,100].includes(d)&&x.every((v,i)=>v===x[0]+d*i)}
  function solve(){
  let path=new Map(),seen=new Set([0,1]);
@@ -236,18 +270,25 @@ if(id===85){
  for(let n=0;n<=18-b.size;n++){let sol=walk(-1,1,n);if(sol)return sol}
  return null
  }
- function grid(temp=new Map()){
- let a=[...b.keys(),...temp.keys()],ys=a.map(i=>Math.round(i/100)),xs=a.map((i,j)=>i-100*ys[j]),x0=Math.min(...xs)-2,y0=Math.min(...ys)-2,width=Math.max(...xs)-x0+3,height=Math.max(...ys)-y0+3;
- return '<div class="svrail" style="grid-template-columns:repeat('+width+',1fr)">'+map(seq(width*height),j=>{let i=x0+j%width+100*(y0+Math.floor(j/width));return btn(i,rail(b.get(i)??temp.get(i)),temp.has(i)||highlight.includes(i)?'focus':i===0||i===1?'station':'')})+'</div>'
+ function grid(temp=new Map(),active=false){
+ let a=[...b.keys(),...(proof?temp.keys():[])],ys=a.map(i=>Math.round(i/100)),xs=a.map((i,j)=>i-100*ys[j]),x0=Math.min(...xs)-(proof?2:3),y0=Math.min(...ys)-(proof?2:3),width=Math.max(...xs)-x0+(proof?3:4),height=Math.max(...ys)-y0+(proof?3:4);
+ if(height<6){y0-=Math.floor((6-height)/2);height=6}
+ return '<div class="railMap" style="grid-template-columns:repeat('+width+',1fr);max-width:'+width*73+'px">'+map(seq(width*height),j=>{
+ const i=x0+j%width+100*(y0+Math.floor(j/width));
+ if(b.has(i)||temp.has(i))return '<span class="land '+(temp.has(i)?'draft':highlight.includes(i)?'recent':'')+'">'+rail(b.get(i)??temp.get(i),i===0||i===1)+'</span>';
+ return active&&canAdd(i,temp)?btn(i,'+','target'):'<span></span>'
+ })+'</div>'
  }
  for(;;){
  head=t('남은 철로 ','Rails left ')+(18-b.size);body=grid();
  let action=await turn(p,async()=>{
  let temp=new Map(),s=0;
- for(;;){body=grid(temp);let a=[...temp.keys()],ok=a.length&&(proof||aligned(a)&&a.some(i=>dirs.some(d=>b.has(i+d))));
- let v=await input(proof?t('순환선을 완성해 증명하세요','Prove the loop'):t('방향을 고르고 칸을 누르세요','Select rail and position'),row(map(shapes,(x,i)=>btn(5000+i,rail(i),s===i?'focus':'')))+row((ok?btn(5010,t('놓기','Place'),'primary'):'')+(!a.length&&!proof?btn(5011,t('불가능 선언','Challenge')):'')+(proof?btn(5012,t('포기','Concede')):'')));
- if(v===5012)return 'give';if(v===5011)return 'challenge';if(v===5010)return [...temp];if(v>=5000){s=v-5000;continue}
- if(temp.has(v))temp.delete(v);else if(!b.has(v)&&b.size+a.length<18&&(proof||a.length<3))temp.set(v,s)
+ for(;;){body=grid(temp,true);let a=[...temp.keys()],ok=a.length&&(proof||aligned(a)&&a.some(i=>dirs.some(d=>b.has(i+d))));
+ let v=await input(proof?t('완성 증명 · 자유 배치','Proof · free placement'):a.length===3?t('세 장 선택 완료','Three tiles ready'):t('철로를 고르고 + 칸에 일렬로 놓으세요','Pick a track and extend in one line'),
+ '<div class="tracks">'+map(shapes,(x,i)=>btn(5000+i,rail(i),s===i?'land chosen':'land').replace('<button','<button aria-label="'+[t('가로','Horizontal'),t('세로','Vertical'),'↘','↙','↖','↗'][i]+'"'))+'</div>'+
+ row((a.length?btn(5013,t('↶ 한 장 취소','↶ Undo')):proof?'':btn(5011,t('불가능 선언','Challenge')))+(ok?btn(5010,a.length+t('장 배치 확정',' · Confirm'),'primary'):'<button class="primary" disabled>'+t('배치 확정','Confirm')+'</button>')+(proof?btn(5012,t('포기','Concede')):'')));
+ if(v===5013){temp.delete(last(a));continue} if(v===5012)return 'give';if(v===5011)return 'challenge';if(v===5010&&ok)return [...temp];if(v>=5000){s=v-5000;continue}
+ if(canAdd(v,temp)){temp.set(v,s);impact('stone')}
  }
  },()=>{
  let sol=solve();if(!sol)return proof?'give':'challenge';if(proof||sol.length<=3&&aligned(sol.map(a=>a[0])))return sol;
