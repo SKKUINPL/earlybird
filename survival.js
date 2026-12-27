@@ -7,7 +7,7 @@ const data=[
 ['러시아장기','Russian Chess','말을 놓거나 맨 위 내 말을 옮겨 한 줄을 만드세요. 더 작은 말만 덮을 수 있어요. 동시에 완성되면 상대가 이겨요.','Place or move a visible piece over a smaller one or into a gap. Make three in a row. Simultaneous lines favor your opponent.'],
 ['인디언 포커','Indian Poker','내 카드는 숨겨져요. 1~10 두 장씩, 선은 1칩 이상 올려야 해요. 10을 들고 폴드하면 10칩을 더 잃어요.','See only the rival card. Two copies of 1–10. Open with at least one chip. Folding a 10 costs ten extra.'],
 ['블라인드 오목','Blind Gomoku','돌을 놓으면 10가지 색 중 하나가 무작위로 정해져요. 내 돌의 위치를 기억하고 다섯 개 이상 이으세요. 대국이 끝나면 선공은 흑돌, 후공은 백돌로 드러나요.','Each stone gets one of ten random colors. Remember your moves and connect five or more. Only at the end does the first side turn black and the second white.'],
-['3층 오목','Three-Level Gomoku','처음 1·2·2·1개는 중앙과 내 돌 옆을 피해요. 이후 빈칸에 놓거나 이웃한 같거나 낮은 더미로 이동해요. 정확히 오목, 3층 다섯 곳 또는 연결된 3층 세 곳으로 승리. 2판 먼저 이기세요.','Open 1–2–2–1 away from center and your neighbors. Place or move to adjacent equal or lower stacks. Exact five, five towers or three connected towers. First to two wins.'],
+['3층 오목','Three-Level Gomoku','처음 1·2·2·1개는 중앙과 내 돌 옆을 피해요. 이후 빈칸에 놓거나 이웃한 같거나 낮은 더미로 이동해요. 정확히 오목, 3층 다섯 곳 또는 연결된 3층 세 곳으로 승리. 한 판으로 승부가 결정돼요.','Open 1–2–2–1 away from center and your neighbors. Place or move to adjacent equal or lower stacks. Exact five, five towers or three connected towers. One game decides the match.'],
 ['양면포커','Double Poker','앞뒤 홀짝이 달라요. 양면은 두 배를 걸고 두 숫자 모두 상대보다 커야 이겨요. 양면 승리 시 추가 10칩을 받아요.','Opposite parity on each face. Both costs double and must win on both sides for ten bonus chips.'],
 ['모노레일','Monorail','한 줄로 붙은 철로 1~3장을 기존 타일 옆에 놓아 모든 철로가 한 고리가 되면 승리! 불가능 선언을 받으면 남은 타일로 완성해야 해요.','Place 1–3 consecutive tiles in one line touching the board. Close a single loop through all tiles. Answer a challenge by proving a solution.'],
 ['금은동','Gold Silver Bronze','금 3g, 은 2g, 동 1g. 선은 3~12g, 후는 ±2g. 무게만 공개한 뒤 베팅하고 금, 은, 동 개수 순으로 비교해요. 최종 칩이 많으면 승리!','Gold 3g, silver 2g, bronze 1g. Open at 3–12g, follow within 2g. Bet on visible weights. Compare gold, then silver, then bronze counts. Most chips wins.']
@@ -211,10 +211,9 @@ if([80,82,83].includes(id)){
  const cup=id===80,blind=id===82,hex=id===83,size=cup?3:15,colors=['#ff6279','#ff9a42','#ffde52','#63e698','#53baff','#ab86ff','#ff85ca','#19e4e1','#aecf31','#4954e9'];
  let coords=[];for(let y=hex?-5:0;y<(hex?6:size);y++)for(let x=hex?-5:0;x<(hex?6:size);x++)if(!hex||Math.abs(x+y)<=5)coords.push([x,y]);
  const ix=new Map(coords.map(([x,y],i)=>[x+100*y,i])),ids=seq(coords.length),neighbor=(i,d)=>ix.get(coords[i][0]+100*coords[i][1]+d),dirs=hex?[1,100,99]:[1,100,99,101],near=ids.map(i=>[1,-1,100,-100,99,-99].map(d=>neighbor(i,d)).filter(x=>x!=null));
- let scores=[0,0],chooser=random(2),timed=1;const black=0;
+ let chooser=random(2),timed=1;const black=0;
 
  if(cup&&!room)timed=await input(t('한 수 제한 시간','Turn clock'),row(btn(1,'10s')+btn(0,'OFF')));
- for(let round=1;round<=5;round++){
  body="";let start=blind?black:hex?await turn(chooser,()=>input(t('순서 선택','Pick order'),row(btn(self,t('선공','First'))+btn(opp,t('후공','Second')))),()=>chooser):random(2);
  let B=ids.map(()=>[]),stock=[[0,2,2,2],[0,2,2,2]],moves=[],color=-1,w=-1,line=[],skip=0;
  const top=i=>B[i]?.at(-1),owner=i=>top(i)?.p,height=i=>B[i].length,opening=()=>hex&&moves.length<6;
@@ -251,6 +250,12 @@ if([80,82,83].includes(id)){
  return '<div class="svboard '+(hex?'svhex':cup?'svcup':reveal?'svblind unveiled':'svblind')+'">'+map(ids,i=>{
  let a=top(i),[x,y]=coords[i],c=a?(a.p===self?'#68f5d5':'#ff967e'):'';
  let style=hex?'left:'+(50+(x+y/2)*9)+'%;top:'+(50+y*9)+'%':'';
+ if(hex){
+ const h=height(i),side=a?.p===self?'hexOwn':'hexRival';
+ const stone=a?'<span class="hexStone '+side+' level'+h+'">'+h+'</span>':'';
+ const cl=[src===i?'focus':'',line.includes(i)?'hexWin':'',targets.includes(i)?'target':'',last(moves)?.[1]===i?'latest':''].join(' ');
+ return btn(i,stone,cl,style)
+ }
  if(blind){
  const stone=a?'<span style="--paint:'+colors[a.color]+';--final:'+(a.p===black?'#171929':'#fafbff')+'"></span>':'';
  return btn(i,stone,[line.includes(i)?'run':'',last(moves)?.[1]===i?'latest':''].join(' '))
@@ -260,7 +265,7 @@ if([80,82,83].includes(id)){
  const max=cup?80:hex?160:225;
  for(let k=0;k<max;k++){
  let p=start^(opening()?[0,1,1,0,0,1][k]:k%2),opts=legal(p);
- head=(hex?vs(scores)+'　':'')+(k+1)+' / '+max+' · '+(blind?(self===black?t('선공','First'):t('후공','Second')):'🟢')+' '+who(self)+(hex?' ×'+stock[self][1]:'');
+ head=hex?'<div class="hexStatus"><span>'+t('단판 승부','Single game')+' · '+(k+1)+' / '+max+'</span><div class="hexPlayers">'+map([self,opp],u=>'<div><span class="hexSwatches">'+map([1,2,3],h=>'<i class="hexStone '+(u===self?'hexOwn':'hexRival')+' level'+h+'">'+h+'</i>')+'</span><b>'+who(u)+'</b><small>'+t('남은 돌','Stones')+' '+stock[u][1]+'</small></div>')+'</div></div>':(k+1)+' / '+max+' · '+(blind?(self===black?t('선공','First'):t('후공','Second')):'🟢')+' '+who(self);
  body=board();let m=null;
  if(opts.length)m=await turn(p,async()=>{
  let src=null,until=Date.now()+10000;
@@ -282,8 +287,7 @@ if([80,82,83].includes(id)){
  for(let u of cup?[1-p,p]:[p,1-p]){line=win(u)||[];if(line.length){w=u;break}}
  if(w>=0)break
  }
- if(w>=0){scores[w]++;chooser=1-w}
- body=board(true);head=hex?vs(scores):names[id];
+ body=board(true);head=hex?t('단판 승부 종료','Game complete'):names[id];
  if(blind){
  head='⚫ '+who(0)+'　·　⚪ '+who(1);
  draw(t('돌의 색을 공개합니다','Revealing stones'));
@@ -291,8 +295,8 @@ if([80,82,83].includes(id)){
  body=body.replace('svblind unveiled','svblind revealed')
  }
  await review(w<0?t('무승부','Draw'):who(w)+t(' 승리',' wins'));
- if(!hex||scores.includes(2)||round===5)return done(hex?result(scores):w,hex?vs(scores):moves.length+t('수',' moves'))
- }}
+ return done(w,moves.length+t('수',' moves'))
+ }
 
 if(id===85){
  const shapes=['━','┃','┏','┓','┛','┗'],ends=[[1,-1],[100,-100],[1,100],[-1,100],[-1,-100],[1,-100]],dirs=ends.flat().slice(0,4);

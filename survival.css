@@ -33,3 +33,28 @@
 .sv .gradCup{position:relative;display:inline-grid;place-items:center;width:clamp(35px,7vw,65px);height:clamp(49px,9vw,83px);border-radius:12% 12% 28% 28% / 12% 12% 18% 18%;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);box-shadow:inset 8px 0 12px #ffffff29,inset -9px 0 12px #0006;color:#fff;border:1px solid #ffffff55;font-size:22px;animation:cupAppear .3s ease}
 .sv .gradCup:before{content:'';position:absolute;top:0;left:0;width:100%;height:13%;border-radius:50%;background:#ffffff35;border:1px solid #ffffff70}.sv .gradCup b{position:relative;z-index:1}.sv .cupBtn{padding:4px;background:#14202c;min-width:0}.sv .gradCup.sv0{background:linear-gradient(90deg,#0b0d13,#303238,#07080c)!important}.sv .gradCup.sv1{background:linear-gradient(90deg,#3a3d46,#777a80,#343641)!important}.sv .gradCup.sv2{background:linear-gradient(90deg,#9ca3ad,#d1d5d9,#7d858e)!important}.sv .gradCup.sv3{background:linear-gradient(90deg,#e3e3e2,#fff,#d2d4d8)!important}
 @keyframes cupAppear{from{transform:translateY(-8px);opacity:.5}to{transform:translateY(0);opacity:1}}.sv .railArt{display:block;width:100%;height:100%;max-width:76px;aspect-ratio:1}.sv .svrail button{background:radial-gradient(#466448,#213e33);border-color:#56705a;padding:0}.sv .svrail .station{background:linear-gradient(135deg,#567f8f,#2c555d)}.sv .svrail .focus{animation:cupAppear .3s;box-shadow:inset 0 0 0 2px #f5d896}.sv .svr button>.railArt{width:44px;height:44px}
+
+
+/* Three-level stones occupy the full circular slot; the number tracks stack height. */
+.panel .sv .svhex{width:100%;height:auto;aspect-ratio:1;display:block;container-type:inline-size}
+.panel .sv .svhex button{width:8.7%;height:8.7%;min-width:0;min-height:0;padding:0;box-sizing:border-box;overflow:visible}
+.panel .sv .svhex .hexStone{position:absolute;inset:0;transform:none;width:100%;height:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(11px,4.2cqw,21px);line-height:1;font-weight:900;box-sizing:border-box;pointer-events:none}
+.game83 .hexStone{color:#142c30;text-shadow:none;background:radial-gradient(circle at 30% 22%,#ffffff32,transparent 38%),var(--stone);box-shadow:inset 0 1px 2px #ffffff66,inset 0 -2px 4px #0003,0 2px 4px #0005}
+.game83 .hexStone.hexOwn.level1{--stone:#b9f6e7}
+.game83 .hexStone.hexOwn.level2{--stone:#52c5aa}
+.game83 .hexStone.hexOwn.level3{--stone:#12675a;color:#fff}
+.game83 .hexStone.hexRival.level1{--stone:#ffd6c3}
+.game83 .hexStone.hexRival.level2{--stone:#ef956f}
+.game83 .hexStone.hexRival.level3{--stone:#a63f30;color:#fff}
+.panel .sv .svhex button:has(.hexStone):hover{filter:none;box-shadow:none}
+.panel .sv .svhex .focus .hexStone{outline:2px solid #8effdf;outline-offset:-2px}
+.panel .sv .svhex .target:has(.hexStone)::after{content:"";position:absolute;inset:0;border:2px solid #fff49c;border-radius:50%;pointer-events:none}
+.panel .sv .svhex .latest .hexStone{outline:2px solid #ffe588;outline-offset:-2px}
+.panel .sv .svhex .hexWin .hexStone{outline:3px solid #ffda79;outline-offset:-3px}
+.hexStatus{display:grid;gap:10px;font-size:12px}
+.hexPlayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hexPlayers>div{display:grid;justify-items:center;gap:3px;min-width:0;background:#101d2d90;border-radius:9px;padding:6px}
+.hexPlayers b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eff9ff}
+.hexPlayers small{font-size:11px;color:#b7c7ce}
+.hexSwatches{display:flex;gap:4px}
+.hexSwatches .hexStone{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font:800 11px/1 sans-serif;font-style:normal}
