@@ -57,3 +57,13 @@
 .panel .game63 .primary{min-width:45%;background:#e8c987!important;color:#2d2618!important}
 @media(prefers-reduced-motion:no-preference){.revealHand .playcard:not(.covered){animation:cardReveal .38s ease-out}@keyframes cardReveal{0%{transform:perspective(460px) rotateY(80deg) translateY(-8px);opacity:.55}100%{transform:none;opacity:1}}}
 @media(max-width:480px){.pokerFelt{gap:3px;padding:17px 4px;border-radius:15px}.pokerSeat{gap:7px}.pokerSeatTop{font-size:13px}.potCenter{min-width:42px;padding:9px 3px}.potCenter small{font-size:9px}.panel .game81 .svbet{flex-wrap:wrap}.panel .game81 .svbet input{flex-basis:100%}.cardFan{gap:2px;--cardW:clamp(22px,calc((100vw - 78px)/9),48px)}}
+
+/* Isolate card colors from legacy game-wide red and accent classes. */
+.panel .sv .playcard.paper{background:linear-gradient(145deg,#fff9,transparent 65%),#f7f3e7!important;color:var(--ink)!important}
+.panel .sv .playcard.paper.red{background:linear-gradient(145deg,#fff9,transparent 65%),#f7f3e7!important;color:#b02638!important}
+.panel .sv .playcard b,.panel .sv .playcard i{color:inherit}
+.panel .sv .playcard .corner b,.panel .sv .playcard .backline b{font-family:Georgia,'Times New Roman',serif;line-height:1}
+.panel .sv .chipStack.red{background:none!important}
+.panel .sv .chipBalance b,.panel .sv .potCenter b{color:#ffe4a3}
+.panel .sv.game81 #svtime{display:inline-block;position:static;width:auto;margin:0 0 0 8px;color:#ffdc88}
+.panel .sv.game81 #svtime:empty{display:none}
