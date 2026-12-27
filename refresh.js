@@ -11,15 +11,30 @@ let worldArt;
 async function gpsPick(prompt){
  if(!worldArt)worldArt=fetch('world.json').then(r=>r.json()).then(data=>{
  const {scale,translate}=data.transform;
- const arcs=data.arcs.map(a=>{let x=0,y=0;return a.map(([u,v])=>[(180+translate[0]+(x+=u)*scale[0]).toFixed(3),(90-translate[1]-(y+=v)*scale[1]).toFixed(3)].join(','))});
+ const arcs=data.arcs.map(a=>{let x=0,y=0;return a.map(([u,v])=>[180+translate[0]+(x+=u)*scale[0],90-translate[1]-(y+=v)*scale[1]])});
+ // Keep each coastline continuous across ±180°, clipping a copy at either edge.
+ function ring(indices){
+ const pts=[];let prev,lo=360,hi=0;
+ for(const n of indices){
+ const part=n<0?arcs[~n].slice().reverse():arcs[n];
+ for(let [x,y] of part){
+ if(prev!=null)x+=360*Math.round((prev-x)/360);
+ prev=x;lo=Math.min(lo,x);hi=Math.max(hi,x);pts.push([x,y])
+ }
+ }
+ // The Antarctic outer coast winds all the way around the pole.
+ if(Math.abs(prev-pts[0][0])>180)pts.push([prev,180],[pts[0][0],180]);
+ const path=offset=>'M'+pts.map(([x,y])=>(x+offset).toFixed(3)+','+y.toFixed(3)).join(' ')+'Z';
+ return path(0)+(lo<-.00001?path(360):'')+(hi>360.00001?path(-360):'')
+ }
  return data.objects.countries.geometries.map((g,j)=>{
  const polygons=g.type==='Polygon'?[g.arcs]:g.arcs;
- const d=polygons.flat().map(r=>'M'+r.map(n=>n<0?arcs[~n].slice().reverse().join(' '):arcs[n].join(' ')).join(' ')+'Z').join('');
+ const d=polygons.flat().map(ring).join('');
  return '<path fill="'+['#8ccdb1','#93c9a0','#b0d7a4','#81c6b0','#a1cca2'][j%5]+'" d="'+d+'"/>'
  }).join('')
  }).catch(()=>'<path fill="#92cba6" d="'+gpsLand+'"/>');
  let id=gen,art=await worldArt;if(id!==gen)return new Promise(()=>{});
- show(prompt+'<div class="atlasTools"><button>−</button><button>1×</button><button>＋</button></div><div class="atlasWindow"><div class="field atlas"><svg width="100%" height="100%" viewBox="0 0 360 180"><g stroke="#245669" stroke-width=".15" fill-rule="evenodd">'+art+'</g><path fill="none" stroke="#daf9ff55" stroke-width=".13" d="'+A(24).map(i=>'M'+15*i+' 0v180M0 '+15*i+'h360').join('')+'"/><path stroke="#fff8" stroke-width=".22" d="M180 0V180M0 90H360"/></svg></div></div>');
+ show(prompt+'<div class="atlasTools"><button>−</button><button>1×</button><button>＋</button></div><div class="atlasWindow"><div class="field atlas"><svg width="100%" height="100%" viewBox="0 0 360 180" preserveAspectRatio="none"><g stroke="#245669" stroke-linejoin="round" stroke-width=".15" fill-rule="evenodd">'+art+'</g><path fill="none" stroke="#daf9ff55" stroke-width=".13" d="'+A(24).map(i=>'M'+15*i+' 0v180M0 '+15*i+'h360').join('')+'"/><path stroke="#fff8" stroke-width=".22" d="M180 0V180M0 90H360"/></svg></div></div>');
  const frame=$('.atlasWindow'),box=$('.atlas'),buttons=$('.atlasTools').querySelectorAll('button');
  let z=1;
  function zoom(k){let u=(frame.scrollLeft+frame.clientWidth/2)/z,v=(frame.scrollTop+frame.clientHeight/2)/z;z=Math.max(1,Math.min(8,k));box.style.width=100*z+'%';frame.scrollLeft=u*z-frame.clientWidth/2;frame.scrollTop=v*z-frame.clientHeight/2;buttons[1].textContent=z+'×';buttons[0].disabled=z===1;buttons[2].disabled=z===8}

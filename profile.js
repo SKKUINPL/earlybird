@@ -42,7 +42,7 @@ let rankAdSlot='3691042267';
 function rankAd(side){
  if(!/^\d+$/.test(rankAdSlot))return;
  const el=side.querySelector('.rankAd');el.hidden=false;
- el.querySelector('.adspace').innerHTML='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2467262554533580" data-ad-slot="'+rankAdSlot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+ el.querySelector('.adspace').innerHTML='<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2467262554533580" data-ad-slot="'+rankAdSlot+'" data-ad-format="auto" data-full-width-responsive="false"></ins>';
  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}
 }
 async function refreshOverall(){

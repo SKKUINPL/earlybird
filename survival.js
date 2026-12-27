@@ -6,7 +6,7 @@ const data=[
 ['초이스 홀덤','Choice Hold’em','1~5가 네 장씩. 첫 베팅 후 선이 한 장만 앞면으로 보여 주면 후가 고릅니다. 두 번째 베팅 후 포카드, 풀하우스, 스트레이트, 트리플, 투페어, 원페어 순으로 겨뤄요.','Four copies of 1–5. Bet, offer one card face up and one down, then pick and bet again. Quads beat full house, straight, trips, two pair and pair.'],
 ['러시아장기','Russian Chess','말을 놓거나 맨 위 내 말을 옮겨 한 줄을 만드세요. 더 작은 말만 덮을 수 있어요. 동시에 완성되면 상대가 이겨요.','Place or move a visible piece over a smaller one or into a gap. Make three in a row. Simultaneous lines favor your opponent.'],
 ['인디언 포커','Indian Poker','내 카드는 숨겨져요. 1~10 두 장씩, 선은 1칩 이상 올려야 해요. 10을 들고 폴드하면 10칩을 더 잃어요.','See only the rival card. Two copies of 1–10. Open with at least one chip. Folding a 10 costs ten extra.'],
-['블라인드 오목','Blind Gomoku','흑이 색을 정하면 백이 따라 둬요. 두 번, 5초씩만 주인을 확인할 수 있어요. 내 돌 5개 이상을 이으세요.','Black sets the color, white follows. Peek twice for five seconds each. Connect five or more of your stones.'],
+['블라인드 오목','Blind Gomoku','돌을 놓으면 10가지 색 중 하나가 무작위로 정해져요. 내 돌의 위치를 기억하고 다섯 개 이상 이으세요. 대국이 끝나면 선공은 흑돌, 후공은 백돌로 드러나요.','Each stone gets one of ten random colors. Remember your moves and connect five or more. Only at the end does the first side turn black and the second white.'],
 ['3층 오목','Three-Level Gomoku','처음 1·2·2·1개는 중앙과 내 돌 옆을 피해요. 이후 빈칸에 놓거나 이웃한 같거나 낮은 더미로 이동해요. 정확히 오목, 3층 다섯 곳 또는 연결된 3층 세 곳으로 승리. 2판 먼저 이기세요.','Open 1–2–2–1 away from center and your neighbors. Place or move to adjacent equal or lower stacks. Exact five, five towers or three connected towers. First to two wins.'],
 ['양면포커','Double Poker','앞뒤 홀짝이 달라요. 양면은 두 배를 걸고 두 숫자 모두 상대보다 커야 이겨요. 양면 승리 시 추가 10칩을 받아요.','Opposite parity on each face. Both costs double and must win on both sides for ten bonus chips.'],
 ['모노레일','Monorail','한 줄로 붙은 철로 1~3장을 기존 타일 옆에 놓아 모든 철로가 한 고리가 되면 승리! 불가능 선언을 받으면 남은 타일로 완성해야 해요.','Place 1–3 consecutive tiles in one line touching the board. Close a single loop through all tiles. Answer a challenge by proving a solution.'],
@@ -208,15 +208,15 @@ if(id===78){
 }
 
 if([80,82,83].includes(id)){
- const cup=id===80,blind=id===82,hex=id===83,size=cup?3:15,colors=['#ff6279','#ff9a42','#ffde52','#63e698','#53baff','#ab86ff','#ff85ca'];
+ const cup=id===80,blind=id===82,hex=id===83,size=cup?3:15,colors=['#ff6279','#ff9a42','#ffde52','#63e698','#53baff','#ab86ff','#ff85ca','#19e4e1','#aecf31','#4954e9'];
  let coords=[];for(let y=hex?-5:0;y<(hex?6:size);y++)for(let x=hex?-5:0;x<(hex?6:size);x++)if(!hex||Math.abs(x+y)<=5)coords.push([x,y]);
  const ix=new Map(coords.map(([x,y],i)=>[x+100*y,i])),ids=seq(coords.length),neighbor=(i,d)=>ix.get(coords[i][0]+100*coords[i][1]+d),dirs=hex?[1,100,99]:[1,100,99,101],near=ids.map(i=>[1,-1,100,-100,99,-99].map(d=>neighbor(i,d)).filter(x=>x!=null));
- let scores=[0,0],chooser=random(2),count=7,ban=0,timed=1;const black=blind&&room?random(2):0;
- if(blind){count=await turn(0,()=>input(t('겉색 수','Colors'),row(map(seq(6),i=>btn(i+2,i+2)))),()=>7);ban=await turn(0,()=>input(t('직전 색 금지','Ban repeat color'),row(btn(1,'ON')+btn(0,'OFF'))),()=>0)}
+ let scores=[0,0],chooser=random(2),timed=1;const black=0;
+
  if(cup&&!room)timed=await input(t('한 수 제한 시간','Turn clock'),row(btn(1,'10s')+btn(0,'OFF')));
  for(let round=1;round<=5;round++){
  body="";let start=blind?black:hex?await turn(chooser,()=>input(t('순서 선택','Pick order'),row(btn(self,t('선공','First'))+btn(opp,t('후공','Second')))),()=>chooser):random(2);
- let B=ids.map(()=>[]),stock=[[0,2,2,2],[0,2,2,2]],moves=[],peeks=2,color=-1,w=-1,line=[],skip=0;
+ let B=ids.map(()=>[]),stock=[[0,2,2,2],[0,2,2,2]],moves=[],color=-1,w=-1,line=[],skip=0;
  const top=i=>B[i]?.at(-1),owner=i=>top(i)?.p,height=i=>B[i].length,opening=()=>hex&&moves.length<6;
  function legal(p){
  let a=[];for(let i of ids){
@@ -248,38 +248,49 @@ if([80,82,83].includes(id)){
  if(!blind){apply(m,p);let lose=win(1-p),victory=win(p);v=lose&&(cup||!victory)?-1e7:victory?1e7:v+z*4+height(j)*30;if(lv&&cup&&v<1e7&&legal(1-p).some(x=>{apply(x,1-p);let loss=win(1-p)&&!win(p);undo(x,1-p);return loss}))v-=2e6;undo(m,p)}
  return [m,v]}).sort((a,b)=>b[1]-a[1]);return rated[0][0]}
  function board(reveal=false,src=null,targets=[]){
- return '<div class="svboard '+(hex?'svhex':cup?'svcup':'svblind')+'">'+map(ids,i=>{
- let a=top(i),[x,y]=coords[i],c=a?(blind&&!reveal?colors[a.color]:blind?(a.p!==black?'#fff':'#111827'):a.p===self?'#68f5d5':'#ff967e'):'';
+ return '<div class="svboard '+(hex?'svhex':cup?'svcup':reveal?'svblind unveiled':'svblind')+'">'+map(ids,i=>{
+ let a=top(i),[x,y]=coords[i],c=a?(a.p===self?'#68f5d5':'#ff967e'):'';
  let style=hex?'left:'+(50+(x+y/2)*9)+'%;top:'+(50+y*9)+'%':'';
+ if(blind){
+ const stone=a?'<span style="--paint:'+colors[a.color]+';--final:'+(a.p===black?'#171929':'#fafbff')+'"></span>':'';
+ return btn(i,stone,[line.includes(i)?'run':'',last(moves)?.[1]===i?'latest':''].join(' '))
+ }
  return btn(i,(a?'<span style="background:'+c+';width:'+(cup?26+a.z*18:86)+'%">'+(cup?' SML'[a.z]:hex?height(i):'')+'</span>':'')+(cup?'<small>'+map(B[i].slice(0,-1),a=>(a.p===self?'🟢':'🟠')+' SML'[a.z])+'</small>':''),[line.includes(i)||src===i?'focus':'',targets.includes(i)?'target':'',last(moves)?.[1]===i?'latest':''].join(' '),style)
  })+'</div>'}
  const max=cup?80:hex?160:225;
  for(let k=0;k<max;k++){
  let p=start^(opening()?[0,1,1,0,0,1][k]:k%2),opts=legal(p);
- head=(hex?vs(scores)+'　':'')+(k+1)+' / '+max+' · '+(blind?(self!==black?'⚪':'⚫'):'🟢')+' '+who(self)+(hex?' ×'+stock[self][1]:'');
+ head=(hex?vs(scores)+'　':'')+(k+1)+' / '+max+' · '+(blind?(self===black?t('선공','First'):t('후공','Second')):'🟢')+' '+who(self)+(hex?' ×'+stock[self][1]:'');
  body=board();let m=null;
  if(opts.length)m=await turn(p,async()=>{
- let src=null,chosen=blind&&p!==black?color:-1,until=Date.now()+10000;
+ let src=null,until=Date.now()+10000;
  for(;;){
  let active=opts.filter(a=>a[0]===src).map(a=>a[1]);
  body=board(false,src,active);
- let extras=cup?row(map([1,2,3],z=>btn(-z,' SML'[z]+' ×'+stock[p][z],src===-z?'focus':'')))+t('상대','Rival')+' S/M/L '+stock[opp].slice(1).join('/'):blind?row((p===black?map(seq(count),c=>ban&&c===color?'':btn(300+c,'●',chosen===c?'focus':'','color:'+colors[c])):'')+(peeks&&k?btn(400,t('뒤집기','Peek')+' ×'+peeks):'')):'';
- let v=await input(opening()?t('초기 배치 · 중앙과 내 돌 옆은 제외','Opening · avoid center and own neighbors'):blind&&chosen<0?t('색을 선택하세요','Choose a color'):cup&&src==null?t('말을 고르세요','Select piece'):t('놓을 곳을 선택하세요','Choose destination'),extras,cup&&timed?Math.max(1,until-Date.now()):0,-99);
+ let extras=cup?row(map([1,2,3],z=>btn(-z,' SML'[z]+' ×'+stock[p][z],src===-z?'focus':'')))+t('상대','Rival')+' S/M/L '+stock[opp].slice(1).join('/'):'';
+ let v=await input(opening()?t('초기 배치 · 중앙과 내 돌 옆은 제외','Opening · avoid center and own neighbors'):cup&&src==null?t('말을 고르세요','Select piece'):t('놓을 곳을 선택하세요','Choose destination'),extras,cup&&timed?Math.max(1,until-Date.now()):0,-99);
  if(v===-99)return null;
- if(v===400){peeks--;body=board(true);draw(t('확인 중','Peek')+timeRail(5000));await wait(5000);continue}
- if(v>=300){chosen=v-300;continue}
- if(blind){if(chosen>=0&&!height(v))return [-1,v,1,chosen];continue}
+
+
+ if(blind){if(!height(v))return [-1,v,1,rnd(colors.length)];continue}
  let found=opts.find(a=>a[0]===(hex&&src==null?-1:src)&&a[1]===v);if(found)return found;
  src=src!==v&&opts.some(a=>a[0]===v)?v:null
  }
- },()=>[...cpu(p,opts),color]);
+ },()=>[...cpu(p,opts),blind?rnd(colors.length):color]);
  if(!m){moves.push([-1,-1]);if(!opts.length&&++skip===2)break;continue}
  skip=0;if(blind)color=m[3];apply(m,p);moves.push(m);impact('tap');
  for(let u of cup?[1-p,p]:[p,1-p]){line=win(u)||[];if(line.length){w=u;break}}
  if(w>=0)break
  }
  if(w>=0){scores[w]++;chooser=1-w}
- body=board(true);head=hex?vs(scores):names[id];await review(w<0?t('무승부','Draw'):who(w)+t(' 승리',' wins'));
+ body=board(true);head=hex?vs(scores):names[id];
+ if(blind){
+ head='⚫ '+who(0)+'　·　⚪ '+who(1);
+ draw(t('돌의 색을 공개합니다','Revealing stones'));
+ await wait(1550);if(gen!==serial)return;
+ body=body.replace('svblind unveiled','svblind revealed')
+ }
+ await review(w<0?t('무승부','Draw'):who(w)+t(' 승리',' wins'));
  if(!hex||scores.includes(2)||round===5)return done(hex?result(scores):w,hex?vs(scores):moves.length+t('수',' moves'))
  }}
 

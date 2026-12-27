@@ -1,0 +1,42 @@
+#rankSide{grid-template-columns:minmax(0,1fr)}
+#rankSide :is(.overall,.myrank,.rankAd,.adspace,.overallrows){min-width:0;max-width:100%;box-sizing:border-box}
+#rankSide .adspace{width:100%;contain:inline-size}
+#rankSide .myrank{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .wrap.homeLayout :is(#hero,#rankSide,#catalog,.hero,.overall,.rankAd,.cards){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ .homeMain .filters{flex-wrap:wrap;gap:6px;overflow:visible;margin-block:14px}
+ .homeMain .filters button{flex:1 1 auto;justify-content:center;padding:8px 10px;margin:0}
+ .homeMain .cards{gap:10px}
+}
+@media(max-width:540px){
+ .bar label{order:3;flex:0 0 100%;max-width:100%;box-sizing:border-box}
+ .bar nav{margin-top:2px;justify-content:space-between}
+}
+.panel .sv .svblind{
+ width:100%;box-sizing:border-box;grid-template:repeat(15,minmax(0,1fr))/repeat(15,minmax(0,1fr));
+ padding:1%;border-radius:10px;isolation:isolate;
+ background:repeating-linear-gradient(96deg,#85431408 0 1px,transparent 2px 6px),linear-gradient(145deg,#ffe2ab,#dfaa69);
+ box-shadow:inset 0 0 0 2px #976035,0 5px 0 #774322,0 9px 22px #05091366
+}
+.panel .sv .svblind button{
+ height:100%;display:grid;place-items:center;
+ background:linear-gradient(#83552e99 0 0) center/1px 100% no-repeat,linear-gradient(#83552e99 0 0) center/100% 1px no-repeat
+}
+.panel .sv .svblind button:is(:nth-child(49),:nth-child(57),:nth-child(113),:nth-child(169),:nth-child(177)):before{
+ content:"";position:absolute;width:18%;aspect-ratio:1;border-radius:50%;background:#553320;z-index:-1
+}
+.panel .sv .svblind span{
+ position:absolute;inset:5%;background-color:var(--paint);
+ background-image:radial-gradient(circle at 32% 21%,#fff9,transparent 24%),radial-gradient(circle at 40% 32%,transparent 30%,#0003 78%,#0008);
+ box-shadow:inset 0 1px 1px #fff7,inset 0 -2px 3px #0003,0 2px 3px #38160680;
+ animation:none;outline:none
+}
+.panel .sv .svblind .latest span{outline:2px solid #fff;outline-offset:-2px;animation:stoneDrop .19s ease-out}
+.panel .sv .svblind.unveiled span{animation:stoneReveal 1.4s ease-in-out both}
+.panel .sv .svblind.revealed span{background-color:var(--final);animation:none}
+.panel .sv .svblind:is(.unveiled,.revealed) button{pointer-events:none}
+.panel .sv .svblind.revealed .run span{outline:2px solid #ff5144;outline-offset:-1px}
+@keyframes stoneReveal{0%,20%{background-color:var(--paint)}100%{background-color:var(--final)}}
+@keyframes stoneDrop{from{transform:translateY(-15%) scale(1.2)}to{transform:none}}
+.panel .sv .svblind button>span{border-radius:50%!important;width:90%;height:90%;overflow:hidden}
+.panel .sv .svblind button:has(span):hover{box-shadow:none;filter:none}
