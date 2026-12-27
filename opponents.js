@@ -10,11 +10,6 @@ function opponent(mine){
   const v=j===4?botCash:Math.min(botCash,Math.max(0,Math.round(botCash/(5-j)*(tier(.5,.8,.95)+Math.random()*tier(1.5,.6,.45)))));
   botCash-=v;return v
  }
- case 27:{
-  if(j)return rnd(3);
-  const opt=pick([['문어의 심장은 세 개다','달에는 대기가 지구만큼 많다','금성의 하루는 1년보다 길다'],['상어는 뼈 대신 연골이 있다','펭귄은 북극에서만 산다','고래는 허파로 호흡한다'],['수성은 태양과 가장 가깝다','화성의 위성은 하나다','목성은 가장 큰 행성이다']]);
-  const bag=sampleCells(3,3);return [bag.map(i=>opt[i]),bag.indexOf(1)]
- }
  case 28:case 36:{let v=Math.random()<tier(.08,.26,.48)?1:previousChoice;previousChoice=mine;return v}
  case 30:return j?difficulty===2?[22,57,82]:sampleCells(100,3):rnd(100);
  case 31:{let v=ammo?(Math.random()<tier(.25,.49,.64)?0:pick([1,2])):pick([1,2,2]);ammo+=v-1;return v}
@@ -67,13 +62,13 @@ async function artDuel(){
   const v=await choose('<svg viewBox="0 0 360 220" width="280"><path d="'+deck[j][1]+'" fill="none" stroke="#66f3da" stroke-width="6"/></svg>'+title('그림 맞히기 · AI보다 빨리!'),idx.map(x=>deck[x][0]));
   const t=fluctuate(6000,3700,2100);
   if(idx[v]===j&&now()-start<t)a++;else b++;
-  await next(title(deck[j][0]) + txt(botLabel()+' 기록 '+t+'ms · '+a+' 대 '+b))
+  await next(title(deck[j][0]) + txt('AI 기록 '+t+'ms · '+a+' 대 '+b))
  }
  finish([a,b])
 }
 async function practiceSolo(){
  let a=0,b=0;
- const round=()=>title(names[g])+txt(botLabel()+' · '+a+' : '+b);
+ const round=()=>title(names[g])+txt('AI 연습 · '+a+' : '+b);
  if([3,15,20,21].includes(g)){
   for(let j=0;j<3;j++){
    const label={3:'신호가 바뀌면 딱 한 번 눌러요',15:'정확한 양만큼 먹이 주기',20:'목표에 맞춰 돌 키우기',21:'목표 층에서 멈추기'}[g];
@@ -95,7 +90,7 @@ async function practiceSolo(){
   for(let j=0;j<5;j++){
    let pos;do{pos=await grid(round()+txt('겹치지 않는 가장 작은 칸이 승리해요.'),5,i=>taken.includes(i)?'×':i+1)}while(taken.includes(pos));
    const free=A(25).filter(x=>!taken.includes(x)),cpu=free[rnd(Math.min(free.length,tier(12,7,4)))];
-   taken.push(pos,cpu);if(pos<cpu)a++;if(pos>cpu)b++;await next(title(playerLabel()+' '+(pos+1)+' · '+botLabel()+' '+(cpu+1)))
+   taken.push(pos,cpu);if(pos<cpu)a++;if(pos>cpu)b++;await next(title('나 '+(pos+1)+' · AI '+(cpu+1)))
   }
  }else if([17,22].includes(g)){return artDuel()}
  else if(g===8||g===23){
