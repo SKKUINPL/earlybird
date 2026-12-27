@@ -167,13 +167,21 @@ const Upgrades=(()=>{
   while(Date.now()<startAt+duration){let left=startAt+duration-Date.now();el.querySelector('.tugTime').textContent=Date.now()<startAt?'준비':(left/1000).toFixed(1)+'초';if(bot&&Date.now()>=startAt&&Math.random()<.15+difficulty*.06){pts[1]++;paint()}await wait(45)}
   window.removeEventListener('keydown',handler);let final=room?await sync(pts[me],true):pts;return result(final,'12초 줄다리기')
  }
+ function huntStatus(i,role,r,pulse){
+  const threat=pulse<=1?'critical':pulse<=4?'near':'far';
+  const status=pulse<=1?T('접촉 경보','Contact alert'):pulse<=4?T('근접 신호','Close signal'):T('원거리 신호','Distant signal');
+  return '<div class="huntHud '+threat+'" data-no-localize>'
+   +'<div class="huntHudTop"><span class="huntRole '+(i===role?'hunter':'runnerRole')+'"><i></i>'+ (i===role?T('추격자','Pursuer'):T('도망자','Runner'))+'</span><span class="huntRound">'+T('턴','TURN')+' <b>'+String(r+1).padStart(2,'0')+'</b><span> / 12</span></span></div>'
+   +'<div class="huntMetrics"><div class="huntMetric huntDistance"><div class="huntReadout"><span class="huntLabel">'+T('상대 거리 신호','Distance signal')+'</span><strong>'+pulse+'<small>'+T('칸',' tiles')+'</small></strong><span class="huntSignal"><i></i>'+status+'</span></div><div class="huntRadarShell" aria-hidden="true"><div class="radarPulse" style="--speed:'+(0.5+pulse*.12)+'s"></div><i class="huntRadarCenter"></i></div></div>'
+   +'<div class="huntMetric huntTime"><div class="huntLabel">'+T('남은 턴','Turns left')+'</div><strong>'+(12-r)+'<small>'+T('턴',' turns')+'</small></strong><div class="huntBars" aria-hidden="true">'+A(12).map(n=>'<i'+(n<12-r?' class="on"':'')+'></i>').join('')+'</div></div></div></div>';
+ }
  async function hunt(){
   let walls=[9,10,11,15,19,22,26,29,33,37,38,39],pts=[0,0];
   for(let role=0;role<2;role++){let p=[0,48],radar=true,decoy=true,fake=-1;
    for(let r=0;r<12;r++){let moves=await pair(async i=>{
     let enemy=fake>=0&&i===role?fake:p[1-i],pulse=dist(p[i],enemy,7),scan=false,ghost=-1;let valid=A(49).filter(k=>dist(k,p[i],7)<=1&&!walls.includes(k));
     if(pulse<10){tone(140,.12);await wait(90+pulse*45);tone(140,.12)}
-    for(;;){let v=await selection('<section class="upgrade hunt">'+header(i===role?'추격자':'도망자',(r+1)+' / 12 · 거리 '+pulse)+'<div class="radarPulse" style="--speed:'+(0.5+pulse*.12)+'s"></div>'+board(7,k=>'<i class="huntTile '+(walls.includes(k)?'blocked':k===p[i]?'runner':valid.includes(k)?'available':'')+'">'+(k===p[i]?'●':k===p[1-i]&&(scan||pulse===1)?'◉':walls.includes(k)?'▦':'')+'</i>')+'<div class="upActions">'+(i===role&&radar&&!scan?action('scan','탐색 1회'):i!==role&&decoy&&ghost<0?action('ghost','가짜 발소리'):'')+'</div><p>추격자는 12턴 안에 상대 한 칸 이내로 접근하세요. 거리 신호와 박동만 보이고, 탐색과 가짜 발소리는 한 번씩 사용할 수 있어요.</p></section>');
+    for(;;){let v=await selection('<section class="upgrade hunt">'+huntStatus(i,role,r,pulse)+board(7,k=>'<i class="huntTile '+(walls.includes(k)?'blocked':k===p[i]?'runner':valid.includes(k)?'available':'')+'">'+(k===p[i]?'●':k===p[1-i]&&(scan||pulse===1)?'◉':walls.includes(k)?'▦':'')+'</i>')+'<div class="upActions">'+(i===role&&radar&&!scan?action('scan','탐색 1회'):i!==role&&decoy&&ghost<0?action('ghost','가짜 발소리'):'')+'</div><p>추격자는 12턴 안에 상대 한 칸 이내로 접근하세요. 거리 신호와 박동만 보이고, 탐색과 가짜 발소리는 한 번씩 사용할 수 있어요.</p></section>');
     if(v==='scan'){scan=true;impact('glass');continue}if(v==='ghost'){ghost=pick(A(49).filter(x=>!walls.includes(x)));continue}if(valid.includes(+v))return [+v,scan,ghost]}
    },()=>cpuMove(p,walls,role,true));if(moves[role][1])radar=false;fake=moves[1-role][2];if(fake>=0)decoy=false;p=moves.map(x=>x[0]);impact('tap');if(dist(p[role],p[1-role],7)<=1){pts[role]+=12-r;break}}
    await next(title('추격 종료')+txt(score(pts)),role===0?'역할 교대':'결과')
