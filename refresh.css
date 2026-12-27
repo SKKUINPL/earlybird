@@ -31,8 +31,7 @@
 @keyframes hpClip{0%,100%{opacity:0}25%{opacity:1;transform:translateY(33px)}60%{opacity:1;transform:translateY(-6px)}}
 .knock{animation:hpHit 1.3s both;transform-origin:70px 135px}
 @keyframes hpHit{30%{transform:none}48%,100%{transform:translateX(-9px) rotate(-10deg);filter:brightness(1.5)}}
-.atlasTools{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
-.atlasWindow{overflow:auto;max-width:100%;border:1px solid #5a97b8;border-radius:12px;scrollbar-width:none}
+.atlasWindow{overflow:hidden;max-width:100%;border:1px solid #5a97b8;border-radius:12px;scrollbar-width:none}
 .atlasWindow .field.atlas{max-width:none!important;max-height:none!important;height:auto!important;aspect-ratio:2;margin:0;padding:0;touch-action:none;border:0;border-radius:0;background:radial-gradient(ellipse,#22628a,#10314f);cursor:crosshair}
 .atlas svg{display:block;position:absolute;inset:0}
 .atlas span{pointer-events:none}
@@ -45,3 +44,10 @@
 .panel .atlasWindow{aspect-ratio:2;min-height:0;contain:size}
 .panel #svtime.hpTime,.panel #memTime.hpTime,.panel .bombTimer.hpTime,.panel .tugTime.hpTime{display:block;position:static;transform:none;width:100%;height:8px;padding:0;margin:8px 0;line-height:0}
 .panel .hpTime{flex-shrink:0}
+
+/* Markers are centered on exact geographic coordinates. */
+.atlas .gpsGuess{display:block;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#ff4646;border:2px solid #fff;box-shadow:0 0 0 1px #16202c;pointer-events:none}
+.atlas .gpsCorrect{display:block;width:20px;height:20px;z-index:2;transform:translate(-50%,-50%);filter:drop-shadow(1px 0 0 #152534) drop-shadow(-1px 0 0 #152534) drop-shadow(0 1px 0 #152534) drop-shadow(0 -1px 0 #152534);pointer-events:none}
+.atlas .gpsCorrect::before,.atlas .gpsCorrect::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:1px}
+.atlas .gpsCorrect::before{width:20px;height:4px}
+.atlas .gpsCorrect::after{width:4px;height:20px}

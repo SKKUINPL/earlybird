@@ -34,17 +34,20 @@ async function gpsPick(prompt){
  }).join('')
  }).catch(()=>'<path fill="#92cba6" d="'+gpsLand+'"/>');
  let id=gen,art=await worldArt;if(id!==gen)return new Promise(()=>{});
- show(prompt+'<div class="atlasTools"><button>−</button><button>1×</button><button>＋</button></div><div class="atlasWindow"><div class="field atlas"><svg width="100%" height="100%" viewBox="0 0 360 180" preserveAspectRatio="none"><g stroke="#245669" stroke-linejoin="round" stroke-width=".15" fill-rule="evenodd">'+art+'</g><path fill="none" stroke="#daf9ff55" stroke-width=".13" d="'+A(24).map(i=>'M'+15*i+' 0v180M0 '+15*i+'h360').join('')+'"/><path stroke="#fff8" stroke-width=".22" d="M180 0V180M0 90H360"/></svg></div></div>');
- const frame=$('.atlasWindow'),box=$('.atlas'),buttons=$('.atlasTools').querySelectorAll('button');
- let z=1;
- function zoom(k){let u=(frame.scrollLeft+frame.clientWidth/2)/z,v=(frame.scrollTop+frame.clientHeight/2)/z;z=Math.max(1,Math.min(8,k));box.style.width=100*z+'%';frame.scrollLeft=u*z-frame.clientWidth/2;frame.scrollTop=v*z-frame.clientHeight/2;buttons[1].textContent=z+'×';buttons[0].disabled=z===1;buttons[2].disabled=z===8}
- buttons.forEach((b,i)=>b.onclick=()=>zoom([z/2,1,z*2][i]));zoom(1);
+ show(prompt+'<div class="atlasWindow"><div class="field atlas"><svg width="100%" height="100%" viewBox="0 0 360 180" preserveAspectRatio="none"><g stroke="#245669" stroke-linejoin="round" stroke-width=".15" fill-rule="evenodd">'+art+'</g><path fill="none" stroke="#daf9ff55" stroke-width=".13" d="'+A(24).map(i=>'M'+15*i+' 0v180M0 '+15*i+'h360').join('')+'"/><path stroke="#fff8" stroke-width=".22" d="M180 0V180M0 90H360"/></svg></div></div>');
+ const box=$('.atlas');
  return new Promise(resolve=>{
- let start;
- box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,frame.scrollLeft,frame.scrollTop,false]};
- box.onpointermove=e=>{if(!start)return;let dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>5)start[4]=true;if(start[4]){frame.scrollLeft=start[2]-dx;frame.scrollTop=start[3]-dy}};
- box.onpointercancel=()=>start=null;
- box.onpointerup=e=>{let p=start;start=null;if(!p||p[4])return;let b=box.getBoundingClientRect();let uv=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];zoom(1);box.onpointerup=null;box.onpointerdown=null;resolve(uv)}
+ let start=null;
+ box.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;box.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,false]};
+ box.onpointermove=e=>{if(start&&e.isPrimary&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)start[2]=true};
+ box.onpointercancel=e=>{if(e.isPrimary)start=null};
+ box.onpointerup=e=>{
+ if(!e.isPrimary)return;
+ const p=start;start=null;if(!p||p[2]||gen!==id)return;
+ const b=box.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
+ if(u<0||u>1||v<0||v>1)return;
+ box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;resolve([u,v])
+ }
  })
 }
 function showdownArt(i,a=[],ammo,guards){

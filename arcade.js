@@ -1027,8 +1027,7 @@ async function solo() {
       const label=lang==='en'?(city||tr(name)):name;
       trial++;
       let [u, v] = await gpsPick(
-        '<h2 data-no-localize>'+pic+" "+label+"</h2>" +
-          txt("왼쪽 서경 180° · 중앙 0° · 오른쪽 동경 180°"),
+        '<h2 data-no-localize>'+pic+" "+label+"</h2>",
       );
       let rad = Math.PI / 180,
         lat = 90 - 180 * v,
@@ -1045,17 +1044,11 @@ async function solo() {
             ),
         );
       n += km;
-      $(".field").insertAdjacentHTML(
+      $(".atlas").insertAdjacentHTML(
         "beforeend",
-        '<span style="left:' +
-          pct(u) +
-          ";top:" +
-          pct(v) +
-          '">🔴</span><span style="left:' +
-          pct((x + 180) / 360) +
-          ";top:" +
-          pct((90 - y) / 180) +
-          '">🏁</span>',
+        '<span class="gpsGuess" style="left:'+(u*100)+'%;top:'+(v*100)+'%"></span>'+
+        '<span class="gpsCorrect" role="img" aria-label="'+(lang==='en'?'Correct location':'정답 위치')+
+        '" style="left:'+((x+180)/360*100)+'%;top:'+((90-y)/180*100)+'%"></span>',
       );
       const [ko,en,fact,english]=facts[name]||[],isEN=lang==='en',serial=gen;
       let nation=isEN?en:ko,detail=isEN?english:fact;
