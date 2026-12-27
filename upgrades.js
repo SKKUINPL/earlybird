@@ -7,7 +7,7 @@ const Upgrades=(()=>{
  const result=(a,b)=>finish(a,b);
  function recap(html){panel().querySelector('.choices')?.insertAdjacentHTML('beforebegin','<section class="upRecap">'+html+'</section>')}
  function selection(html,ms=0,fallback=null){
-  show(html);const el=panel(),serial=gen;
+  show((ms?timeRail(ms):'')+html);const el=panel(),serial=gen;
   return new Promise(resolve=>{let timer;const done=v=>{clearTimeout(timer);el.onclick=null;if(serial===gen)resolve(v)};el.onclick=e=>{let b=e.target.closest('[data-command]');if(b&&!b.disabled){impact('pick');done(b.dataset.command)}};if(ms)timer=setTimeout(()=>done(fallback),ms)})
  }
  async function exchange(i,fn,cpu,pass=true){
@@ -93,16 +93,16 @@ const Upgrades=(()=>{
   }
  }
  async function shot(){
-  let ammo=[1,1],guards=[2,2],history=[],pts=[0,0];
+  let ammo=[1,1],guards=[3,3],history=[],pts=[0,0];
   const choices=['공격','방어','장전'];
   for(let r=1;r<=12;r++){
-   let draw=i=>selection('<section class="upgrade gun">'+header('ROUND '+r+' / 12','탄약 '+ammo[i]+' · 방어권 '+guards[i])+'<div class="duelScene"><i class="rival cowboy"><b></b><span></span></i><div class="crosshair">⊕</div><div class="myGun">▰</div></div><div class="upActions">'+[0,1,2].map(x=>action(x,choices[x]+(x===1?' '+guards[i]+'회':''),(!ammo[i]&&x===0||!guards[i]&&x===1)?'unavailable':'')).join('')+'</div><p>방어는 총 2번. 공격은 탄약 1개를 소모합니다.</p></section>',15000,'2').then(x=>{x=+x;return x===0&&!ammo[i]||x===1&&!guards[i]?2:x});
+   let draw=i=>selection('<section class="upgrade gun">'+header('ROUND '+r+' / 12','행동 선택')+showdownArt(i,[],ammo,guards)+'<div class="upActions">'+choices.map((v,x)=>'<button data-command="'+x+'" '+((x===0&&!ammo[i]||x===1&&!guards[i])?'disabled':'')+'>'+v+'</button>').join('')+'</div><p>상대가 장전할 때 공격하면 승리해요. 방패는 총 3회 사용할 수 있어요.</p></section>',15000,'2').then(Number);
    let a=await pair(draw,()=>pick([2,...(ammo[1]?[0,0]:[]),...(guards[1]?[1]:[])]));
    for(let i=0;i<2;i++){if(a[i]===0)ammo[i]--;if(a[i]===1)guards[i]--;if(a[i]===2)ammo[i]++}
    let w=a.includes(0)&&a.includes(2)?a.indexOf(0):-1;
    history.push(a);impact(a.includes(0)?'poison':a.includes(1)?'lock':'card');
-   ui('gun',header('ROUND '+r,'탄약 '+ammo.join(' : '))+'<div class="duelScene '+(a.includes(0)?'flash':'')+'"><i class="rival cowboy"><b></b><span></span></i><div class="crosshair">⊕</div><div class="myGun">▰</div></div><h2>'+a.map(x=>choices[x]).join('　/　')+'</h2>');
-   await wait(750);
+   ui('gun',header('ROUND '+r+' / 12','행동 공개')+showdownArt(room?me:0,a,ammo,guards)+'<h2>'+(w>=0?nicks[w]+' 공격 성공':a.includes(1)&&a.includes(0)?'방어 성공':a.includes(0)?'동시 사격':'다음 턴 준비')+'</h2>');
+   await wait(1800);
    if(w>=0)return result(winner(w),'공격 성공');
    if(r===12){pts=ammo;return result(pts,'12턴 종료 · 남은 탄약으로 승부')}
   }
@@ -112,7 +112,7 @@ const Upgrades=(()=>{
   ui('memory',header(adding?'숫자 하나 추가':'기억한 숫자를 입력하세요',adding?'1자리':s.length+'자리')+'<div class="bombFace"><span class="lamp"></span><output id="memTime"></output><div id="memDigits">—</div></div><div class="keypad">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>action(k,k)).join('')+'</div>');
   return new Promise(resolve=>{let value='',start=now(),el=root(),done=false;
    const end=v=>{if(done)return;done=true;clearInterval(timer);el.onclick=null;resolve(v)};
-   const timer=setInterval(()=>{if(!el.isConnected){clearInterval(timer);return}let left=Math.max(0,maxTime-now()+start);el.querySelector('#memTime').textContent=(left/1000).toFixed(1);if(!left)end(null)},50);
+   const timer=setInterval(()=>{if(!el.isConnected){clearInterval(timer);return}let left=Math.max(0,maxTime-now()+start);timeFill(el.querySelector('#memTime'),left/maxTime);if(!left)end(null)},50);
    el.onclick=e=>{let k=e.target.closest('[data-command]')?.dataset.command;if(!k)return;impact('coinTick');if(k==='⌫')value=value.slice(0,-1);else if(k==='✓'){if(value.length===(adding?1:s.length))end(value);return}else if(value.length<(adding?1:s.length))value+=k;el.querySelector('#memDigits').textContent=value||'—';if(adding&&value.length===1)end(value)}
   })
  }
@@ -122,7 +122,7 @@ const Upgrades=(()=>{
    if(room&&me!==i)ui('memory',header('상대의 기억력 확인 중',s.length+'자리')+'<div class="bombFace"><span class="lamp"></span>•••</div>');
    let v=await exchange(i,async()=>{if(s&&await keypad(s)!==s)return null;return keypad('',true)},()=>j>4+difficulty*5&&Math.random()<.42?null:String(rnd(10)));
    if(v===null)return result(winner(1-i),'정답 '+s);s+=v;impact('drop');
-   ui('memory',header('기억하세요',s.length+'자리')+'<div class="bombFace revealDigits">'+esc(s)+'</div>');await wait(Math.min(3200,1300+s.length*90))
+   ui('memory',header('기억하세요',s.length+'자리')+timeRail(Math.min(3200,1300+s.length*90))+'<div class="bombFace revealDigits">'+esc(s)+'</div>');await wait(Math.min(3200,1300+s.length*90))
   }
   return result([0,0],'40자리 완성')
  }
@@ -134,9 +134,9 @@ const Upgrades=(()=>{
  }
  async function reverseSolo(){
   const keys=['↑','→','↓','←'],seq=A(15).map(()=>rnd(4));let score=0,correct=0,total=0;
-  await next(title(T('반대 방향 15문제','15 opposite directions'))+txt(T('정답당 100점 + 빠른 반응 최대 100점. 3초 안에 반대로 누르세요.','100 points per correct answer + up to 100 speed points. Choose within 3 seconds.')) ,T('도전 시작','Start'));
-  for(let i=0;i<seq.length;i++){let start=now();let x=await selection('<section class="upgrade reverse">'+header(T('반대 방향을 선택하세요','Choose the opposite direction'),(i+1)+' / 15 · '+score+T('점',' pts'))+'<div class="arrowStage">'+keys[seq[i]]+'</div><div class="arrowKeys">'+keys.map((k,n)=>action(n,k)).join('')+'</div></section>',3000,'-1');let elapsed=Math.min(3000,Math.round(now()-start));total+=elapsed;
-   if(+x===(seq[i]+2)%4){correct++;score+=100+Math.max(0,Math.floor((3000-elapsed)/30));impact('glass')}else impact('poison')
+  await next(title(T('반대 방향 15문제','15 opposite directions'))+txt(T('정답당 100점 + 빠른 반응 최대 100점. 5초 안에 반대로 누르세요.','100 points per correct answer + up to 100 speed points. Choose within 5 seconds.')) ,T('도전 시작','Start'));
+  for(let i=0;i<seq.length;i++){let start=now();let x=await selection('<section class="upgrade reverse">'+header(T('반대 방향을 선택하세요','Choose the opposite direction'),(i+1)+' / 15 · '+score+T('점',' pts'))+'<div class="arrowStage">'+keys[seq[i]]+'</div><div class="arrowKeys">'+keys.map((k,n)=>action(n,k)).join('')+'</div></section>',5000,'-1');let elapsed=Math.min(5000,Math.round(now()-start));total+=elapsed;
+   if(+x===(seq[i]+2)%4){correct++;score+=100+Math.max(0,Math.floor((5000-elapsed)/50));impact('glass')}else impact('poison')
   }
   return {score,detail:T('정답 ','Correct ')+correct+' / 15 · '+T('총 응답 시간 ','Total response time ')+(total/1000).toFixed(2)+'s'}
  }
@@ -211,7 +211,7 @@ const Upgrades=(()=>{
   let score=0,details=[],session=gen;
   for(let r=0;r<5;r++){
    ui('western',header('ROUND '+(r+1)+' / 5',score+T('점',' pts'))+'<div class="westScene"><div class="sun"></div><div class="rival cowboy"><b></b><span></span></div><div class="dust"></div><div class="myGun">▰</div><div class="signal">'+T('대기','WAIT')+'</div></div>'+action('shoot',T('발사','Shoot'),'primary'));
-   let elapsed=await new Promise(resolve=>{let start=null,el=root(),done=false,expiry;const b=el.querySelector('button');const finish=v=>{if(done||session!==gen)return;done=true;clearTimeout(timer);clearTimeout(expiry);b.disabled=true;b.onpointerdown=null;b.onclick=null;if(v!==null){impact('poison');el.classList.add('flash')}resolve(v)};let timer=setTimeout(()=>{if(!el.isConnected||session!==gen)return;start=now();el.querySelector('.signal').textContent='DRAW!';el.classList.add('ready');impact('glass');expiry=setTimeout(()=>finish(null),2000)},1500+rnd(3000));const shoot=()=>finish(start===null?-1:Math.max(1,Math.round(now()-start)));b.onpointerdown=e=>{e.preventDefault();shoot()};b.onclick=e=>{if(e.detail===0)shoot()}});
+   let elapsed=await new Promise(resolve=>{let start=null,el=root(),done=false,expiry;const b=el.querySelector('button');const finish=v=>{if(done||session!==gen)return;done=true;clearTimeout(timer);clearTimeout(expiry);b.disabled=true;b.onpointerdown=null;b.onclick=null;if(v!==null){impact('poison');el.classList.add('flash')}resolve(v)};let timer=setTimeout(()=>{if(!el.isConnected||session!==gen)return;start=now();el.querySelector('.signal').textContent='DRAW!';el.classList.add('ready');el.querySelector('.signal').insertAdjacentHTML('afterend',timeRail(2000));impact('glass');expiry=setTimeout(()=>finish(null),2000)},1500+rnd(3000));const shoot=()=>finish(start===null?-1:Math.max(1,Math.round(now()-start)));b.onpointerdown=e=>{e.preventDefault();shoot()};b.onclick=e=>{if(e.detail===0)shoot()}});
    let points=elapsed===null||elapsed<0?0:Math.max(0,1000-elapsed);score+=points;details.push(elapsed===null?T('시간 초과','Timeout'):elapsed<0?T('조기 발사','Early shot'):elapsed+'ms');root().querySelector('.signal').textContent=points+T('점',' pts');await wait(650)
   }
   return {score,detail:details.map((x,i)=>(i+1)+': '+x).join(' · ')}
@@ -219,17 +219,17 @@ const Upgrades=(()=>{
  async function bridgeSolo(){
   await next(title(T('흔들리는 다리','Shaky bridge'))+txt(T('좌우 버튼으로 균형을 잡아 최대 60초 버티세요. 1초당 100점. 바람은 점점 강해집니다.','Balance with left/right for up to 60 seconds. 100 points per second. Wind gets stronger.')),T('도전 시작','Start'));
   let x=50,v=.04,start=now(),last=start,elapsed=0;
-  ui('bridge',header(T('균형을 잡으세요','Keep your balance'),'0.00s / 60s')+'<div class="bridgeScene"><div class="bridgeDeck"><span>🚶</span></div></div><div class="bridgeRecord"><strong>0</strong>'+T('점',' pts')+'<div><i></i></div></div><div class="upActions">'+action('left',T('◀ 왼쪽','◀ Left'))+action('right',T('오른쪽 ▶','Right ▶'))+'</div>');
+  ui('bridge',header(T('균형을 잡으세요','Keep your balance'),'')+'<div class="bridgeScene"><div class="bridgeDeck"><span>🚶</span></div></div><div class="bridgeRecord"><strong>0</strong>'+T('점',' pts')+'<div><i></i></div></div><div class="upActions">'+action('left',T('◀ 왼쪽','◀ Left'))+action('right',T('오른쪽 ▶','Right ▶'))+'</div>');
   let el=root();el.querySelectorAll('button').forEach((b,i)=>{const move=()=>{v+=i?.9:-.9;impact('tap')};b.onpointerdown=e=>{e.preventDefault();move()};b.onclick=e=>{if(e.detail===0)move()}});
-  while(x>0&&x<100&&elapsed<60000){let t=now(),dt=Math.min(2,(t-last)/23);elapsed=t-start;last=t;let wind=1+elapsed/30000;v+=((x-50)*.001+Math.sin(elapsed/470)*.035*wind+Math.sin(elapsed/830)*.012*wind)*dt;x+=v*dt;el.querySelector('.bridgeDeck').style.transform='rotate('+((x-50)*.7)+'deg)';el.querySelector('.bridgeDeck span').style.left=Math.max(0,Math.min(100,x))+'%';el.querySelector('header small').textContent=(Math.min(60000,elapsed)/1000).toFixed(2)+'s / 60s';el.querySelector('.bridgeRecord strong').textContent=Math.floor(Math.min(60000,elapsed)/10);el.querySelector('.bridgeRecord i').style.width=(Math.min(60000,elapsed)/600)+'%';await wait(23)}
+  while(x>0&&x<100&&elapsed<60000){let t=now(),dt=Math.min(2,(t-last)/23);elapsed=t-start;last=t;let wind=1+elapsed/30000;v+=((x-50)*.001+Math.sin(elapsed/470)*.035*wind+Math.sin(elapsed/830)*.012*wind)*dt;x+=v*dt;el.querySelector('.bridgeDeck').style.transform='rotate('+((x-50)*.7)+'deg)';el.querySelector('.bridgeDeck span').style.left=Math.max(0,Math.min(100,x))+'%';timeFill(el.querySelector('header small'),1-elapsed/60000);el.querySelector('.bridgeRecord strong').textContent=Math.floor(Math.min(60000,elapsed)/10);el.querySelector('.bridgeRecord i').style.width=(Math.min(60000,elapsed)/600)+'%';await wait(23)}
   const ms=Math.min(60000,Math.round(elapsed));return {score:Math.floor(ms/10),detail:T('버틴 시간 ','Survived ')+(ms/1000).toFixed(2)+'s / 60s'}
  }
  const soloGame=id=>({37:westernSolo,42:bridgeSolo,46:reverseSolo}[id])();
  async function bomb(){
-  let remaining=12000+random(6000),i=random(2),r=0;
+  let remaining=12000+random(6000),duration=remaining,i=random(2),r=0;
   while(remaining>0){let delay=250+140*r,limit=remaining;
-   const view=()=>header('남은 시간','PASS '+r)+'<div class="bombTimer">'+(remaining/1000).toFixed(1)+'</div><div class="bombTable"><div>'+label(0)+'</div><div class="bombIcon '+(i?'right':'left')+'">💣</div><div>'+label(1)+'</div></div>'+action('pass','폭탄 넘기기','primary');
-   if(!root()?.classList.contains('bomb'))ui('bomb',view());let el=root(),start=now();el.querySelector('header small').textContent='PASS '+r;el.querySelector('.bombIcon').className='bombIcon '+(i?'right':'left');el.querySelector('button').disabled=!!room&&me!==i||bot&&i===1;let ticker=setInterval(()=>{if(!el.isConnected){clearInterval(ticker);return}el.querySelector('.bombTimer').textContent=(Math.max(0,limit-now()+start)/1000).toFixed(1)},50);
+   const view=()=>header('남은 시간','PASS '+r)+'<div class="bombTimer"></div><div class="bombTable"><div>'+label(0)+'</div><div class="bombIcon '+(i?'right':'left')+'">💣</div><div>'+label(1)+'</div></div>'+action('pass','폭탄 넘기기','primary');
+   if(!root()?.classList.contains('bomb'))ui('bomb',view());let el=root(),start=now();el.querySelector('header small').textContent='PASS '+r;el.querySelector('.bombIcon').className='bombIcon '+(i?'right':'left');el.querySelector('button').disabled=!!room&&me!==i||bot&&i===1;let ticker=setInterval(()=>{if(!el.isConnected){clearInterval(ticker);return}timeFill(el.querySelector('.bombTimer'),(limit-now()+start)/duration)},50);
    let t=await exchange(i,()=>new Promise(resolve=>{let b=el.querySelector('button');b.disabled=true;let timer=setTimeout(()=>resolve(limit),limit);setTimeout(()=>{if(el.isConnected)b.disabled=false},delay);b.onclick=()=>{clearTimeout(timer);b.disabled=true;impact('drop');resolve(Math.min(limit,Math.max(delay,now()-start)))}}),async()=>{let t=Math.min(limit,delay+300+rnd(450));await wait(t);return t},false);
    clearInterval(ticker);remaining-=t;if(remaining>0){i=1-i;r++;impact('tap')}
   }impact('poison');return result(winner(1-i),'폭탄이 '+label(i)+' 손에서 터졌어요.')
@@ -237,15 +237,15 @@ const Upgrades=(()=>{
  async function tug(){
   const duration=12000,pts=[0,0];let startAt=Date.now()+1500;
   if(room){let ready=await sync(Date.now()+2500,true);startAt=Math.max(...ready)}
-  ui('tugGame',header('12초 줄다리기','양쪽에서 당기세요')+'<div class="tugTime">준비</div><div class="tugScene"><div class="ropeTeam"><span class="puller left"><i class="personHead"></i><i class="personBody"></i><i class="personArm"></i><i class="personLeg"></i></span><i class="rope"></i><span class="puller right"><i class="personHead"></i><i class="personBody"></i><i class="personArm"></i><i class="personLeg"></i></span><b>🚩</b></div></div><div class="tugScore">0 : 0</div><div class="upActions">'+action(0,'1P 당기기')+action(1,'2P 당기기')+'</div>');
+  ui('tugGame',header('클릭 줄다리기','양쪽에서 당기세요')+'<div class="tugTime">준비</div><div class="tugScene"><div class="ropeTeam"><span class="puller left"><i class="personHead"></i><i class="personBody"></i><i class="personArm"></i><i class="personLeg"></i></span><i class="rope"></i><span class="puller right"><i class="personHead"></i><i class="personBody"></i><i class="personArm"></i><i class="personLeg"></i></span><b>🚩</b></div></div><div class="tugScore">0 : 0</div><div class="upActions">'+action(0,nicks[0]+' 당기기')+action(1,nicks[1]+' 당기기')+'</div>');
   const el=root(),buttons=[...el.querySelectorAll('button')],paint=()=>{el.querySelector('.tugScore').textContent=pts.join(' : ');el.querySelector('.ropeTeam').style.transform='translateX('+Math.max(-28,Math.min(28,(pts[1]-pts[0])*1.6))+'%)'};
   let hit=i=>{if(Date.now()<startAt||Date.now()>=startAt+duration||room&&i!==me||bot&&i===1)return;pts[i]++;paint();impact('coinTick')};
   buttons.forEach((b,i)=>{b.disabled=!!room&&me!==i||bot&&i===1;b.onpointerdown=e=>{e.preventDefault();hit(i)}});
   let handler=e=>{if(!e.repeat&&['KeyA','KeyL'].includes(e.code))hit(+(e.code==='KeyL'))};window.addEventListener('keydown',handler);
   let serial=gen,slot=0,busy=false;
   if(room){let tick=async()=>{if(busy||gen!==serial||!el.isConnected)return;busy=true;try{let rows=await api(room+'-tug','t'+me+'_'+slot++,pts[me]);let vals=rows.filter(r=>r[0].startsWith('t'+(1-me)+'_'));if(vals.length)pts[1-me]=Math.max(...vals.map(r=>r[1]));paint()}finally{busy=false}};let id=setInterval(tick,450);setTimeout(()=>clearInterval(id),duration+3500)}
-  while(Date.now()<startAt+duration){let left=startAt+duration-Date.now();el.querySelector('.tugTime').textContent=Date.now()<startAt?'준비':(left/1000).toFixed(1)+'초';if(bot&&Date.now()>=startAt&&Math.random()<.15+difficulty*.06){pts[1]++;paint()}await wait(45)}
-  window.removeEventListener('keydown',handler);let final=room?await sync(pts[me],true):pts;return result(final,'12초 줄다리기')
+  while(Date.now()<startAt+duration){let left=startAt+duration-Date.now();timeFill(el.querySelector('.tugTime'),left/duration);if(bot&&Date.now()>=startAt&&Math.random()<.15+difficulty*.06){pts[1]++;paint()}await wait(45)}
+  window.removeEventListener('keydown',handler);let final=room?await sync(pts[me],true):pts;return result(final,'클릭 줄다리기')
  }
  function huntStatus(i,role,r,pulse){
   const threat=pulse<=1?'critical':pulse<=4?'near':'far';

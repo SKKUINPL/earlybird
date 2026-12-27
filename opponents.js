@@ -67,13 +67,13 @@ async function artDuel(){
   const v=await choose('<svg viewBox="0 0 360 220" width="280"><path d="'+deck[j][1]+'" fill="none" stroke="#66f3da" stroke-width="6"/></svg>'+title('그림 맞히기 · AI보다 빨리!'),idx.map(x=>deck[x][0]));
   const t=fluctuate(6000,3700,2100);
   if(idx[v]===j&&now()-start<t)a++;else b++;
-  await next(title(deck[j][0]) + txt('AI 기록 '+t+'ms · '+a+' 대 '+b))
+  await next(title(deck[j][0]) + txt(botLabel()+' 기록 '+t+'ms · '+a+' 대 '+b))
  }
  finish([a,b])
 }
 async function practiceSolo(){
  let a=0,b=0;
- const round=()=>title(names[g])+txt('AI 연습 · '+a+' : '+b);
+ const round=()=>title(names[g])+txt(botLabel()+' · '+a+' : '+b);
  if([3,15,20,21].includes(g)){
   for(let j=0;j<3;j++){
    const label={3:'신호가 바뀌면 딱 한 번 눌러요',15:'정확한 양만큼 먹이 주기',20:'목표에 맞춰 돌 키우기',21:'목표 층에서 멈추기'}[g];
@@ -95,7 +95,7 @@ async function practiceSolo(){
   for(let j=0;j<5;j++){
    let pos;do{pos=await grid(round()+txt('겹치지 않는 가장 작은 칸이 승리해요.'),5,i=>taken.includes(i)?'×':i+1)}while(taken.includes(pos));
    const free=A(25).filter(x=>!taken.includes(x)),cpu=free[rnd(Math.min(free.length,tier(12,7,4)))];
-   taken.push(pos,cpu);if(pos<cpu)a++;if(pos>cpu)b++;await next(title('나 '+(pos+1)+' · AI '+(cpu+1)))
+   taken.push(pos,cpu);if(pos<cpu)a++;if(pos>cpu)b++;await next(title(playerLabel()+' '+(pos+1)+' · '+botLabel()+' '+(cpu+1)))
   }
  }else if([17,22].includes(g)){return artDuel()}
  else if(g===8||g===23){

@@ -70,7 +70,7 @@ function beginMatch(){
  leaveLobby();
  if(room)bot=false;
  matchKey=uid();ranked=false;botStep=0;botCash=100;
- if(bot)nicks=['나','AI · '+levels[difficulty]];
+ if(bot)nicks=[playerLabel(),botLabel()];else if(room)nicks[me]=playerLabel();else if(ticket())nicks[0]=playerLabel();
  $('.stage em').textContent=room?'친구 대전':bot?'AI · '+levels[difficulty]:isSolo(g)||g>=58?'혼자 플레이':'한 기기로 둘이';
  if(bot&&$('.invite'))$('.invite').hidden=true;
  if(bot&&measured.includes(g))$('.stage em').textContent+=' · 목표 '+targetFor(g)+({1:'km',12:'%',13:'ms'}[g]||'점')

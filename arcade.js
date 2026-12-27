@@ -300,8 +300,8 @@ function catalog() {
         (i) =>
           '<article><button class="card" onclick="openGame(' +
           i +
-          ')"><img src="' +
-          poster(i) + '" alt="">'+cardRating(i)+'<strong>' +
+          ')">' + (poster(i).startsWith("covers/") ? '<div class="newCover" style="background-image:url('+poster(i)+')"><img src="'+poster(i)+'" alt=""></div>' : '<img src="' +
+          poster(i) + '" alt="">')+cardRating(i)+'<strong>' +
           names[i] +
           '</strong><small class="c' +
           cat(i) +
@@ -322,7 +322,7 @@ function catalog() {
 }
 
 const rules =
-  "참여자들이 더 많이 고른 답을 예측하세요. 동점은 보류!|그림 속 랜드마크가 있는 곳을 세계 좌표판에서 찍으세요.|20문항에 답하고 같은 취향을 가진 참가자를 찾아요.|누군가 누르면 24시간이 다시 시작돼요. 모두가 참을 수 있을까요?|원의 중심, 선의 중점, 각도, 포물선 착지점을 맞혀요.|점수가 사라지기 전에 챙기세요. 3번 도전!|우리 지역을 선택하고 5초간 탭해서 오늘의 영토를 넓혀요.|오늘 투표에서 적은 쪽을 골라 보세요. 내일 결과 공개!|사람의 답과 AI가 쓴 예시를 구별해요.|매번 10초 안에 결정하세요. 어떤 인생이 기다릴까요?|3~15자리 숫자가 1.8초 동안 보여요. 5초 안에 입력하세요. 시간이 끝나면 자동으로 제출돼요.|진영을 골라 5초간 줄을 당겨요. 모두의 기록이 합산됩니다.|물건의 가상 판매가를 추측하세요. 오차가 작을수록 고득점!|시간 표시 없이 목표 시간에 멈추세요.|하루 한 번, 100칸 중 나만 선택할 칸을 찾아요. 내일 결과 공개!|먹이고 놀아주며 모두 함께 슬라임을 키워요.|하루 한 칸을 내 색으로 바꿀 수 있어요.|눈과 코, 입의 위치를 찍어 모두의 평균 얼굴을 만들어요.|5초마다 투표로 자동차의 방향을 정해요.|두 팀이 정확히 50%가 되면 라운드가 끝나요.|쓰다듬을수록 돌이 진화해요. 이 기기에 저장됩니다.|다 같이 100만 층까지! 10층마다 보너스가 열려요.|마지막 그림 옆에 내 그림을 이어 붙여요.|한 번에 한 문장만 남아요. 가장 오래 살아남을 문장을 쓰세요.|혼자 고른 숫자 중 가장 작은 수가 승리! 내일 결과 공개.|각자 두 잔에 독을 숨기세요. 상대가 독을 넣은 잔을 마시면 패배! 각자 한 번 감별 가능.|코인 100개로 5판 승부! 더 많이 낸 쪽이 1승, 쓴 코인은 사라져요.|진실 둘과 거짓 하나를 써서 상대를 속이세요.|협력하면 둘 다 3점, 혼자 배신하면 5점, 둘 다 배신하면 1점. 5판 승부!|폭탄을 넘길 때마다 대기 시간이 길어져요. 터질 때 들고 있으면 패배!|서로 숨긴 칸을 찾아요. 3번의 추측 중 가장 가까운 쪽이 승리!|탄약 1개, 방어 2회로 시작. 방어권이 떨어지면 공격이나 장전만 가능해요. 최대 12턴!|5판 중 높은 숫자가 더 많이 이기면 승리. 합계가 100을 넘으면 즉시 탈락!|서로 3자리 암호를 정하고 8턴 안에 푸세요. 같은 위치의 숫자 개수를 알려줘요.|각자 3개 함정을 심어요. 상대의 함정을 피해 위에서 아래로 한 줄에 한 칸씩 이동하세요.|10개 질문에 나의 답과 상대가 고를 답을 입력하세요.|협력하면 둘 다 +3층, 혼자 배신하면 +5층과 상대 −3층, 둘 다 배신하면 −2층. 100층 먼저 도착! 100턴 후에는 높은 쪽이 승리해요.|발사 신호에 반응하는 5회 도전! 반응이 빠를수록 높은 점수, 미리 누르면 해당 회차 0점.|12초간 더 많이 눌러 줄을 당기세요.|목표 시간에 가깝게 멈추세요.|더 정확하게 원의 중심을 찾아요.|제한 시간 안에 도망가는 고양이를 최대한 많이 잡으세요.|좌우 버튼으로 균형을 잡고 최대 60초 동안 버텨요. 오래 버틸수록 높은 점수!|처음 빛난 공이 어디로 갔을까요? 세 번 추적해요.|각자 만든 박자를 상대가 따라 해요. 간격 오차가 작으면 승리!|100%를 넘지 않게 최대한 늦게 멈추세요.|화살표의 반대 방향을 누르세요. 15문제의 정확도와 반응 속도로 점수를 얻어요.|제한 시간 안에 키패드로 이전 숫자를 기억하고 한 자리씩 추가하세요. 틀리면 패배!|모서리부터 인접한 칸으로 확장해요. 상대의 길을 막고 더 넓게 차지하세요.|공격자가 한 칸 이동하면 방어자가 장애물을 설치하거나 패스해요. 출구는 막을 수 없고 역할을 교대합니다.|상대 카드와 내 카드를 3번씩 교환해 합계를 30에 가깝게 만드세요.|원하는 비밀 단어를 정하고 상대가 말하도록 유도하세요. 공백·숫자·기호는 지뢰로 사용할 수 없어요. 지뢰가 터질 때까지 번갈아 대화하세요.|제시어를 그려 상대가 맞히면 둘 다 점수를 얻어요. 번갈아 도전하세요.|박동이 빨라지면 상대가 가까워요. 추격자는 12턴 안에 한 칸 이내로 접근하세요. 역할을 바꿔 재도전해요.|각자 한 칸을 바꿔요. 원본과 비교해 더 빨리 찾으세요.|상대가 하나를 치워요. 잠깐 본 물건 중 사라진 물건을 맞히세요.|계산에 필요한 시간을 입찰하세요. 짧게 부른 쪽이 성공하면 득점, 실패하면 상대 득점!|주변 한 칸만 보이는 미로에서 상대 위치를 먼저 찾아 이동하세요.".split(
+  "참여자들이 더 많이 고른 답을 예측하세요. 동점은 보류!|그림 속 랜드마크가 있는 곳을 세계 좌표판에서 찍으세요.|20문항에 답하고 같은 취향을 가진 참가자를 찾아요.|누군가 누르면 24시간이 다시 시작돼요. 모두가 참을 수 있을까요?|원의 중심, 선의 중점, 각도, 포물선 착지점, 삼각형 무게중심을 맞혀요.|점수가 사라지기 전에 챙기세요. 3번 도전!|우리 지역을 선택하고 5초간 탭해서 오늘의 영토를 넓혀요.|오늘 투표에서 적은 쪽을 골라 보세요. 내일 결과 공개!|사람의 답과 AI가 쓴 예시를 구별해요.|매번 10초 안에 결정하세요. 어떤 인생이 기다릴까요?|3~15자리 숫자가 1.8초 동안 보여요. 5초 안에 입력하세요. 시간이 끝나면 자동으로 제출돼요.|진영을 골라 5초간 줄을 당겨요. 모두의 기록이 합산됩니다.|물건의 가상 판매가를 추측하세요. 오차가 작을수록 고득점!|시간 표시 없이 목표 시간에 멈추세요.|하루 한 번, 100칸 중 나만 선택할 칸을 찾아요. 내일 결과 공개!|먹이고 놀아주며 모두 함께 슬라임을 키워요.|하루 한 칸을 내 색으로 바꿀 수 있어요.|눈과 코, 입의 위치를 찍어 모두의 평균 얼굴을 만들어요.|5초마다 투표로 자동차의 방향을 정해요.|두 팀이 정확히 50%가 되면 라운드가 끝나요.|쓰다듬을수록 돌이 진화해요. 이 기기에 저장됩니다.|다 같이 100만 층까지! 10층마다 보너스가 열려요.|마지막 그림 옆에 내 그림을 이어 붙여요.|한 번에 한 문장만 남아요. 가장 오래 살아남을 문장을 쓰세요.|혼자 고른 숫자 중 가장 작은 수가 승리! 내일 결과 공개.|각자 두 잔에 독을 숨기세요. 상대가 독을 넣은 잔을 마시면 패배! 각자 한 번 감별 가능.|코인 100개로 5판 승부! 더 많이 낸 쪽이 1승, 쓴 코인은 사라져요.|진실 둘과 거짓 하나를 써서 상대를 속이세요.|협력하면 둘 다 3점, 혼자 배신하면 5점, 둘 다 배신하면 1점. 5판 승부!|폭탄을 넘길 때마다 대기 시간이 길어져요. 터질 때 들고 있으면 패배!|서로 숨긴 칸을 찾아요. 3번의 추측 중 가장 가까운 쪽이 승리!|탄약 1개, 방어 3회로 시작. 방어권이 떨어지면 공격이나 장전만 가능해요. 최대 12턴!|5판 중 높은 숫자가 더 많이 이기면 승리. 합계가 100을 넘으면 즉시 탈락!|서로 3자리 암호를 정하고 8턴 안에 푸세요. 같은 위치의 숫자 개수를 알려줘요.|각자 3개 함정을 심어요. 상대의 함정을 피해 위에서 아래로 한 줄에 한 칸씩 이동하세요.|10개 질문에 나의 답과 상대가 고를 답을 입력하세요.|협력하면 둘 다 +3층, 혼자 배신하면 +5층과 상대 −3층, 둘 다 배신하면 −2층. 100층 먼저 도착! 100턴 후에는 높은 쪽이 승리해요.|발사 신호에 반응하는 5회 도전! 반응이 빠를수록 높은 점수, 미리 누르면 해당 회차 0점.|12초간 더 많이 눌러 줄을 당기세요.|목표 시간에 가깝게 멈추세요.|더 정확하게 원의 중심을 찾아요.|제한 시간 안에 도망가는 고양이를 최대한 많이 잡으세요.|좌우 버튼으로 균형을 잡고 최대 60초 동안 버텨요. 오래 버틸수록 높은 점수!|처음 빛난 공이 어디로 갔을까요? 세 번 추적해요.|각자 만든 박자를 상대가 따라 해요. 간격 오차가 작으면 승리!|100%를 넘지 않게 최대한 늦게 멈추세요.|화살표의 반대 방향을 누르세요. 15문제의 정확도와 반응 속도로 점수를 얻어요.|제한 시간 안에 키패드로 이전 숫자를 기억하고 한 자리씩 추가하세요. 틀리면 패배!|모서리부터 인접한 칸으로 확장해요. 상대의 길을 막고 더 넓게 차지하세요.|공격자가 한 칸 이동하면 방어자가 장애물을 설치하거나 패스해요. 출구는 막을 수 없고 역할을 교대합니다.|상대 카드와 내 카드를 3번씩 교환해 합계를 30에 가깝게 만드세요.|원하는 비밀 단어를 정하고 상대가 말하도록 유도하세요. 공백·숫자·기호는 지뢰로 사용할 수 없어요. 지뢰가 터질 때까지 번갈아 대화하세요.|제시어를 그려 상대가 맞히면 둘 다 점수를 얻어요. 번갈아 도전하세요.|박동이 빨라지면 상대가 가까워요. 추격자는 12턴 안에 한 칸 이내로 접근하세요. 역할을 바꿔 재도전해요.|각자 한 칸을 바꿔요. 원본과 비교해 더 빨리 찾으세요.|상대가 하나를 치워요. 잠깐 본 물건 중 사라진 물건을 맞히세요.|계산에 필요한 시간을 입찰하세요. 짧게 부른 쪽이 성공하면 득점, 실패하면 상대 득점!|주변 한 칸만 보이는 미로에서 상대 위치를 먼저 찾아 이동하세요.".split(
     "|",
   );
 const panel = () => $(".panel"),
@@ -367,7 +367,7 @@ const panel = () => $(".panel"),
 function choose(s, labels, cols = 0, ms = 0) {
   let v = gen;
   show(
-    s +
+    (ms?timeRail(ms):"")+s +
       '<div class="' +
       (cols ? "grid" : "choices") +
       '" style="grid-template-columns:repeat(' +
@@ -399,7 +399,7 @@ const next = (s, l = "계속") => {if(panel().querySelector(".big,.tug,.field")|
 function input(s, hint = "", min = null, max = 100, ms = 0) {
   let v = gen;
   show(
-    s +
+    (ms?timeRail(ms):"")+s +
       '<form><input autocomplete="off" maxlength="70" required placeholder="' +
       esc(hint) +
       '" ' +
@@ -612,7 +612,7 @@ async function play() {
   gen++;
   recent = [g, ...recent.filter((i) => i != g)];
   save("recent", recent);
-  if (!room && $("#nick")?.value.trim())
+  if (!room && !ticket() && $("#nick")?.value.trim())
     nicks[0] = esc($("#nick").value.trim());
   seed = room ? parseInt(room.slice(0, 8), 16) : rnd(1e9);
   step = 0;
@@ -751,7 +751,7 @@ async function tap(label) {
   let n = 0;
   show(
     title(label) +
-      '<b id="left">5.0</b><progress max="80" value="0"></progress>' +
+      '<b id="left"></b><progress max="80" value="0"></progress>' +
       btn("탭! 0", "big primary"),
   );
   let start = now();
@@ -760,7 +760,7 @@ async function tap(label) {
     $("progress").value = n;
   };
   while (now() - start < 5000) {
-    $("#left").innerText = ((5000 - now() + start) / 1000).toFixed(1);
+    timeFill($("#left"),1-(now()-start)/5000);
     await wait(50);
   }
   return n;
@@ -864,7 +864,7 @@ async function memoryAuction(){
  const count=await input(title("몇 자리까지 기억하나요?")+txt(en?"1.8s to memorize · 5s to enter":"암기 1.8초 · 입력 5초"),"3~15",3,15);
  if(gen!==round)return;
  const secret=A(count).map(()=>rnd(10)).join("");
- show('<section class="recallGame" data-no-localize>'+title(en?'Memorize the digits':'숫자를 기억하세요')+'<canvas></canvas></section>');
+ show('<section class="recallGame" data-no-localize>'+title(en?'Memorize the digits':'숫자를 기억하세요')+timeRail(1800)+'<canvas></canvas></section>');
  const canvas=panel().querySelector('.recallGame canvas');
  canvas.width=96*count;canvas.height=148;
  canvas.style.width=Math.min(1000,count*50)+'px';
@@ -879,7 +879,7 @@ async function memoryAuction(){
  if(round!==gen)return;
  canvas.width=0;
  show('<section class="recallGame" data-no-localize tabindex="-1">'+title(en?'Recall the digits':'숫자를 복원하세요')+
-  '<div class="recallBar"><i></i></div><div class="recallTime"><span>0 / '+count+'</span><strong>5.0 s</strong></div><output></output><div class="recallKeys">'+
+  '<div class="recallBar"><i></i></div><div class="recallTime"><span>0 / '+count+'</span><strong></strong></div><output></output><div class="recallKeys">'+
   ['1','2','3','4','5','6','7','8','9','Backspace','0','Enter'].map(key=>'<button type="button" data-key="'+key+'">'+(key==='Backspace'?'⌫':key==='Enter'?(en?'OK':'확인'):key)+'</button>').join('')+'</div></section>');
  const pad=panel().querySelector('.recallGame'),out=pad.querySelector('output'),clock=pad.querySelector('strong'),bar=pad.querySelector('i'),counter=pad.querySelector('span'),ok=pad.querySelector('[data-key="Enter"]');
  pad.focus();
@@ -917,7 +917,7 @@ async function memoryAuction(){
   const left=deadline-now();
   if(round!==gen||!pad.isConnected||left<=0)return finish();
   bar.style.width=left/50+'%';
-  clock.textContent=(Math.ceil(left/100)/10).toFixed(1)+' s';
+  clock.hidden=true;
   if(left<1500)pad.classList.add('urgent')
  },40)
 }
@@ -1024,11 +1024,9 @@ async function solo() {
       recentGeo.push(name);save("gpsPoolV2",recentGeo.slice(-120));
       const label=lang==='en'?(city||tr(name)):name;
       trial++;
-      let [u, v] = await point(
+      let [u, v] = await gpsPick(
         '<h2 data-no-localize>'+pic+" "+label+"</h2>" +
           txt("왼쪽 서경 180° · 중앙 0° · 오른쪽 동경 180°"),
-        '<svg viewBox="0 0 360 180" width="100%" height="100%" style="background:#1a4261"><path fill="#8ab971" fill-rule="evenodd" d="'+gpsLand+'"/><path stroke="#fff5" stroke-width=".6" d="M180 0V180M0 90H360M90 0V180M270 0V180M0 45H360M0 135H360"/></svg>',
-        2,
       );
       let rad = Math.PI / 180,
         lat = 90 - 180 * v,
@@ -1088,7 +1086,7 @@ async function solo() {
     for (let j = 0; !pressed; j++) {
       if (remaining() <= 0)
         return end("🌌 24시간 성공!", "숨겨진 별의 주인공은 여러분입니다.");
-      $("#ticker").textContent = elapsed(remaining());
+      timeFill($("#ticker"),remaining()/86400000);
       await wait(500);
       if (j % 8 == 7) start = last(await all())[2];
     }
@@ -1098,7 +1096,8 @@ async function solo() {
   if (g == 4) {
     for(let i=0;i<3;i++)a.push(await olympicTarget(i));
     a.push(await olympicProjectile());
-    return end(sum(a)+" / 400점", "종목별 점수 "+a.join(" · "),sum(a));
+    a.push(await olympicCenter());
+    return end(sum(a)+" / 500점", "종목별 점수 "+a.join(" · "),sum(a));
   }
   if (g == 5) {
     for (let j = 0; j < 3; j++) {
@@ -1339,7 +1338,7 @@ async function solo() {
         5000 - (Date.now() % 5000),
       );
       if (x >= 0) await all("", [t, x - 1], user + t);
-      show(txt("다음 신호 대기 중…"));
+      show(timeRail(Math.max(20,(t+1)*5000-Date.now()))+txt("다음 신호 대기 중…"));
       await wait(Math.max(20, (t + 1) * 5000 - Date.now()));
       rows = await all();
     }
@@ -1704,7 +1703,7 @@ async function physical() {
     window.addEventListener("keydown", handle);
     setTimeout(() => window.removeEventListener("keydown", handle), 5100);
     while (now() - start < 5000) {
-      $("#secs").textContent = ((5000 - now() + start) / 1000).toFixed(1);
+      timeFill($("#secs"),1-(now()-start)/5000);
       await wait(45);
     }
     return finish(score, "5초 줄다리기");
@@ -1902,7 +1901,7 @@ async function chase() {
         y += Math.max(-7, Math.min(7, ty - y));
         p.push([Math.round(x), Math.round(y)]);
         $(".field span").style.cssText = "left:" + x + "%;top:" + y + "%";
-        $("#left").innerText = ((160 - j) / 20).toFixed(1);
+        timeFill($("#left"),1-j/160);
         await wait(50);
       }
       return p;

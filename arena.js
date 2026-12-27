@@ -47,20 +47,20 @@ function race(){
  const ms=Math.max(1,Date.now()-started);
  exchange(ms,other=>{
   if(!Number.isFinite(other))return end('기록 오류');
-  end((ms===other?'무승부':ms<other?'승리!':'친구 승리')+' · 나 '+(ms/1000).toFixed(2)+'초 / 친구 '+(other/1000).toFixed(2)+'초')
+  end((ms===other?'무승부':ms<other?'승리!':'친구 승리')+' · '+playerLabel()+' '+(ms/1000).toFixed(2)+'초 / 친구 '+(other/1000).toFixed(2)+'초')
  },true)
 }
 
 const button=(t,id,cl='')=>`<button type="button" class="${cl}" data-act="${id}">${t}</button>`,note=t=>'<div class="note">'+t+'</div>',line=(...xs)=>'<div class="strip">'+xs.map(x=>'<span>'+x+'</span>').join('')+'</div>';
 const board=(len,cell,cl='')=>`<div class="tiles ${cl}" style="--n:${n}">${join(seq(len),i=>{let [v='',cls='',extra='']=cell(i);return `<button aria-label="${i%n+1}열 ${1+Math.floor(i/n)}행 ${v.replace(/<[^>]*>/g,'')}" data-act="${i}" class="${cls}" style="${extra}">${v}</button>`})}</div>`;
-const end=t=>{if(done)return;if(/^(승리|영토 승리|왕좌)/.test(t))recordVictory();done=live?t.replaceAll('AI','친구'):t;complete(box,done,true)};
+const end=t=>{if(done)return;if(/^(승리|영토 승리|왕좌)/.test(t))recordVictory();done=t;complete(box,done,true)};
 box.classList.add('arena');box.style.setProperty('--hot',colors[k]);
 box.innerHTML='<div class="playzone"></div><details><summary>게임 방법</summary>'+rules[k]+'</details>';
 const zone=box.querySelector('.playzone');
 function draw(){
 const before=[...zone.querySelectorAll('.tiles button')].map(x=>x.textContent+'|'+x.className.replace(' moving',''));
 const html=render();
-zone.innerHTML=(live&&k!==3?line('친구 대전',done?'종료':busy?'친구를 기다려요…':puzzle?'같은 판 · 시간 대결':'내 차례')+html.replaceAll('AI','친구'):html)+(done?'<div class="outcome">'+done+button(live?'결과 보기':'다시 하기','reset','go')+'</div>':'');
+zone.innerHTML=(live&&k!==3?line('친구 대전',done?'종료':busy?'친구를 기다려요…':puzzle?'같은 판 · 시간 대결':'내 차례')+html:html)+(done?'<div class="outcome">'+done+button(live?'결과 보기':'다시 하기','reset','go')+'</div>':'');
 if(before.length)zone.querySelectorAll('.tiles button').forEach((el,i)=>{
  if(before[i]!==el.textContent+'|'+el.className && el.matches('.mine,.foe,.spot,.traced,.royal button:has(b)'))el.classList.add('moving')
 });
@@ -84,7 +84,7 @@ function reply(v){
 }
 if(live&&me)exchange(undefined,reply);
 const area=i=>reach(i,36),score=x=>sum(x.map(i=>stars.includes(i)?2:1));
-function check(){let p=area(pos[0]),q=area(pos[1]);if(p.includes(pos[1]))return false;let d=score(p)-score(q);end((!d?'무승부':d>0?'영토 승리':'AI 승리')+' · '+score(p)+' : '+score(q));return true}
+function check(){let p=area(pos[0]),q=area(pos[1]);if(p.includes(pos[1]))return false;let d=score(p)-score(q);end((!d?'무승부':d>0?'영토 승리':botLabel()+' 승리')+' · '+score(p)+' : '+score(q));return true}
 act=i=>{if(i==='back'){dest=null;return}
 if(dest===null){if(reach(pos[0],2,pos[1]).includes(i))dest=i;return}
 if(!free(dest).includes(i))return;
@@ -92,7 +92,7 @@ walls.set(key(dest,i),0);pos[0]=dest;dest=null;if(live){exchange([pos[0],i],repl
 let best=-Infinity,move;for(let a of reach(pos[1],2,pos[0]))for(let b of free(a)){
 let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*tier(18,3,.25):100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(difficulty===0)s=Math.random();if(s>best){best=s;move=[a,edge]}}
 if(move){pos[1]=move[0];walls.set(move[1],1)}check()};
-render=()=>line('● 나','벽 '+walls.size,'AI ○')+board(36,i=>{let v=pos[0]===i?'●':pos[1]===i?'○':stars.includes(i)?'★':'',css='';for(let [j,side] of [[i+1,'right'],[i+n,'bottom']])if(walls.has(key(i,j)))css+='border-'+side+':5px solid '+(walls.get(key(i,j))?'#76c7ff':'#ff9363')+';';return [v,(dest===i?'spot':(dest===null?reach(pos[0],2,pos[1]):free(dest)).includes(i)?'hint':'')+(pos[0]===i?' mine':pos[1]===i?' foe':''),css]},'isles')+(done?'':dest===null?note('주황색 말의 이동 칸을 선택하세요 · ★ 2점'):line('벽을 세울 이웃 칸 선택',button('취소','back')))
+render=()=>line('● '+playerLabel(),'벽 '+walls.size,botLabel()+' ○')+board(36,i=>{let v=pos[0]===i?'●':pos[1]===i?'○':stars.includes(i)?'★':'',css='';for(let [j,side] of [[i+1,'right'],[i+n,'bottom']])if(walls.has(key(i,j)))css+='border-'+side+':5px solid '+(walls.get(key(i,j))?'#76c7ff':'#ff9363')+';';return [v,(dest===i?'spot':(dest===null?reach(pos[0],2,pos[1]):free(dest)).includes(i)?'hint':'')+(pos[0]===i?' mine':pos[1]===i?' foe':''),css]},'isles')+(done?'':dest===null?note('주황색 말의 이동 칸을 선택하세요 · ★ 2점'):line('벽을 세울 이웃 칸 선택',button('취소','back')))
 }
 if(puzzle){
 let path,sets,paths,active=-1,clues,history=[],drag=false,mark='',stageKey='puzzle'+k;
@@ -124,7 +124,7 @@ p.push(i)
 if(old!==JSON.stringify(paths)){history.push(old);mark='';impact('pick',0,paths.flat().length%5)}
 if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=false;race();return}if(bot){
  const secs=(Date.now()-started)/1000,goal=tier(3,1.65,.85)*n*n;
- end((secs<goal?'승리!':'AI 승리')+' · 나 '+secs.toFixed(1)+'초 / AI '+goal.toFixed(1)+'초')
+ end((secs<goal?'승리!':botLabel()+' 승리')+' · '+playerLabel()+' '+secs.toFixed(1)+'초 / '+botLabel()+' '+goal.toFixed(1)+'초')
 }else end('스테이지 '+level+' 완성!');save(stageKey,level+1)}
 }
 act=v=>{if(v==='undo'&&history.length){paths=JSON.parse(history.pop());active=k===6?0:-1;mark=''}
@@ -134,7 +134,7 @@ function track(e,start){if(done||busy)return;let el=document.elementFromPoint(e.
 box.onpointerdown=e=>{if(!busy&&!done&&e.target.closest('.tiles button')){drag=true;box.setPointerCapture(e.pointerId);track(e,true)}};
 box.onpointermove=e=>{if(drag)track(e,false)};box.onpointerup=box.onpointercancel=()=>drag=false;
 const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#f88053','#80baff'];
-render=()=>line('STAGE '+level,bot?'AI '+(tier(3,1.65,.85)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
+render=()=>line('STAGE '+level,bot?botLabel()+' '+(tier(3,1.65,.85)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
 let j=paths.findIndex(p=>p.includes(i)),t=k===2?ends(i):clues.indexOf(i),p=paths[j]||[],idx=p.indexOf(i),col=ink[k===6?0:j<0?t:j];
 let dirs=j<0?'':join([p[idx-1],p[idx+1]].filter(v=>v!==undefined),v=>'<i class="d'+(v===i-1?'l':v===i+1?'r':v<i?'u':'b')+'"></i>');
 return [dirs+(t>=0?'<b>'+(k===2?'◆●▲★✚■'[t]:t+1)+'</b>':p.at(-1)===i?'<i class="end"></i>':''),j>=0?'traced':'','--ink:'+(col||'#fff')]},'paths')+note(mark||(k===2?'같은 기호를 잇고 모든 칸을 채우세요':'1부터 숫자 순서대로 모든 칸을 지나세요'))+(live&&done?'':done?button('다음 퍼즐 →','next','go'):line(button('되돌리기','undo'),button('첫 길 보기','hint'),button('비우기','clear')))
@@ -154,8 +154,8 @@ b[j]=piece===p*4&&(p===1?j<3:j>=9)?5*p:piece;
 if(taken===-p||b.some((x,h)=>x===-p&&(p===1?h>=9:h<3)))return true;return false}
 function place(m,p){
 const [i,j]=m,from=i<0?hand(p)[-i-1]:Math.abs(boardState[i]),coord=x=>'ABC'[x%3]+(4-Math.floor(x/3));
-records.push('<div><small>'+String(turn+1).padStart(2,'0')+'</small> '+(p===1?L('나','You'):live?L('친구','Friend'):'AI')+'　'+letters[from]+' '+(i<0?'＋':coord(i)+' → ')+coord(j)+(boardState[j]?' × '+letters[Math.abs(boardState[j])]:'')+'</div>');
-lastMove=j;if(apply(boardState,m,p,true)||!moves(boardState,-p).length){end(p===1?'왕좌를 차지했어요!':'AI 승리');return true}if(++turn>=60){end('60수 무승부');return true}}
+records.push('<div><small>'+String(turn+1).padStart(2,'0')+'</small> '+(p===1?playerLabel():live?L('친구','Friend'):botLabel())+'　'+letters[from]+' '+(i<0?'＋':coord(i)+' → ')+coord(j)+(boardState[j]?' × '+letters[Math.abs(boardState[j])]:'')+'</div>');
+lastMove=j;if(apply(boardState,m,p,true)||!moves(boardState,-p).length){end(p===1?'왕좌를 차지했어요!':botLabel()+' 승리');return true}if(++turn>=60){end('60수 무승부');return true}}
 function reply(v){
  if(!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger))return end('수신 오류');
  const m=moves(boardState,-1).find(([x,y])=>x===(v[0]<0?v[0]:11-v[0])&&y===11-v[1]);
@@ -202,7 +202,7 @@ function deal(){spent=false;
  cpu=sorted[Math.floor(Math.random()*Math.min(3,enemy.length))];enemy.splice(enemy.indexOf(cpu),1)
 }}
 deal();
-function finish(d,gain){if(d)points[d>0?0:1]+=gain;spent=true;if(round===(hit?5:9))end(points[0]===points[1]?'무승부':points[0]>points[1]?'승리!':'AI 승리')}
+function finish(d,gain){if(d)points[d>0?0:1]+=gain;spent=true;if(round===(hit?5:9))end(points[0]===points[1]?'무승부':points[0]>points[1]?'승리!':botLabel()+' 승리')}
 act=v=>{if(spent){if(v==='deal'){round++;deal()}return}
 if(live){
  if(hit){
@@ -211,7 +211,7 @@ if(live){
    if(!Array.isArray(a)||a.length<2||a.length>12||!a.every(x=>Number.isInteger(x)&&x>=1&&x<=6))return end('카드 오류');
    hands[1]=a;
    let x=sum(m)>limit?-1:sum(m),y=sum(a)>limit?-1:sum(a),d=x-y||(x<0?0:a.length-m.length);
-   log.unshift('나 '+sum(m)+' · 친구 '+sum(a)+' · '+(!d?'무승부':d>0?'승리':'패배'));finish(d,Math.max(x,y)===limit?2:1)
+   log.unshift(playerLabel()+' '+sum(m)+' · 친구 '+sum(a)+' · '+(!d?'무승부':d>0?'승리':'패배'));finish(d,Math.max(x,y)===limit?2:1)
   },true)
  }else if(mine.includes(v)){
   mine.splice(mine.indexOf(v),1);
@@ -227,13 +227,13 @@ if(hit){
 let [m,a]=hands;if(v==='hit'){m.push(pop(deck));if(sum(m)<limit)return}
 while(sum(a)<limit-tier(5,3,2)&&deck.length)a.push(pop(deck));
 let x=sum(m)>limit?-1:sum(m),y=sum(a)>limit?-1:sum(a),d=x-y||(x<0?0:a.length-m.length);finish(d,Math.max(x,y)===limit?2:1);
-log.unshift('나 '+sum(m)+' · AI '+sum(a)+'　'+(!d?'무승부':d>0?'승리':'패배'))
+log.unshift(playerLabel()+' '+sum(m)+' · '+botLabel()+' '+sum(a)+'　'+(!d?'무승부':d>0?'승리':'패배'))
 }else if(mine.includes(v)){mine.splice(mine.indexOf(v),1);let d=(v-cpu)*(round%3?1:-1);log.unshift([round,v,cpu,d]);finish(d,1)}
 };
 const cards=(arr,mask)=>'<div class="fan">'+join(arr,(x,i)=>'<b class="'+(mask&&i?'backcard':'')+'">'+(mask&&i?'✦':x)+'</b>')+'</div>';
-render=()=>line('나 '+points[0]+'점','R '+round+' / '+(hit?5:9),'AI '+points[1]+'점')+(hit?
-'<div class="felt">'+note('AI · '+(spent?sum(hands[1]):'한 장 공개'))+cards(hands[1],!spent)+'<h2>목표 '+limit+'</h2>'+cards(hands[0],false)+note('내 합계 '+sum(hands[0])+' · 남은 카드 '+deck.length)+'</div>'+(spent?log.map(note).join(''):line(button('한 장 더','hit','go'),button('멈추기','stay'))):
-'<div class="duotable"><div class="tilecard '+(cpu%2?'white':'')+'">'+(done||live&&spent?cpu:'?')+'</div>'+note('AI · '+(cpu===null?'동시에 카드를 선택해요':cpu%2?'백 (홀수)':'흑 (짝수)'))+'<h2>'+(round%3?'높은 수 승리 ↑':'낮은 수 승리 ↓')+'</h2></div><div class="hand">'+join(mine,i=>button(i,i,'tilecard '+(i%2?'white':'')))+'</div>'+join(log,([r,v,c,d])=>note(r+'회　나 '+v+'　AI '+(done||live?c:c%2?'백':'흑')+'　'+(!d?'무승부':d>0?'승리':'패배'))))+(spent&&!done?button('다음 라운드','deal','go'):'')
+render=()=>line(playerLabel()+' '+points[0]+'점','R '+round+' / '+(hit?5:9),botLabel()+' '+points[1]+'점')+(hit?
+'<div class="felt">'+note(botLabel()+' · '+(spent?sum(hands[1]):'한 장 공개'))+cards(hands[1],!spent)+'<h2>목표 '+limit+'</h2>'+cards(hands[0],false)+note('내 합계 '+sum(hands[0])+' · 남은 카드 '+deck.length)+'</div>'+(spent?log.map(note).join(''):line(button('한 장 더','hit','go'),button('멈추기','stay'))):
+'<div class="duotable"><div class="tilecard '+(cpu%2?'white':'')+'">'+(done||live&&spent?cpu:'?')+'</div>'+note(botLabel()+' · '+(cpu===null?'동시에 카드를 선택해요':cpu%2?'백 (홀수)':'흑 (짝수)'))+'<h2>'+(round%3?'높은 수 승리 ↑':'낮은 수 승리 ↓')+'</h2></div><div class="hand">'+join(mine,i=>button(i,i,'tilecard '+(i%2?'white':'')))+'</div>'+join(log,([r,v,c,d])=>note(r+'회　'+playerLabel()+' '+v+'　'+botLabel()+' '+(done||live?c:c%2?'백':'흑')+'　'+(!d?'무승부':d>0?'승리':'패배'))))+(spent&&!done?button('다음 라운드','deal','go'):'')
 }
 draw()
 }

@@ -71,7 +71,7 @@ async function reportScore(t){
  try{
  let rows=await postGame(id,who,t);
  for(let k=0;k<60&&el.isConnected&&id===challenge;k++){
-  el.textContent=rows.slice(-5).map(([key,value])=>(key===who?'나':'친구')+' · '+String(value).slice(0,120)).join('\n');
+  el.textContent=rows.slice(-5).map(([key,value])=>(key===who?(ticket()&&profileName()||'나'):'친구')+' · '+String(value).slice(0,120)).join('\n');
   if(rows.length>=2)return;
   await wait(2500);rows=await postGame(id)
  }
@@ -120,6 +120,7 @@ function installInvite(id,join){
 }
 const gallery=[];
 function poster(i){
+ if([53,37,47,10,81,77,86,83,80,85,78,82,87,61,84,79,63,62,25,48,45,1,31,4].includes(+i))return "covers/"+i+".webp";
  if(i>=58)return Arena.art[i-58];
  if(gallery[i])return gallery[i];
  const c=Arena.colors[(i+Math.floor(i/5))%7],ink='#131c36';

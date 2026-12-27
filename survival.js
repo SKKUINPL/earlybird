@@ -34,7 +34,7 @@ async function run(id){
  const self=room?me:0,opp=1-self,serial=gen,lv=room?1:difficulty;
  seed=room?parseInt(room.slice(-8),16):rnd(1e9);
  let step=0,log=[],head='',body='';
- const who=p=>p===self?t('나','You'):p===opp&&room?t('친구','Friend'):'AI '+(p||1),vs=a=>who(self)+' '+a[self]+'　·　'+who(opp)+' '+a[opp];
+ const who=p=>p===self?playerLabel():room?nicks[p]:botLabel()+ (p>1?' · '+String.fromCharCode(64+p):''),vs=a=>who(self)+' '+a[self]+'　·　'+who(opp)+' '+a[opp];
  // Original numeric playing cards. Suits are decorative and never affect a result.
  function cardFace(v,kind='ind',shade=0){
  const hidden=v===null,black=kind==='bw'&&shade===0,suit=kind==='bw'?(black?'♠':'♣'):(v%2?'♥':'♠');
@@ -68,7 +68,7 @@ async function run(id){
  panel().querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>submit(+b.dataset.sv));
  const slider=panel().querySelector?.('.svbet input');
  if(slider)slider.oninput=()=>{const button=panel().querySelector('.svraise');button.dataset.sv=slider.value;button.textContent=t('베팅 ','Bet ')+(+slider.dataset.call+Number(slider.value))*Number(slider.dataset.unit)};
- if(ms){const tick=()=>{if(gen!==serial)return clearInterval(timer);let left=Math.ceil((until-Date.now())/1000);if(left<=0)submit(def);else if($('#svtime'))$('#svtime').textContent=left+'s'};timer=setInterval(tick,200);tick()}
+ if(ms){const tick=()=>{if(gen!==serial)return clearInterval(timer);let left=Math.ceil((until-Date.now())/1000);if(left<=0)submit(def);else if($('#svtime'))timeFill($('#svtime'),(until-Date.now())/(id===77?300000:id===80?10000:ms))};timer=setInterval(tick,200);tick()}
  })
  }
  async function turn(p,local,ai){
@@ -137,7 +137,7 @@ if(id===77||id===63){
  (i==null?'<div class="cardSlot">?</div>':cardFace(known?hands[q][i]:null,'bw',shade(i)))+
  '<span class="seatStatus">'+(settled?(winner<0?t('무승부','Tie'):winner===q?t('승리 +1','Win +1'):t('패배','Loss')):i==null?t('선택 대기','Waiting'):q===opp?t('색만 공개','Shade only'):t('내 카드','My card'))+'</span></div>'
  });
- return '<div class="bwReserve"><span>'+who(opp)+' · '+t('남은 카드 ','Cards left ')+enemy.length+'</span><div class="miniCards">'+mini+'</div></div>'+
+ return '<div class="bwReserve"><span>'+who(self)+' · '+left[self].length+'</span><span>'+who(opp)+' · '+t('남은 카드 ','Cards left ')+enemy.length+'</span><div class="miniCards">'+mini+'</div></div>'+
  '<div class="duelFelt '+(settled?'revealHand':'')+'">'+central.replace('</div><div class="cardSeat">','</div><div class="duelVs">VS</div><div class="cardSeat">')+'</div>'
  }
  function bwHand(sel,active){
@@ -266,7 +266,7 @@ if([80,82,83].includes(id)){
  let extras=cup?row(map([1,2,3],z=>btn(-z,' SML'[z]+' ×'+stock[p][z],src===-z?'focus':'')))+t('상대','Rival')+' S/M/L '+stock[opp].slice(1).join('/'):blind?row((p===black?map(seq(count),c=>ban&&c===color?'':btn(300+c,'●',chosen===c?'focus':'','color:'+colors[c])):'')+(peeks&&k?btn(400,t('뒤집기','Peek')+' ×'+peeks):'')):'';
  let v=await input(opening()?t('초기 배치 · 중앙과 내 돌 옆은 제외','Opening · avoid center and own neighbors'):blind&&chosen<0?t('색을 선택하세요','Choose a color'):cup&&src==null?t('말을 고르세요','Select piece'):t('놓을 곳을 선택하세요','Choose destination'),extras,cup&&timed?Math.max(1,until-Date.now()):0,-99);
  if(v===-99)return null;
- if(v===400){peeks--;body=board(true);draw(t('5초 확인 중','5 second peek'));await wait(5000);continue}
+ if(v===400){peeks--;body=board(true);draw(t('확인 중','Peek')+timeRail(5000));await wait(5000);continue}
  if(v>=300){chosen=v-300;continue}
  if(blind){if(chosen>=0&&!height(v))return [-1,v,1,chosen];continue}
  let found=opts.find(a=>a[0]===(hex&&src==null?-1:src)&&a[1]===v);if(found)return found;

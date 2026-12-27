@@ -20,7 +20,7 @@ const DuelTables=(()=>{
   let r=1,recap=[];
   async function bid(i){
    let cash=balances[i],v=Math.min(cash,Math.floor(cash/(6-r)));
-   page('goldTable',frame(r,score,6-r)+'<div class="dtVault"><div>'+coin+'<small>'+t('내 잔액','My balance')+'</small><strong>'+cash+'</strong></div><div><i class="vaultLock">?</i><small>'+t('상대 잔액','Opponent')+'</small><strong>'+t('비공개','Hidden')+'</strong></div></div>'+
+   page('goldTable',frame(r,score,6-r)+'<div class="dtVault"><div><span class="walletCoin" style="--spent:'+(100-cash)+'%">'+coin+coin+'</span><small>'+t('내 잔액','My balance')+'</small><strong>'+cash+'</strong></div><div><i class="vaultLock">?</i><small>'+t('상대 잔액','Opponent')+'</small><strong>'+t('비공개','Hidden')+'</strong></div></div>'+
    '<div class="dtBid"><small>'+t('이번 입찰','YOUR BID')+'</small><div>'+action('-1','−')+'<output></output>'+action('1','+')+'</div><input aria-label="'+t('입찰액','Bid')+'" type="range" min="0" max="'+cash+'" value="'+v+'">'+
    '<div class="dtQuick">'+action('zero','0')+action('-5','−5')+action('5','+5')+action('max',t('전부','All'))+'</div><p></p></div>'+action('ok',t('입찰 확정','Lock bid'),'dtMain')+ledger(past[i],i));
    const root=panel().querySelector('.dt'),slider=root.querySelector('input');
