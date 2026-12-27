@@ -44,3 +44,12 @@
 .game77 .rack:has(button){border-color:#52ffc064;background:#0c362c66}
 .panel .game77 .svr button{padding:10px 12px}
 @media(prefers-reduced-motion:no-preference){.draft,.showdown .jade{animation:dropPiece .23s ease-out}@keyframes dropPiece{from{opacity:.4;transform:translateY(-6px) scale(1.08)}}}
+
+.panel .game77 .meter{display:flex;justify-content:space-between;align-items:center;height:auto;min-height:24px;overflow:visible;background:transparent;border:0;border-radius:0;margin:0;padding:0 4px;line-height:1.5}
+.game77 h3 #svtime{display:inline-block;position:static;margin:0 4px;width:auto;color:#8aefce}
+.game77 #svtime:empty{display:none}
+@media(min-width:760px){
+.panel .game85 .railMap{width:min(100%,max(370px,53vh))}
+.panel .game85 .tracks{max-width:335px;margin:8px auto}
+.panel .game85 h3{margin:8px 0}
+}
