@@ -1,5 +1,5 @@
 // Single-player best records. Lower errors rank first; scores rank highest first.
-const soloMetrics={1:{unit:'km',low:true,max:20016},4:{unit:'점',max:500},10:{unit:'점',max:1500},45:{unit:'점',max:9999},37:{unit:'점',max:5000},42:{unit:'점',max:6000},46:{unit:'점',max:3000},13:{unit:'ms',low:true,max:30000}};
+const soloMetrics={88:{unit:'점',max:3000},89:{unit:'층',max:9999},90:{unit:'점',max:1000},91:{unit:'점',max:100000},1:{unit:'km',low:true,max:20016},4:{unit:'점',max:500},10:{unit:'점',max:1500},45:{unit:'점',max:9999},37:{unit:'점',max:5000},42:{unit:'점',max:6000},46:{unit:'점',max:3000},13:{unit:'ms',low:true,max:30000}};
 const soloKey=i=>i===4?'soloPersonal_4_five':'soloPersonal_'+i;
 function formatSolo(i,v){
  const m=soloMetrics[i];if(!m||v==null||!Number.isFinite(+v))return '기록 없음';
@@ -22,7 +22,7 @@ function saveSoloRecord(i,value){
 }
 function soloLobby(i,box){
  const metric=soloMetrics[i],local=get(soloKey(i),{games:0,best:null});
- const desc=i===4?'원의 중심, 선의 중점, 각도, 포물선 착지점, 삼각형 무게중심을 맞혀요. 다섯 종목 각각 100점, 총 500점에 도전하세요.':rules[i];
+ const desc=Quartet.has(i)&&lang==='en'?Quartet.list[i-88][3]:i===4?'원의 중심, 선의 중점, 각도, 포물선 착지점, 삼각형 무게중심을 맞혀요. 다섯 종목 각각 100점, 총 500점에 도전하세요.':rules[i];
  box.className='panel lobby soloLobby';
  box.innerHTML='<div class="intro"><img src="'+poster(i)+'" alt=""><div class="brief"><small>싱글</small><h1>'+names[i]+'</h1><p>'+desc+'</p></div></div><div class="soloStart"><div><small>나의 최고 기록</small><strong>'+ (metric?formatSolo(i,local.best):Number(local.games||0)+'회 참여')+'</strong></div><button class="launch" id="soloStart">'+I('Play')+' 기록 도전</button></div>';
  box.querySelector('#soloStart').onclick=()=>{bot=false;play()};

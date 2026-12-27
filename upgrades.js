@@ -268,5 +268,5 @@ const Upgrades=(()=>{
   }return result(pts,'추격 성적')
  }
  const run=id=>({29:bomb,31:shot,38:tug,43:eyes,44:rhythm,47:memory,48:land,49:maze,51:words,53:hunt}[id])();
- return {games,run,line,recap,highlight,path,solo:soloGame}
+ return {warmDrum,drumSound,games,run,line,recap,highlight,path,solo:soloGame}
 })();

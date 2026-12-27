@@ -2,6 +2,10 @@
 const localeKey='hp-language';
 let lang=localStorage.getItem(localeKey)==='en'?'en':'ko';
 const phrases=`
+하우매니|How Many
+건물세우기|Tower Builder
+리듬의 신|Rhythm Master
+스피드 스나이퍼|Speed Sniper
 발사 신호에 반응하는 5회 도전! 반응이 빠를수록 높은 점수, 미리 누르면 해당 회차 0점.|Five quick-draw attempts. Faster reactions score higher; early shots score zero.
 좌우 버튼으로 균형을 잡고 최대 60초 동안 버텨요. 오래 버틸수록 높은 점수!|Balance left and right for up to 60 seconds. The longer you last, the higher your score!
 화살표의 반대 방향을 누르세요. 15문제의 정확도와 반응 속도로 점수를 얻어요.|Choose the opposite arrow. Score for accuracy and speed across 15 questions.

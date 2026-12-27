@@ -120,6 +120,7 @@ function installInvite(id,join){
 }
 const gallery=[];
 function poster(i){
+ if(Quartet.has(i))return "covers/"+i+".webp";
  if([53,37,47,10,81,77,86,83,80,85,78,82,87,61,84,79,63,62,25,48,45,1,31,4].includes(+i))return "covers/"+i+".webp";
  if(i>=58)return Arena.art[i-58];
  if(gallery[i])return gallery[i];
