@@ -104,13 +104,34 @@ const Upgrades=(()=>{
   }return points},()=>Math.min(5,Math.max(0,difficulty+1+rnd(3))));
   return result(a,'5개 표적 추적')
  }
+ let drumBuffer=null,drumLoad=null,drumVoices=[];
+ function warmDrum(){
+  if(drumLoad)return drumLoad;
+  try{audio??=new AudioContext();drumLoad=fetch('rhythm-drum.mp3?v=1').then(r=>{if(!r.ok)throw Error('drum audio');return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>{drumBuffer=b}).catch(()=>{});return drumLoad}catch{return Promise.resolve()}
+ }
+ function drumSound(){
+  if(!sound)return;
+  try{if(drumBuffer&&audio){audio.resume();let s=audio.createBufferSource(),g=audio.createGain();s.buffer=drumBuffer;g.gain.value=.83;s.connect(g);g.connect(audio.destination);s.start();return}
+   let v=drumVoices.find(x=>x.paused||x.ended);if(!v){v=new Audio('rhythm-drum.mp3?v=1');v.volume=.8;drumVoices.push(v)}v.currentTime=0;v.play().catch(()=>{});
+  }catch{}
+ }
+ function rhythmStage(caption,listening=false){
+  let hint=listening?T('다섯 번의 타격을 듣고 기억하세요','Listen to all five beats'):T('북을 5번 두드리세요','Strike the drum five times');
+  return '<div class="rhythmStage"><div class="rhythmGuide"><div><strong>'+caption+'</strong><small>'+hint+'</small></div><div class="rhythmCount" aria-live="polite"><b>0</b><span>/ 5</span></div></div><div class="rhythmBeats" aria-hidden="true">'+A(5).map((_,i)=>'<span><i></i><b>'+ (i+1) +'</b></span>').join('')+'</div><div class="rhythmPlayfield"><div class="rhythmHalo" aria-hidden="true"></div><button type="button" class="rhythmHit" '+(listening?'disabled ':'')+'aria-label="'+T('북 두드리기','Strike drum')+'"><img class="rhythmInstrument" src="rhythm-drum.webp?v=1" alt="'+T('가죽막 나무 북','Wooden hide drum')+'" draggable="false"><span class="rhythmRipple" aria-hidden="true"></span></button></div><p class="rhythmHint">'+(listening?T('상대의 리듬이 재생되는 중','Playing the opponent’s rhythm'):T('북의 어느 부분을 눌러도 연주할 수 있어요','Tap anywhere on the drum to play'))+'</p></div>'
+ }
+ function drumStrike(scene,count){
+  drumSound();scene.querySelector('.rhythmCount b').textContent=count;
+  scene.querySelectorAll('.rhythmBeats>span').forEach((x,j)=>x.classList.toggle('played',j<count));
+  let hit=scene.querySelector('.rhythmHit');hit.classList.remove('struck');void hit.offsetWidth;hit.classList.add('struck');
+ }
  async function rhythm(){
+  warmDrum();const session=gen;
   async function pattern(caption){
-   ui('rhythm',header(caption,'5번 탭하세요')+'<div class="drumKit"><i></i><button class="drum" aria-label="드럼"><span>🥁</span><b>0 / 5</b></button><i></i></div>');
-   let times=[],b=root().querySelector('.drum');return new Promise(resolve=>{b.onpointerdown=()=>{times.push(now());impact('stone',0,2);b.animate([{transform:'scale(.93)'},{transform:'scale(1)'}],170);b.querySelector('b').textContent=times.length+' / 5';if(times.length===5){b.onpointerdown=null;resolve(times.slice(1).map((x,j)=>Math.round(x-times[j])))}}})
+   ui('rhythm',rhythmStage(caption));let scene=root(),times=[],b=scene.querySelector('.rhythmHit');
+   return new Promise(resolve=>{const tap=()=>{if(gen!==session||times.length>=5)return;times.push(now());drumStrike(scene,times.length);if(times.length===5){b.onpointerdown=null;b.onclick=null;b.disabled=true;resolve(times.slice(1).map((x,j)=>Math.round(x-times[j])))}};b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();tap()};b.onclick=e=>{if(e.detail===0)tap()}})
   }
-  let original=await pair(()=>pattern('내 리듬 만들기'),()=>A(4).map(()=>300+rnd(650)));
-  let errors=await pair(async i=>{ui('rhythm',header('상대 리듬 듣기','빛과 소리에 집중하세요')+'<div class="drumKit"><i></i><div class="drum">🥁</div><i></i></div>');await wait(600);for(let t of [0,...original[1-i]]){await wait(t);impact('stone',0,2);root().querySelector('.drum').animate([{background:'#9cfde4',transform:'scale(.9)'},{background:'#182735',transform:'scale(1)'}],220)}await wait(500);let a=await pattern('같은 리듬으로 연주하세요');return sum(a.map((x,j)=>Math.abs(x-original[1-i][j])))},()=>150+rnd(800));
+  let original=await pair(()=>pattern(T('내 리듬 만들기','Create your rhythm')),()=>A(4).map(()=>300+rnd(650)));
+  let errors=await pair(async i=>{ui('rhythm',rhythmStage(T('상대 리듬 듣기','Listen to the opponent'),true));let scene=root();await wait(600);let count=0;for(let t of [0,...original[1-i]]){await wait(t);if(gen!==session)return 0;drumStrike(scene,++count)}await wait(500);let a=await pattern(T('같은 리듬으로 연주하세요','Play the same rhythm'));return sum(a.map((x,j)=>Math.abs(x-original[1-i][j])))},()=>150+rnd(800));
   return result(compare(errors,true),'총 박자 오차 '+errors.join(' / ')+'ms')
  }
  function board(n,render){return '<div class="upGrid" style="--n:'+n+'">'+A(n*n).map(i=>action(i,render(i))).join('')+'</div>'}

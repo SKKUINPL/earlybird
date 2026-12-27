@@ -144,7 +144,7 @@ function tone(f = 540, t = 0.06) {
 }
 document.addEventListener("click", (e) => {
   const b=e.target.closest('button');
-  if(b&&!b.matches('[data-p],[data-act],.mute'))impact('tap');
+  if(b&&!b.matches('[data-p],[data-act],.mute,.rhythmHit'))impact('tap');
 });
 const logo =
   '<svg width="39" height="32" viewBox="0 0 13 10" fill="currentColor"><path fill-rule="evenodd" d="M2 1h2V0h1v1h3V0h1v1h2v1h1v2h1v5h-1v1h-2V9H9V8H4v1H3v1H1V9H0V4h1V2h1z M3 3v1H2v1h1v1h1V5h1V4H4V3z M8 5v1h1V5z M10 3v1h1V3z"/></svg>';
