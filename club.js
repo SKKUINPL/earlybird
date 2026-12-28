@@ -217,7 +217,7 @@ function resultRanks(id,lobbyOnly=false){
    for(const text of [place(row.position||i+1),row.name,value(solo?row.record:row.wins)]){
     const field=document.createElement('span');field.textContent=text;line.append(field)
    }
-   line.children[1].insertAdjacentHTML('afterbegin',podiumMedal(row.position||i+1));
+   line.children[1].insertAdjacentHTML('afterbegin',podiumMedal(row.position||i+1)+avatarMarkup(row));
    list.append(line)
   }
  }

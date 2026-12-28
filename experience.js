@@ -40,7 +40,7 @@ const talkIcon='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="tru
 const personIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>';
 function profileName(){return sessionStorage.getItem('hp-member')||''}
 function profileLabel(){
- return personIcon+'<span>'+(profileName()?'내 계정':'로그인')+'</span>'
+ return (profileName()?avatarMarkup(memberAppearance()):personIcon)+'<span>'+(profileName()?'내 계정':'로그인')+'</span>'
 }
 function account(first=false){
  if(document.querySelector("dialog.account[open]"))return;
@@ -48,15 +48,16 @@ function account(first=false){
  const dialog=document.createElement('dialog');dialog.className='account';
  const name=profileName();
  dialog.innerHTML=`<button class="close" aria-label="닫기">×</button><div class="brand">${logo}한판각</div>
- <h2>${first?'닉네임 설정':name?'<span data-no-localize>'+esc(name)+'</span>님':'로그인 또는 회원가입'}</h2>
- <p>${first?'랭킹에 표시할 닉네임을 설정해 주세요.':name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
- ${name?`<form class="nickform"><label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small>한글·영문·숫자, _ 또는 -</small><button type="submit" class="saveNick">${first?'가입 완료':'닉네임 변경'}</button></form>`:''}
+ <h2>${first?'프로필 설정':name?'<span data-no-localize>'+esc(name)+'</span>님':'로그인 또는 회원가입'}</h2>
+ <p>${first?'랭킹에 표시할 프로필 사진과 닉네임을 선택해 주세요.':name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
+ ${name?`<form class="nickform">${avatarPicker()}<label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small>한글·영문·숫자, _ 또는 -</small><button type="submit" class="saveNick">${first?'가입 완료':'프로필 저장'}</button></form>`:''}
+ ${name?'<p class="badgeHelp"><a href="support.html">한판각 응원하기</a> · 크티 응원 메시지에 닉네임을 남기면 운영자가 확인 후 무지개 배지를 달아 드려요.</p>':''}
  <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
  <button class="guest">${first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
- <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
+ <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 프로필 사진, 후원자 배지 여부, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
- if(name)addNickname(dialog,first);
+ if(name){addNickname(dialog,first);syncSupportAdmin(dialog)}
  const close=()=>dialog.close(),out=dialog.querySelector('output'),go=dialog.querySelector('.talk');
  dialog.querySelector('.close').onclick=dialog.querySelector('.guest').onclick=close;
  dialog.onclose=()=>dialog.remove();
