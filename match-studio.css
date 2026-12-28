@@ -72,7 +72,7 @@
 .game77 .vault>small{display:block;text-align:center;font-size:10px;color:#a5c2bc;margin-bottom:5px}
 .game77 .showdown{--cup:clamp(46px,13vw,82px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;background:none;border:0;padding:0;margin:13px 0}
 .game77 .gradSeat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:9px;padding:13px 5px;border:1px solid #598e80;border-radius:15px;background:radial-gradient(ellipse at center,#285850,#122e31)}
-.game77 .gradSeat.rival{border-color:#a88468;background:radial-gradient(ellipse at center,#624b3d,#272c2f)}
+.game77 .gradSeat.gradSeatOpponent{border-color:#a88468;background:radial-gradient(ellipse at center,#624b3d,#272c2f)}
 .game77 .gradSeatName{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 .game77 .gradSeatName small{font-size:9px;background:#e9c17e;color:#2d241a;border-radius:4px;padding:2px 4px}
 .game77 .gradSeatStatus{font-size:11px;color:#d8e7df;font-weight:700}
@@ -91,3 +91,13 @@
 .game77 .svlog:empty{display:none}
 @media(max-width:420px){.game77 .gradScore{gap:4px}.game77 .gradRound{padding:5px;font-size:10px}.game77 .gradSeat{padding:11px 4px}.game77 .gradSeatName{font-size:11px}.game77 .bank{padding:4px}.game77 .rack{gap:2px}.game77 .vault{padding:9px 4px 4px}.game77 .gradLabel{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.game77 .gradRevealed .vessel{animation:none}}
+
+/* Keep all three participants on the same grid row; never inherit absolute
+   actor positioning from other games. */
+.panel .game77 .showdown{position:relative;display:grid;grid-template-areas:"player versus opponent";grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;width:100%;box-sizing:border-box;gap:clamp(4px,1.5vw,14px);padding:0;background:transparent;border:0}
+.panel .game77 .gradSeat{position:relative;inset:auto;transform:none;z-index:auto;min-width:0;min-height:clamp(135px,21vw,190px);width:100%;box-sizing:border-box;color:#edf4ef;text-shadow:none}
+.panel .game77 .gradSeatOwn{grid-area:player}
+.panel .game77 .gradSeatOpponent{grid-area:opponent}
+.panel .game77 .gradVersus{grid-area:versus;align-self:center;justify-self:center;margin:0;white-space:nowrap}
+.panel .game77 .gradSeatName{display:block;color:#edf4ef}
+.panel .game77 .gradSeat .vessel,.panel .game77 .gradSeat .mystery{position:relative;max-width:100%}
