@@ -7,10 +7,34 @@
 .profile .hpAvatar{--avatar-size:24px}.rankNickname .hpAvatar,.overallrow .hpAvatar,.ladder .hpAvatar,.endRanks .hpAvatar{margin-right:6px}.championline .hpAvatar{--avatar-size:21px}.overallrow>div>strong{display:flex;align-items:center;gap:4px;min-width:0}.overallrow>div>strong>.hpAvatar{margin-right:0}
 .account .avatarHeading{display:flex;align-items:center;gap:12px;margin:0 0 6px}.account .avatarHeading strong{display:block;font-size:15px;color:#effbf8}.account .avatarHeading small{display:block;font-size:12px;color:#9fb8bb;margin-top:3px}.avatarPreview .hpAvatar{--avatar-size:60px;padding:3px}
 .account .avatarGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.account .avatarChoice{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;padding:3px;border:1px solid #2b4950;background:#10242b;border-radius:12px;margin:0;cursor:pointer;transition:background .2s,border-color .2s}
-.avatarChoice .hpAvatar{--avatar-size:100%;padding:0;background:transparent;aspect-ratio:1;height:auto;min-width:0}.avatarChoice .hpAvatarFace{aspect-ratio:1;height:auto}.account .avatarChoice[aria-pressed=true]{border:2px solid #62f6ce;background:#254d49;box-shadow:0 0 0 2px #53e9c32e}.account .avatarChoice:focus-visible{outline:2px solid #f9d995;outline-offset:2px}
+.account .avatarChoice{position:relative;display:block;width:100%;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #2b4950;background:#10242b;border-radius:12px;margin:0;cursor:pointer;transition:background .2s,border-color .2s;box-sizing:border-box;overflow:hidden}
+.account .avatarChoiceFace{display:block!important;position:absolute;inset:4px;width:auto;height:auto;min-width:0;min-height:0;border-radius:50%;background-image:url('avatars.svg?v=1');background-size:500% 400%;background-repeat:no-repeat;pointer-events:none}.account .avatarChoice[aria-pressed=true]{border:1px solid #62f6ce;background:#254d49;box-shadow:0 0 0 2px #53e9c32e}.account .avatarChoice:focus-visible{outline:2px solid #f9d995;outline-offset:2px}
 .account .supportAdmin{border:1px solid #386955;background:#112b2e;border-radius:12px;padding:12px;text-align:left;margin:14px 0}.supportAdmin summary{font-weight:800;color:#7cecd0;cursor:pointer}.supportAdmin p{font-size:12px;line-height:1.5;margin:10px 0;color:#b5c6c7}.adminSearch,.adminActions{display:flex;gap:6px;margin:8px 0;align-items:center}.adminSearch input{min-width:0;flex:1;border:1px solid #36565f;background:#081b22;color:#f1fbf9;padding:9px;border-radius:8px;font:inherit}.account .supportAdmin button{margin:0;padding:8px 10px;font-size:12px;white-space:nowrap;background:#24434b;color:#d5f6ef;border:1px solid #406a6c;border-radius:8px}.account .supportAdmin button:disabled{opacity:.4}.adminActions button{flex:1}.adminTarget{display:flex;align-items:center;gap:8px;font-size:13px}.adminTarget small{margin-left:auto;color:#a9cac1}.adminStatus{font-size:12px;color:#9de8d6;min-height:1em}
 @media(prefers-reduced-motion:reduce){.hpSupporter,.hpSupporter:before,.hpSupporter:after{animation:none}}
 @media(max-width:380px){.account .avatarGrid{gap:5px}.championline .hpAvatar{--avatar-size:18px}}
 
 .account .badgeHelp{font-size:12px;color:#a1bfc4;margin:8px 0 14px;line-height:1.5}.account .badgeHelp a{color:#70efd1;font-weight:750}.erRow .hpAvatar{margin-right:6px}
+
+/* Account form labels must not inherit the global search-field pill styling. */
+.account:has(.nickform){width:min(94vw,440px);max-height:calc(100dvh - 28px);padding:22px 22px 18px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#49716f transparent}
+.account:has(.nickform) .brand{margin:0 0 10px;font-size:21px}
+.account:has(.nickform) h2{margin:12px 0 4px;font-size:22px}
+.account:has(.nickform)>p:not(.badgeHelp){margin:0 0 14px}
+.account .nickform{gap:7px;margin:12px 0 10px;min-width:0}
+.account .nickform>label{display:block;margin:0;padding:0;width:auto;height:auto;line-height:1.4;background:none;border:0;border-radius:0;color:#e8f7f2;text-align:left;font-size:14px}
+.account .nickform>.nickHint{display:block;margin:0;padding:0;text-align:left;line-height:1.35;color:#a5bfc6}
+.account .avatarHeading{margin:10px 0 0;gap:10px}
+.account .avatarHeading small{margin:2px 0 0;padding:0;text-align:left}
+.avatarPreview .hpAvatar{--avatar-size:42px;padding:2px}
+.account .avatarGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 4px}
+.account .nickform .saveNick{margin:4px 0 0}
+.account .supportAdmin{margin:10px 0 0;padding:11px}.account .supportAdmin summary{margin-bottom:0}
+.account .badgeHelp{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;margin:12px 0;padding:0;line-height:1.4}
+.account .badgeHelp span{display:block;margin:0;padding:0}
+.account:has(.nickform) .talk,.account:has(.nickform) .guest{padding:10px;margin:6px 0}
+#rankSide .supportMini{gap:9px;padding:12px;align-items:center;text-align:left}
+#rankSide .supportMini .supportText{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0}
+#rankSide .supportMini strong,#rankSide .supportMini small{margin:0;padding:0;text-indent:0;text-align:left;word-break:keep-all;line-height:1.4}
+#rankSide .supportMini .supportIcon{flex:0 0 32px;height:32px}
+#rankSide .supportMini .supportArrow{flex:0 0 auto;margin:0}
+@media(max-width:460px){.account:has(.nickform){padding:18px 16px 14px;max-height:calc(100dvh - 20px)}}
