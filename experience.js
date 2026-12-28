@@ -51,7 +51,7 @@ function account(first=false){
  <h2>${first?'프로필 설정':name?'<span data-no-localize>'+esc(name)+'</span>님':'로그인 또는 회원가입'}</h2>
  <p>${first?'닉네임과 프로필 사진을 설정해 주세요.':name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
  ${name?`<form class="nickform"><label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small class="nickHint">한글·영문·숫자, _ 또는 -</small>${avatarPicker()}<button type="submit" class="saveNick">${first?'가입 완료':'프로필 저장'}</button></form>`:''}
- ${name?'<p class="badgeHelp"><a href="support.html">한판각 응원하기</a><span>크티 응원 메시지에 닉네임을 남겨 주세요.</span></p>':''}
+ ${name?'<p class="badgeHelp"><a href="support.html">한판각 응원하기</a><span>크티 인증코드를 등록하면 무지개 휘장을 바로 받을 수 있어요.</span></p>':''}
  <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
  <button class="guest">${first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
@@ -71,7 +71,7 @@ function account(first=false){
    if(!(await r.json()).ready){out.textContent="서버에 카카오 인증 키가 설정되지 않았어요. 지금은 게스트로 플레이해 주세요.";go.disabled=false;return}
    if(!dialog.open)return;
    const state=uid()+uid();sessionStorage.setItem('hp-state',state);
-   sessionStorage.setItem('hp-back',location.hash);
+   sessionStorage.setItem('hp-back',new URLSearchParams(location.search).get('supportLogin')==='1'?'support':location.hash);
    Kakao.Auth.authorize({redirectUri:location.origin+'/kakao.html',state})
   }catch{out.textContent='카카오 로그인 서버에 연결할 수 없어요. 지금은 게스트로 플레이해 주세요.';go.disabled=false}
  };
@@ -85,6 +85,7 @@ function readyExperience(){
   const toast=document.createElement('div');toast.className='hpToast';toast.textContent=notice;document.body.append(toast);setTimeout(()=>toast.remove(),4700)
  }
  if(ticket())refreshMember();
+ if(new URLSearchParams(location.search).get('supportLogin')==='1'){if(ticket())location.replace('/support.html#code');else setTimeout(()=>account(),50)}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button:not(:disabled)');
