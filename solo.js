@@ -25,7 +25,12 @@ function soloLobby(i,box){
  const desc=Quartet.has(i)&&lang==='en'?Quartet.list[i-88][3]:i===4?'원의 중심, 선의 중점, 각도, 포물선 착지점, 삼각형 무게중심을 맞혀요. 다섯 종목 각각 100점, 총 500점에 도전하세요.':rules[i];
  box.className='panel lobby soloLobby';
  box.innerHTML='<div class="intro"><img src="'+poster(i)+'" alt=""><div class="brief"><small>싱글</small><h1>'+names[i]+'</h1><p>'+desc+'</p></div></div><div class="soloStart"><div><small>나의 최고 기록</small><strong>'+ (metric?formatSolo(i,local.best):Number(local.games||0)+'회 참여')+'</strong></div><button class="launch" id="soloStart">'+I('Play')+' 기록 도전</button></div>';
- box.querySelector('#soloStart').onclick=()=>{bot=false;play()};
+ box.querySelector('#soloStart').onclick=()=>{
+  const start=()=>{if(box.isConnected&&g===i){bot=false;play()}};
+  if(!ticket())return account(false,start,!!metric);
+  if(sessionStorage.getItem('hp-needs-nick'))return account(true,start,!!metric);
+  start()
+ };
  const board=document.createElement('section');board.className='ladder soloLadder';
  board.innerHTML='<div class="rankTop"><h3>'+I('Trophy')+' '+(metric?'최고 기록 랭킹':'개인 참여 기록')+'</h3></div><div class="rankBody"></div><div class="rankFoot"></div>';
  box.after(board);
