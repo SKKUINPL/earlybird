@@ -81,10 +81,10 @@ dialog.report[open]{max-height:90vh;max-height:90dvh;overflow-y:auto;grid-templa
 .erMine{background:#16403f;color:#88ffdf;padding:8px 14px;font-size:13px}
 .erList{max-height:min(186px,24vh);overflow-y:auto;scrollbar-width:thin;text-align:center;padding:8px 0;font-size:13px;color:#acbdcb}
 .erRow{padding:7px 14px;text-align:left}
-.erRow span:first-child{width:35px;flex:none}
-.erRow:nth-child(-n+3) span:first-child{color:#ffd375}
-.erRow span:nth-child(2){color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.erRow.erMe,.erRow.erMe span{background:#1b3640;color:#88ffdf}
+.erRow>span:first-child{width:35px;flex:none}
+.erRow:nth-child(-n+3)>span:first-child{color:#ffd375}
+.erRow>span:nth-child(2){color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.erRow.erMe,.erRow.erMe>span{background:#1b3640;color:#88ffdf}
 
 body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;height:22px;margin:-3px 6px 0 0;flex:none;filter:drop-shadow(0 1px 2px #0004)}
 .card .championline svg.podiumMedal{width:14px;height:17px;margin:0 -2px 0 0}
@@ -113,3 +113,11 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 .codeDialog form{display:grid;gap:10px}
 .codeDialog form input{box-sizing:border-box;min-width:0;width:100%;text-align:center;letter-spacing:7px;font:700 28px monospace;background:#071a24;color:#94ffe5;border-radius:10px;padding:12px;border:1px solid #62dcca}
 .codeDialog output{font-size:14px;color:#ffbc91}
+
+.endRanks .erRow>span:nth-child(2){min-width:0;line-height:32px}
+.endRanks .erRow .hpAvatar{display:inline-block!important;width:28px;height:28px;vertical-align:middle;margin:0 7px 0 2px}
+.endRanks .erRow .hpAvatarFace{position:absolute;inset:2px;width:auto;height:auto}
+.account .socialLogin{display:flex;align-items:center;justify-content:center;width:100%;gap:9px;border:0;border-radius:12px;padding:13px;margin:8px 0;font-weight:700;background:#fff;color:#172026}
+.account .socialLogin[data-id=naver]{background:#03c75a;color:#071e10}
+.account .socialLogin b{font:900 19px Arial}
+.account .challengeInfo{line-height:1.65;word-break:keep-all;margin:12px auto 18px;max-width:300px}
