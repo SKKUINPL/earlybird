@@ -12,6 +12,6 @@
   notice=data.joined?'한판각에 가입했어요. 반가워요!':data.name+'님, 다시 만나 반가워요!'
  }catch{if(q.get('error')==='access_denied')notice='카카오 로그인을 취소했어요.'}
  sessionStorage.setItem('hp-message',notice);
- location.replace('/'+(/^#[0-9]{1,2}(-[a-f0-9]{32})?$/.test(back)?back:''))
+ location.replace(back==='support'?'/support.html#code':'/'+(/^#[0-9]{1,2}(-[a-f0-9]{32})?$/.test(back)?back:''))
 })()
 </script></body></html>
