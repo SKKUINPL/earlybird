@@ -54,7 +54,7 @@ async function refreshOverall(){
  try{
   const v=await memberRequest('ranks',{overall:true});if(!side.isConnected||side._rankRequest!==pending)return;
   me.innerHTML=ticket()?'<b class="rankNickname" data-no-localize>'+avatarMarkup(memberAppearance())+esc(profileName())+'</b><div><small>나의 계급</small>'+rankBadge(v.mine?.score||0)+'</div><strong>'+Number(v.mine?.score||0).toLocaleString('ko-KR')+'<small> P</small></strong><span>'+ (v.mine?Number(v.mine.placement)+'위 · '+Number(v.mine.games)+'개 게임 순위권':'아직 순위권 기록이 없어요')+'</span>':'<p>로그인하고 나만의 계급에 도전하세요.</p><button onclick="account()">카카오 로그인</button>';
-  rows.innerHTML=v.rows.length?v.rows.map(r=>'<div class="overallrow"><b class="place p'+Number(r.placement)+'">'+Number(r.placement)+'</b><div><strong>'+podiumMedal(r.placement)+avatarMarkup(r)+esc(r.name)+'</strong><small>'+Number(r.games)+'개 게임 순위권</small></div><div class="points">'+rankBadge(r.score)+'<strong>'+Number(r.score).toLocaleString('ko-KR')+'P</strong></div></div>').join(''):'<div class="rankempty">'+I('Trophy')+'<p>아직 순위권 기록이 없어요.</p><small>첫 번째 챔피언이 되어 보세요!</small></div>'
+  rows.innerHTML=v.rows.length?v.rows.map(r=>'<div class="overallrow"><b class="place p'+Number(r.placement)+'">'+podiumMedal(r.placement)+'<span class="rankNumber">'+Number(r.placement)+'</span></b><div><strong>'+avatarMarkup(r)+esc(r.name)+'</strong><small>'+Number(r.games)+'개 게임 순위권</small></div><div class="points">'+rankBadge(r.score)+'<strong>'+Number(r.score).toLocaleString('ko-KR')+'P</strong></div></div>').join(''):'<div class="rankempty">'+I('Trophy')+'<p>아직 순위권 기록이 없어요.</p><small>첫 번째 챔피언이 되어 보세요!</small></div>'
  }catch{if(side.isConnected&&side._rankRequest===pending)rows.textContent='순위를 불러오지 못했어요.'}
 }
 
@@ -63,7 +63,7 @@ function championLine(i){
  const row=championMap?.[i];
  const metric=isSolo(i)?soloMetrics[i]:null;
  if(isSolo(i)&&!metric)return '<div class="championline"><span class="champEmpty">개인 참여 기록</span></div>';
- return '<div class="championline" data-champion="'+i+'">'+(row?'<b class="champPlace">1위</b>'+podiumMedal(1)+avatarMarkup(row)+'<span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+(isSolo(i)?formatSolo(i,row.record):Number(row.wins)+'승')+'</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
+ return '<div class="championline" data-champion="'+i+'">'+(row?'<b class="champPlace">1위</b>'+avatarMarkup(row)+'<span class="champName" title="'+esc(row.name)+'">'+esc(row.name)+'</span><span class="champWins">'+(isSolo(i)?formatSolo(i,row.record):Number(row.wins)+'승')+'</span>':'<span class="champEmpty">'+(championError?'랭킹 연결 중':championMap?'아직 1위 없음':'랭킹 확인 중…')+'</span>')+'</div>'
 }
 async function refreshChampions(){
  if(championBusy||Date.now()-championStamp<20000)return;

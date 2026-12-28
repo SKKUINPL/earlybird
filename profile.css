@@ -81,3 +81,9 @@
 .flightPrompt{display:grid;width:100%;justify-items:center;text-align:center}
 .flightPrompt>p{grid-area:1/1;font:inherit;line-height:1.55}
 .flightPrompt:not(.ready)>#landingHint,.flightPrompt.ready>#flightHint{visibility:hidden}
+
+/* Keep medal and numeric rank together on the left; game cards retain their compact rank label. */
+.overallrow{grid-template-columns:41px minmax(0,1fr) auto;gap:7px}
+.overallrow .place{display:grid;grid-template-columns:18px 20px;column-gap:3px;align-items:center;justify-items:center;font-variant-numeric:tabular-nums}
+.overallrow .place .podiumMedal{grid-column:1;grid-row:1;width:18px;height:21px;min-width:0;margin:0;padding:0;vertical-align:middle}
+.overallrow .rankNumber{grid-column:2;grid-row:1;line-height:1.2}
