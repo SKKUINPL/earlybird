@@ -101,3 +101,23 @@
 .panel .game77 .gradVersus{grid-area:versus;align-self:center;justify-self:center;margin:0;white-space:nowrap}
 .panel .game77 .gradSeatName{display:block;color:#edf4ef}
 .panel .game77 .gradSeat .vessel,.panel .game77 .gradSeat .mystery{position:relative;max-width:100%}
+
+/* Color-only inventory: two aligned count panels, no positional opponent rack. */
+.game77 .gradVault{padding:12px;--cup:clamp(20px,4.3vw,29px)}
+.game77 .gradCountGrid{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game77 .gradCountPanel{min-width:0;padding:10px 12px;border:1px solid #466a636b;border-radius:11px;background:#10252b}
+.game77 .gradCountRemaining{border-color:#65d0b65c}
+.game77 .gradCountUsed{background:#102128;border-color:#45545b}
+.game77 .gradCountHeader{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:7px;padding-bottom:7px;border-bottom:1px solid #648c8038;color:#aaf4da;font-size:13px;white-space:nowrap}
+.game77 .gradCountUsed .gradCountHeader{color:#b7c7ca}
+.game77 .gradCountHeader span{font-size:11px;font-variant-numeric:tabular-nums;flex-shrink:0}
+.game77 .gradCountRow{display:grid;grid-template-columns:var(--cup) minmax(0,1fr) auto;align-items:center;gap:8px;min-height:calc(var(--cup)*1.14 + 9px);border-radius:6px;padding:3px 2px;color:#d6e6e5}
+.game77 .gradCountRow+.gradCountRow{border-top:1px solid #6c91851c}
+.game77 .gradCountCup{display:grid;place-items:center;line-height:0}
+.game77 .gradCountCup .vessel{position:relative;display:inline-grid;margin:0;transform:none;animation:none}
+.game77 .gradCountName{font-size:12px;font-weight:650;line-height:1.25;word-break:keep-all}
+.game77 .gradQuantity{font:800 16px/1.1 system-ui;color:#b1f3db;white-space:nowrap;font-variant-numeric:tabular-nums}
+.game77 .gradCountUsed .gradQuantity{color:#ebd5b3}
+.game77 .gradCountEmpty .gradQuantity,.game77 .gradCountEmpty .gradCountName{color:#819598}
+.game77 .gradCountEmpty .gradCountCup{opacity:.38}
+@media(max-width:420px){.game77 .gradVault{padding:8px;--cup:24px}.game77 .gradCountGrid{gap:6px}.game77 .gradCountPanel{padding:7px 6px}.game77 .gradCountRow{gap:4px}.game77 .gradCountName{font-size:11px}.game77 .gradQuantity{font-size:14px}.game77 .gradCountHeader{font-size:12px}.game77 .gradCountHeader span{font-size:10px}}

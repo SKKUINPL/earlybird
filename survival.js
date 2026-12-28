@@ -123,11 +123,14 @@ if(id===77||id===63){
  const gradScore=()=>'<span class="gradScore"><span class="gradScoreSide"><small>'+who(self)+'</small><b>'+points[self]+'</b></span><span class="gradRound">ROUND '+r+' / '+N+'</span><span class="gradScoreSide"><small>'+who(opp)+'</small><b>'+points[opp]+'</b></span></span>';
  head=grad?gradScore():'R'+r+' / '+N+'　'+vs(points);
  function stage(sel,reveal=false){
- const used=hist.map(h=>h.shades[opp]);
- const enemy=map(seq(7),i=>{const j=used.indexOf(shade(i));if(j<0)return cup(null,col(i));used.splice(j,1);return '<span class="spent">'+cup(null,col(i))+'</span>'});
+ // Opponent inventory exposes only aggregate shade counts, never actual cup positions.
+ const usedCounts=[0,0,0,0];hist.forEach(h=>usedCounts[h.shades[opp]]++);
+ const initialCounts=[2,2,2,1],shadeNames=[t('검은색','Black'),t('진한 회색','Dark gray'),t('연한 회색','Light gray'),t('흰색','White')];
+ const counts=(spent)=>map(seq(4),c=>{const n=spent?usedCounts[c]:initialCounts[c]-usedCounts[c];return '<div class="gradCountRow'+(n===0?' gradCountEmpty':'')+'"><span class="gradCountCup" aria-hidden="true">'+cup(null,'sv'+c)+'</span><span class="gradCountName">'+shadeNames[c]+'</span><strong class="gradQuantity" aria-label="'+n+'">× '+n+'</strong></div>'});
+ const inventory='<div class="vault gradVault"><div class="gradLabel"><b>'+who(opp)+t(' · 컵 현황',' · cup inventory')+'</b><span>7 '+t('개','cups')+'</span></div><div class="gradCountGrid"><section class="gradCountPanel gradCountRemaining"><div class="gradCountHeader"><b>'+t('남은 컵','Remaining')+'</b><span>'+left[opp].length+' / 7</span></div>'+counts(false)+'</section><section class="gradCountPanel gradCountUsed"><div class="gradCountHeader"><b>'+t('사용한 컵','Used')+'</b><span>'+hist.length+' / 7</span></div>'+counts(true)+'</section></div></div>';
  const duel=[self,opp].map(q=>{let i=q===self?sel:play[q];let outcome=reveal?(hands[self][sel]===hands[opp][play[opp]]?t('무승부','Tie'):hands[q][i]>hands[1-q][play[1-q]]?t('득점 +1','Point +1'):t('패배','Loss')):i==null?t('선택 대기','Waiting'):q===self?t('선택한 컵','Selected'):t('색만 공개','Shade only');
  return '<div class="gradSeat '+(q===self?'gradSeatOwn':'gradSeatOpponent')+'"><span class="gradSeatName">'+who(q)+(q===start?' <small>'+t('선공','Lead')+'</small>':'')+'</span>'+(i==null?'<span class="mystery">?</span>':cup(q===self||reveal?hands[q][i]:null,col(i)))+'<span class="gradSeatStatus">'+outcome+'</span></div>'});
- return '<div class="vault"><div class="gradLabel"><b>'+who(opp)+t(' · 남은 컵',' · cups left')+'</b><span>'+left[opp].length+' / 7</span></div>'+rack(enemy)+'<small>'+t('사용 표시는 실제 위치와 무관해요','Used markers do not indicate position')+'</small></div><div class="showdown '+(reveal?'gradRevealed':'')+'">'+duel.join('<strong class="gradVersus">VS</strong>')+'</div>'
+ return inventory+'<div class="showdown '+(reveal?'gradRevealed':'')+'">'+duel.join('<strong class="gradVersus">VS</strong>')+'</div>' 
  }
  const hand=(sel,active)=>'<div class="gradInventory"><div class="gradLabel"><b>'+who(self)+t(' · 내 컵',' · cups')+'</b><span>'+left[self].length+' / 7</span></div>'+rack(map(seq(7),i=>{let view=cup(hands[self][i],col(i));return !left[self].includes(i)?'<span class="spent">'+view+'</span>':active?btn(i,view,'holder'+(sel===i?' raised':'')).replace('<button','<button aria-label="'+t('컵 ','Cup ')+(i+1)+' · '+hands[self][i]+'"'):view}))+'</div>';
  function bwStage(sel,settled=false,winner=-1,ending=false){
