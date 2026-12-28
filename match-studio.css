@@ -1,0 +1,93 @@
+/* Original match-only visual system: warm tabletop + precise laboratory trays. */
+/* Point Omok — a physical maple playing surface in the Hanpangak shell. */
+.stage[data-game="58"] .panel.pointStudio{--table-gold:#ffd28d;--table-ink:#17282e;grid-template-columns:minmax(0,1fr) minmax(255px,310px);gap:18px}
+.pointStudio .ptable,.pointStudio .rail>div,.pointStudio .rail details{background:#14282c;border:1px solid #49716b65;border-radius:20px;box-shadow:0 10px 25px #0004}
+.pointStudio .ptable{padding:clamp(10px,2vw,19px)}
+.pointStudio .pointPhase{align-items:center}
+.pointStudio .roundTag{display:inline-block;color:#ffe0aa;font:800 12px/1.2 system-ui;letter-spacing:.1em;padding:6px 10px;border:1px solid #e6b56b55;border-radius:6px;background:#5b472b55}
+.pointStudio .phead{font-size:clamp(18px,3vw,25px);letter-spacing:-.035em}
+.pointStudio .meter{height:6px;background:#0b1b1d;margin:13px 0}
+.pointStudio .meter i{background:linear-gradient(90deg,#50c7b8,#b1f4dc)}
+.pointStudio .sides{gap:8px;margin-bottom:14px}
+.pointStudio .sides>span{display:flex;min-width:0;gap:7px;padding:10px;background:#0e2024;border-color:#41635e80;border-radius:11px}
+.pointStudio .sides>span.active{background:#25443d;border-color:#82e5cd}
+.pointStudio .sides>span .orb{width:25px;flex:none}
+.pointStudio .sides .pointIdentity{display:flex;flex:1;min-width:0;flex-direction:column;align-items:start;justify-content:center;gap:3px;border:0;background:none;padding:0}
+.pointStudio .pointIdentity b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pointStudio .pointIdentity small{margin:0;font:600 10px/1.3 system-ui;color:#c4d7d2;letter-spacing:0}
+.pointStudio .pointBalance{font:800 clamp(11px,2vw,17px)/1.2 system-ui;color:#ffdb9e;white-space:nowrap}
+.pointStudio .pboard{margin:0;background:repeating-linear-gradient(96deg,#a85f1d09 0 1px,transparent 2px 5px),linear-gradient(135deg,#f4dba9,#d6a66b 78%,#e6bd86);border-radius:12px;outline:1px solid #8e693b;box-shadow:0 6px 0 #825a35,0 10px 16px #0005,inset 0 0 15px #8e5c253b;color:var(--table-ink)}
+.pointStudio .pboard:before{background:linear-gradient(#69482d95 1px,transparent 1px),linear-gradient(90deg,#69482d95 1px,transparent 1px);background-size:calc(100% / 14) calc(100% / 14);box-shadow:1px 1px #69482d95}
+.pointStudio .pboard button{color:#153d37;font-weight:900}
+.pointStudio .pboard button.star:before{background:#6a492d;inset:41%}
+.pointStudio .pboard button.hint:before{border:1px dashed #146b61;background:#097e6f35}
+.pointStudio .pboard button.sel:before{inset:7%;border:2px solid #176c60;background:#c4f0d5;box-shadow:0 2px 4px #72513055}
+.pointStudio .pboard button:not(:disabled):hover{background:#3c9c7c33}
+.pointStudio .pboard .orb{width:92%;box-shadow:1px 2px 3px #63421c80,inset 0 0 0 1px #ffffff2b}
+.pointStudio .pboard .s1{background:radial-gradient(circle at 29% 24%,#747c81,#242e33 43%,#10161b 85%)}
+.pointStudio .pboard .s2{background:radial-gradient(circle at 28% 24%,#fffef8,#eee8db 65%,#bdb5a6)}
+.pointStudio .pboard svg{stroke:#078775;filter:drop-shadow(0 0 2px #e8ffcf);stroke-width:2}
+.pointStudio .rail{gap:12px;color:#c4d7d2}
+.pointStudio .rail>div:first-child{border-color:#c6a26375}
+.pointStudio .pointAction{padding:17px}
+.pointStudio .pointStepDots{display:flex;gap:10px;margin:9px 0 12px;justify-content:center}
+.pointStudio .pointStepDots i{display:grid;place-items:center;width:36px;aspect-ratio:1;border:1px dashed #9bb5ad;border-radius:50%;font:800 15px/1 system-ui;color:#a6bdb6}
+.pointStudio .pointStepDots .filled{background:#ffd28d;color:#44301b;border:1px solid #fff0c7;box-shadow:0 3px 0 #a47740}
+.pointStudio .rail .hot,.pointStudio .rail .hot:hover{background:#ffd28d;color:#372713;box-shadow:0 3px 0 #9f793f}
+.pointStudio .rail .hot:disabled{opacity:.42;box-shadow:none}
+.pointStudio .rail .betrow{background:#0e2024;border:1px solid #3e5c57;border-radius:10px;padding:6px}
+.pointStudio .rail .betrow strong{color:#ffda9a}
+.pointStudio .rail .marks span{background:#0d2023;border:1px solid #40615b}
+.pointStudio .rail .chips i.used{background:#ffd28d}
+.pointStudio .rail .chips i.saved{background:#65d1b9}
+@media(max-width:760px){.stage[data-game="58"] .panel.pointStudio{grid-template-columns:minmax(0,1fr);gap:12px}.pointStudio .sides>span{padding:7px 5px;gap:4px}.pointStudio .sides>span .orb{width:19px}.pointStudio .pointIdentity b{font-size:12px}.pointStudio .pointBalance{font-size:11px}.pointStudio .pointAction{padding:12px}.pointStudio .rail .hot{min-height:42px}}
+/* Gradation — ceramic flared cups, amber dice, a split competition tray. */
+.stage .panel:has(.game77){background:#11282e;border-color:#47706e;max-width:850px;margin-inline:auto;padding:clamp(10px,2.5vw,24px)}
+.panel .game77{--cup:clamp(27px,8.1vw,63px);color:#edf4ef}
+.panel .game77>strong{background:#0b1e25;border:1px solid #4b706e;border-radius:14px;padding:13px;margin-bottom:13px;color:#eaf8f3;font-size:16px}
+.game77 .gradScore{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.game77 .gradScoreSide{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.game77 .gradScoreSide small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:12px;color:#b1dcd0;letter-spacing:0}
+.game77 .gradScoreSide b{font:800 clamp(28px,5vw,40px)/1 system-ui;color:#b9f3df}
+.game77 .gradScoreSide:last-child b{color:#ffcb95}
+.game77 .gradRound{display:inline-block;font:800 11px/1.2 system-ui;letter-spacing:.09em;border:1px solid #cfae6d75;color:#ffdead;border-radius:5px;padding:7px}
+.game77 .gradSet{color:#c8ddd6;margin-left:6px}
+.game77 .gradLabel{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 3px;font-size:13px;color:#d3e9df}
+.game77 .gradLabel b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.game77 .gradLabel span{font-size:11px;color:#a6c4bd;white-space:nowrap}
+.game77 .rack,.game77 .bank{background:#0c1e24;border:1px solid #567c7460;gap:clamp(3px,1vw,10px);padding:13px 3px 16px;border-radius:11px;margin:7px auto 12px}
+.game77 .rack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center}
+.game77 .rack> *{min-width:0;max-width:100%}
+.game77 .vessel{--metal:#292e36;isolation:isolate;width:var(--cup);height:calc(var(--cup)*1.14);background:linear-gradient(105deg,#ffffff25,transparent 35%,#0004 95%),var(--metal);border-radius:13% 13% 34% 34%/12% 12% 16% 16%;box-shadow:inset 0 -4px #0002,0 5px 6px #0005;border:1px solid #ffffff28}
+.game77 .tonesv0{--metal:#20232a}.game77 .tonesv1{--metal:#555b65}.game77 .tonesv2{--metal:#aab3b9}.game77 .tonesv3{--metal:#eef0e8}
+.game77 .vessel:before{inset:-1px -1px auto;height:24%;border:1px solid #ffffff55;background:linear-gradient(145deg,#fff7,#0003),var(--metal)}
+.game77 .vessel:after{inset:4% 10% auto;height:14%;background:#0c151c;box-shadow:inset 0 2px 5px #000d}
+.game77 .cupBand{position:absolute;bottom:14%;left:8%;right:8%;height:3px;border-radius:100%;background:#ffffff36;z-index:-1}
+.game77 .jade{z-index:2;width:calc(var(--cup)*.65);margin-top:23%;color:#453019;text-shadow:none;background:linear-gradient(140deg,#fff0c5,#e4b66f);box-shadow:2px -3px #ffe8a8,4px -2px #a77137,0 4px 5px #0005;border-radius:5px;font:900 calc(var(--cup)*.39)/1 system-ui}
+.game77 .bank{max-width:none;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;padding:7px}
+.game77 .bank .jade{width:clamp(19px,5vw,32px);font-size:clamp(13px,3.7vw,21px)}
+.game77 .bank button:disabled{opacity:.22;filter:grayscale(1)}
+.game77 .vault{--cup:clamp(25px,6.8vw,42px);padding:10px 10px 5px;background:#142d32;border:1px solid #466a63;border-radius:13px;text-align:left}
+.game77 .vault .rack{background:transparent;border:none;margin:0;padding:9px 3px 8px}
+.game77 .vault>small{display:block;text-align:center;font-size:10px;color:#a5c2bc;margin-bottom:5px}
+.game77 .showdown{--cup:clamp(46px,13vw,82px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;background:none;border:0;padding:0;margin:13px 0}
+.game77 .gradSeat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:9px;padding:13px 5px;border:1px solid #598e80;border-radius:15px;background:radial-gradient(ellipse at center,#285850,#122e31)}
+.game77 .gradSeat.rival{border-color:#a88468;background:radial-gradient(ellipse at center,#624b3d,#272c2f)}
+.game77 .gradSeatName{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.game77 .gradSeatName small{font-size:9px;background:#e9c17e;color:#2d241a;border-radius:4px;padding:2px 4px}
+.game77 .gradSeatStatus{font-size:11px;color:#d8e7df;font-weight:700}
+.game77 .showdown>strong{font:800 12px/1 system-ui;color:#d7bb8a;align-self:center}
+.game77 .mystery{background:#081f2455;border:1px dashed #c6d7cd88;color:#adc4bb;border-radius:13px}
+.game77 .gradRevealed .vessel{animation:gradReveal .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes gradReveal{from{transform:translateY(10px) scale(.8);opacity:.4}to{transform:none;opacity:1}}
+.game77 .spent{opacity:.28;filter:grayscale(1)}
+.game77 .spent:after{background:#f1dec2;height:2px;inset:50% 1px auto}
+.game77 .rack:has(button){background:#0c1e24;border-color:#78b9a67d}
+.game77 .holder{border-radius:8px!important}
+.game77 .raised,.game77 .holder:hover{transform:translateY(-4px);filter:drop-shadow(0 0 5px #ffd897)}
+.panel .game77 .primary{background:#ffd28d!important;color:#362616!important;min-width:45%;min-height:44px;border-radius:9px;border:1px solid #ffe4b6;box-shadow:0 3px 0 #99733f}
+.game77 .charge div{background:linear-gradient(90deg,#63cdb5,#e8c687)}
+.game77 .svlog{background:#0b2024;border-radius:10px;text-align:left;padding:3px 10px}
+.game77 .svlog:empty{display:none}
+@media(max-width:420px){.game77 .gradScore{gap:4px}.game77 .gradRound{padding:5px;font-size:10px}.game77 .gradSeat{padding:11px 4px}.game77 .gradSeatName{font-size:11px}.game77 .bank{padding:4px}.game77 .rack{gap:2px}.game77 .vault{padding:9px 4px 4px}.game77 .gradLabel{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.game77 .gradRevealed .vessel{animation:none}}

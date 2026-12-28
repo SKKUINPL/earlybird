@@ -92,7 +92,7 @@ async function run(id){
 if(id===77||id===63){
  const grad=id===77,N=grad?7:9,shade=i=>grad?3-Math.abs(i-3):i%2*3,col=i=>'sv'+shade(i);
  let first=random(2),sets=[];
- const cube=v=>'<b class="jade">'+v+'</b>',cup=(v,c)=>grad?'<span class="vessel tone'+c+'">'+(v==null?'':cube(v))+'</span>':badge(v,c);
+ const cube=v=>'<b class="jade">'+v+'</b>',cup=(v,c)=>grad?'<span class="vessel tone'+c+'">'+(v==null?'':cube(v))+'<i class="cupBand"></i></span>':badge(v,c);
  const rack=s=>'<div class="rack">'+s+'</div>',off=s=>'<button disabled>'+s+'</button>';
  function build(a,s){if(a.length===7){if(s===30)sets.push(a);return}for(let v=last(a)||0;v<=9&&v+s<=30;v++)if(a.at(-2)!==v)build([...a,v],s+v)}
  if(grad)build([],0);
@@ -100,10 +100,10 @@ if(id===77||id===63){
  let a=[],until=Date.now()+300000;
  for(;;){
  const total=sum(a),ready=a.length===7;
- body=rack(map(seq(7),i=>i<a.length?btn(30+i,cup(a[i],col(i)),'holder'):cup(null,col(i))))+
+ body='<div class="gradLabel"><b>'+t('배치할 컵','Arrange cups')+'</b><span>'+a.length+' / 7</span></div>'+rack(map(seq(7),i=>i<a.length?btn(30+i,cup(a[i],col(i)),'holder'):cup(null,col(i))))+
  '<div class="meter">'+t('합계 ','Total ')+total+' / 30 <span>'+a.length+' / 7</span></div><div class="charge"><div style="width:'+total/30*100+'%"></div></div>';
  const possible=n=>{const next=[...a,n];for(let v=0;next.length<7;v++)if(next.filter(x=>x===v).length<2){next.push(v);v--}return sum(next)<=30};
- const bank='<div class="bank">'+map(seq(20),i=>{let n=i%10;return ready||!possible(n)||a.filter(x=>x===n).length>Math.floor(i/10)?off(cube(n)):btn(n,cube(n))})+'</div>';
+ const bank='<div class="gradLabel"><b>'+t('숫자 큐브','Number cubes')+'</b><span>'+t('각 숫자 2개','Two per number')+'</span></div><div class="bank">'+map(seq(20),i=>{let n=i%10;return ready||!possible(n)||a.filter(x=>x===n).length>Math.floor(i/10)?off(cube(n)):btn(n,cube(n))})+'</div>';
  let x=await input(t('숫자를 누르면 자동 정렬돼요 · 컵을 눌러 빼기','Tap to sort · tap a cup to remove'),bank+row(btn(14,t('비우기','Clear'))+btn(15,t('무작위','Shuffle'))+(ready?btn(16,t('배치 확정','Confirm'),'primary'):off(t('배치 확정','Confirm')))),Math.max(1,until-Date.now()));
  if(x<0)return pick(sets);if(x===16&&ready)return a;
  if(x===15)a=pick(sets).slice();else if(x===14)a=[];else if(x>=30)a.splice(x-30,1);else a.push(x);
@@ -115,19 +115,21 @@ if(id===77||id===63){
 
 
  for(let match=1;match<=5;match++){
- head='SET '+match;log=[];
+ head=grad?'<span class="gradRound">'+t('배치 단계','Setup')+'</span> <span class="gradSet">'+t('세트 ','Set ')+match+'</span>':'SET '+match;log=[];
  let hands=grad?await both(setup,()=>rand(lv===2?sets.filter(a=>a[4]>=7):sets)):[seq(N),seq(N)],left=[seq(N),seq(N)],points=[0,0],hist=[];
  for(let r=1;r<=N;r++){
  const play=[],start=first;
 
- head='R'+r+' / '+N+'　'+vs(points);
+ const gradScore=()=>'<span class="gradScore"><span class="gradScoreSide"><small>'+who(self)+'</small><b>'+points[self]+'</b></span><span class="gradRound">ROUND '+r+' / '+N+'</span><span class="gradScoreSide"><small>'+who(opp)+'</small><b>'+points[opp]+'</b></span></span>';
+ head=grad?gradScore():'R'+r+' / '+N+'　'+vs(points);
  function stage(sel,reveal=false){
  const used=hist.map(h=>h.shades[opp]);
  const enemy=map(seq(7),i=>{const j=used.indexOf(shade(i));if(j<0)return cup(null,col(i));used.splice(j,1);return '<span class="spent">'+cup(null,col(i))+'</span>'});
- const duel=map([self,opp],q=>{let i=q===self?sel:play[q];return '<div>'+who(q)+(i==null?'<span class="mystery">?</span>':cup(q===self||reveal?hands[q][i]:null,col(i)))+'</div>'});
- return '<div class="vault">'+who(opp)+t(' · 사용 표시는 실제 위치와 무관해요',' · usage by shade')+rack(enemy)+'</div><div class="showdown">'+duel.replace('</div><div>','</div><strong>VS</strong><div>')+'</div>'
+ const duel=map([self,opp],q=>{let i=q===self?sel:play[q];let outcome=reveal?(hands[self][sel]===hands[opp][play[opp]]?t('무승부','Tie'):hands[q][i]>hands[1-q][play[1-q]]?t('득점 +1','Point +1'):t('패배','Loss')):i==null?t('선택 대기','Waiting'):q===self?t('선택한 컵','Selected'):t('색만 공개','Shade only');
+ return '<div class="gradSeat '+(q===self?'own':'rival')+'"><span class="gradSeatName">'+who(q)+(q===start?' <small>'+t('선공','Lead')+'</small>':'')+'</span>'+(i==null?'<span class="mystery">?</span>':cup(q===self||reveal?hands[q][i]:null,col(i)))+'<span class="gradSeatStatus">'+outcome+'</span></div>'});
+ return '<div class="vault"><div class="gradLabel"><b>'+who(opp)+t(' · 남은 컵',' · cups left')+'</b><span>'+left[opp].length+' / 7</span></div>'+rack(enemy)+'<small>'+t('사용 표시는 실제 위치와 무관해요','Used markers do not indicate position')+'</small></div><div class="showdown '+(reveal?'gradRevealed':'')+'">'+duel.replace('</div><div class="gradSeat','</div><strong>VS</strong><div class="gradSeat')+'</div>'
  }
- const hand=(sel,active)=>rack(map(seq(7),i=>{let view=cup(hands[self][i],col(i));return !left[self].includes(i)?'<span class="spent">'+view+'</span>':active?btn(i,view,'holder'+(sel===i?' raised':'')):view}));
+ const hand=(sel,active)=>'<div class="gradInventory"><div class="gradLabel"><b>'+who(self)+t(' · 내 컵',' · cups')+'</b><span>'+left[self].length+' / 7</span></div>'+rack(map(seq(7),i=>{let view=cup(hands[self][i],col(i));return !left[self].includes(i)?'<span class="spent">'+view+'</span>':active?btn(i,view,'holder'+(sel===i?' raised':'')).replace('<button','<button aria-label="'+t('컵 ','Cup ')+(i+1)+' · '+hands[self][i]+'"'):view}))+'</div>';
  function bwStage(sel,settled=false,winner=-1,ending=false){
  const enemy=left[opp].map(shade).sort();
  const mini=map(enemy,c=>cardFace(null,'bw',c));
@@ -176,7 +178,7 @@ if(id===77||id===63){
  let ending=Math.abs(points[0]-points[1])>N-r||r===N;
  log.push('R'+r+'　'+val[self]+' '+(w<0?'=':w===self?'>':'<')+' '+(grad?val[opp]:shade(play[opp])?'○':'●'));
  if(ending&&!grad)log=hist.map((h,i)=>'R'+(i+1)+'　'+vs(h.val));
- head=vs(points);body=grad?stage(play[self],true)+hand(null,false):bwStage(play[self],true,w,ending)+bwHand(null,false);
+ head=grad?gradScore():vs(points);body=grad?stage(play[self],true)+hand(null,false):bwStage(play[self],true,w,ending)+bwHand(null,false);
  await review(w<0?t('비겼어요','Tie'):who(w)+t(' 득점',' scores'));
  if(ending)break
  }

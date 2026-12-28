@@ -233,7 +233,7 @@ function hero() {
       ? ""
       : '<div class="hero hero' +
         slide +
-        '"><img class="leadart" alt="" src="' + poster(i) + '"><div class="tag">' +
+        '"><img class="leadart" alt="" src="' + Arena.art[i-58] + '"><div class="tag">' +
         I("Flame") +
         " 오늘의 추천</div><h1>" +
         names[i] +
