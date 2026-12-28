@@ -42,28 +42,32 @@ function profileName(){return sessionStorage.getItem('hp-member')||''}
 function profileLabel(){
  return (profileName()?avatarMarkup(memberAppearance()):personIcon)+'<span>'+(profileName()?'내 계정':'로그인')+'</span>'
 }
-function account(first=false){
+function account(first=false,guestStart=null,ranked=true){
  if(document.querySelector("dialog.account[open]"))return;
  first=first||!!sessionStorage.getItem("hp-needs-nick");
  const dialog=document.createElement('dialog');dialog.className='account';
- const name=profileName();
+ const name=profileName(),provider=sessionStorage.getItem('hp-provider')||'카카오';
+ const challenge=guestStart?(ranked?'로그인하고 도전해야 랭킹에 기록이 올라가요.':'로그인하고 도전하면 참여 기록이 계정에 저장돼요.')+' 게스트 기록은 이 기기에만 저장돼요.':'';
  dialog.innerHTML=`<button class="close" aria-label="닫기">×</button><div class="brand">${logo}한판각</div>
- <h2>${first?'프로필 설정':name?'<span data-no-localize>'+esc(name)+'</span>님':'로그인 또는 회원가입'}</h2>
- <p>${first?'닉네임과 프로필 사진을 설정해 주세요.':name?'카카오로 로그인했어요.':'처음이라면 카카오 인증 후 가입할 수 있어요.'}</p>
+ <h2>${first?'프로필 설정':name?'<span data-no-localize>'+esc(name)+'</span>님':guestStart?'기록 도전':'로그인 또는 회원가입'}</h2>
+ <p class="challengeInfo">${first?'닉네임과 프로필 사진을 설정해 주세요.':name?esc(provider)+' 계정으로 로그인했어요.':challenge||'처음이라면 로그인 후 프로필을 설정해 주세요.'}</p>
  ${name?`<form class="nickform"><label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small class="nickHint">한글·영문·숫자, _ 또는 -</small>${avatarPicker()}<button type="submit" class="saveNick">${first?'가입 완료':'프로필 저장'}</button></form>`:''}
  ${name?'<p class="badgeHelp"><a href="support.html">한판각 응원하기</a><span>크티 인증코드를 등록하면 무지개 휘장을 바로 받을 수 있어요.</span></p>':''}
- <button class="talk">${talkIcon}${name?'로그아웃':'카카오 로그인'}</button>
- <button class="guest">${first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
+ <button class="talk">${talkIcon}${name?'로그아웃':'카카오로 로그인하기'}</button>
+ <button class="guest">${guestStart?'게스트로 플레이하기':first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
  <output aria-live="polite"></output>
- <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 프로필 사진, 후원자 배지 여부, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 카카오계정의 연결된 서비스 관리에서 연결을 해제할 수 있어요.</details>`;
+ <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 프로필 사진, 후원자 배지 여부, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 로그인한 서비스의 계정 설정에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
  if(name){addNickname(dialog,first);syncSupportAdmin(dialog)}
  const close=()=>dialog.close(),out=dialog.querySelector('output'),go=dialog.querySelector('.talk');
- dialog.querySelector('.close').onclick=dialog.querySelector('.guest').onclick=close;
- dialog.onclose=()=>dialog.remove();
+ dialog.querySelector('.close').onclick=close;
+ dialog.querySelector('.guest').onclick=()=>{close();guestStart?.()};
+ if(guestStart)window.addEventListener('popstate',close,{once:true});
+ if(!name)offerSocial(dialog);
+ dialog.onclose=()=>{window.removeEventListener('popstate',close);dialog.remove()};
  dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)close()};
  go.onclick=async()=>{
-  if(name){fetch(service+'/ranks',{method:'POST',body:JSON.stringify({logout:true,ticket:ticket()})}).catch(()=>{});sessionStorage.removeItem('hp-ticket');clearMember();close();if($('.ladder'))openGame(g);else refreshOverall();return}
+  if(name){fetch(service+'/ranks',{method:'POST',body:JSON.stringify({logout:true,ticket:ticket()})}).catch(()=>{});sessionStorage.removeItem('hp-ticket');sessionStorage.removeItem('hp-provider');clearMember();close();if($('.ladder'))openGame(g);else refreshOverall();return}
   if(!window.Kakao?.isInitialized()){out.textContent='카카오 연결을 확인하고 다시 시도해 주세요.';return}
   go.disabled=true;out.textContent='카카오 연결 확인 중…';
   try{
@@ -96,3 +100,25 @@ function readyExperience(){
  },{passive:true});
 }
 
+
+async function offerSocial(dialog){
+ try{
+  const r=await fetch(service+'/social',{method:'POST',body:'{}',signal:AbortSignal.timeout(6500)});
+  if(!r.ok)return;
+  const ids=await r.json();
+  for(const [id,label,url] of [['google','구글','https://accounts.google.com/o/oauth2/v2/auth'],['naver','네이버','https://nid.naver.com/oauth2.0/authorize']]){
+   if(!ids[id]||!dialog.open)continue;
+   const b=document.createElement('button');b.className='socialLogin';b.dataset.id=id;
+   b.textContent=label+'로 로그인하기';
+   b.onclick=()=>{
+    const state=crypto.randomUUID();
+    sessionStorage.setItem('hp-state-'+id,state);
+    sessionStorage.setItem('hp-back',new URLSearchParams(location.search).get('supportLogin')==='1'?'support':location.hash);
+    const params=new URLSearchParams({response_type:'code',client_id:ids[id],redirect_uri:location.origin+'/'+id+'.html',state});
+    if(id==='google')params.set('scope','openid');
+    location.assign(url+'?'+params)
+   };
+   dialog.querySelector('.guest').before(b)
+  }
+ }catch{}
+}
