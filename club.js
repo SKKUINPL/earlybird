@@ -40,15 +40,35 @@ function rating(el){
  wrap.onclick=e=>{let n=+e.target.dataset.rate;if(!n)return;save('star'+id,n);paint(n);scores(id,n,wrap.querySelector('small'))};
  el.append(wrap)
 }
+// Result-page display ad: separate from game controls, one request per match.
+let lastResultAdMatch='';
+function clearResultAd(){
+ document.querySelectorAll('.resultAd').forEach(el=>el.remove())
+}
+function mountResultAd(anchor){
+ if(!anchor.isConnected||!matchKey||lastResultAdMatch===matchKey||!/^\d+$/.test(rankAdSlot))return;
+ clearResultAd();
+ const ad=document.createElement('section');
+ ad.className='resultAd';ad.setAttribute('data-no-localize','');
+ const label=document.createElement('small');label.textContent=lang==='en'?'Advertisement':'광고';
+ const ins=document.createElement('ins');
+ ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient='ca-pub-2467262554533580';ins.dataset.adSlot=rankAdSlot;ins.dataset.adFormat='horizontal';ins.dataset.fullWidthResponsive='true';
+ ad.append(label,ins);anchor.after(ad);
+ lastResultAdMatch=matchKey;
+ try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}
+}
 function showResult(box,t){
  if(!box.isConnected||document.querySelector('dialog[open]'))return;
- let d=document.createElement('dialog');d.className='report';
+ let d=document.createElement('dialog');d.className='report resultReport';
  d.innerHTML='<small>한판각　/　'+names[g]+'</small><h2></h2><button class="hot">한 판 더</button><button>결과 이미지 저장</button><button>친구 초대</button><button>기록 보기</button><button>게임 목록</button>';
  d.querySelector('h2').textContent=t;
  if(room)d.querySelector('button').textContent='친구와 재대결';
  const actions=[()=>{if(room){room=room.slice(0,24)+((parseInt(room.slice(-8),16)+1)>>>0).toString(16).padStart(8,'0');play()}else openGame(g)},()=>resultImage(t),()=>{$('.invite').hidden=false;$('.invite').scrollIntoView({block:'center'})},()=>{},()=>home()];
- d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)d.close();actions[i]()});
- rating(d);box.parentElement.append(d);d.querySelector('h2').after(resultRanks(g));d.onclose=()=>d.remove();d.showModal()
+ const dismiss=()=>{box.classList.remove('resultBoardHidden');clearResultAd();d.remove()};
+ d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)dismiss();actions[i]()});
+ rating(d);box.after(d);d.querySelector('h2').after(resultRanks(g));d.onclose=dismiss;
+ // Use an ordinary in-page results screen rather than an ad over the game board.
+ box.classList.add('resultBoardHidden');d.show();mountResultAd(d);d.scrollIntoView({block:'start'})
 }
 function complete(box,t,modal=false){
  guard();impact('end',.12);box.classList.add('cool');
@@ -61,7 +81,7 @@ function complete(box,t,modal=false){
  if(!modal){
   const ranks=resultRanks(g),actions=box.querySelector('.choices');
   if(actions)actions.before(ranks);else box.append(ranks);
-  rating(box)
+  rating(box);mountResultAd(box)
  }
  setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('cool');if(modal)showResult(box,label)},1100)
 }
