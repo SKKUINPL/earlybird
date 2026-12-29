@@ -117,7 +117,11 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 .endRanks .erRow>span:nth-child(2){min-width:0;line-height:32px}
 .endRanks .erRow .hpAvatar{display:inline-block!important;width:28px;height:28px;vertical-align:middle;margin:0 7px 0 2px}
 .endRanks .erRow .hpAvatarFace{position:absolute;inset:2px;width:auto;height:auto}
-.account .socialLogin{display:flex;align-items:center;justify-content:center;width:100%;gap:9px;border:0;border-radius:12px;padding:13px;margin:8px 0;font-weight:700;background:#fff;color:#172026}
-.account .socialLogin[data-id=naver]{background:#03c75a;color:#071e10}
+.account .socialLogin{display:flex;align-items:center;justify-content:center;position:relative;box-sizing:border-box;width:100%;min-height:46px;gap:10px;border:1px solid #747775;border-radius:12px;padding:10px 44px;margin:8px 0;font-size:14px;font-weight:600;background:#fff;color:#1f1f1f}
+.account .socialLogin[data-id=naver]{background:#03A94D;border-color:#03A94D;color:#fff;min-height:48px}
+.account .socialLogin .socialLogo{width:18px;height:18px;object-fit:contain;position:absolute;left:14px;flex:none}
+.account .socialLogin[data-id=naver] .socialLogo{width:48px;height:48px;left:1px}
+.account .socialLogin:disabled{opacity:.62;cursor:default;filter:none}
+.account .socialLogin:focus-visible{outline:2px solid #60efd3;outline-offset:3px}
 .account .socialLogin b{font:900 19px Arial}
 .account .challengeInfo{line-height:1.65;word-break:keep-all;margin:12px auto 18px;max-width:300px}
