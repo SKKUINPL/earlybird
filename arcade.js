@@ -232,30 +232,60 @@ const heroPicks=[
   {id:4,label:"기록깨기 게임",description:"눈대중으로 정답을 맞히고 나의 최고 점수를 깨 보세요."}
 ];
 let heroTimer=null;
-function hero() {
+function chooseHero(index,direction){
+  const host=$("#hero");
+  if(!host||host.querySelector(".heroEntering")||index===slide)return;
+  const previous=slide;
+  slide=(index+heroPicks.length)%heroPicks.length;
+  hero(direction??(slide>previous?1:-1));
+}
+function moveHero(direction){
+  chooseHero((slide+direction+heroPicks.length)%heroPicks.length,direction);
+}
+function hero(direction=1) {
   clearTimeout(heroTimer);
   heroTimer=null;
   const host=$("#hero");
   if(!host)return;
-  if(nav||q){host.innerHTML="";return}
+  if(nav||q){host.replaceChildren();return}
+  const previous=host.querySelector(".heroCurrent");
   const pick=heroPicks[slide],i=pick.id;
   const image=i===58?Arena.art[0]:poster(i);
-  host.innerHTML=
-      '<div class="hero hero'+slide+'"><img class="leadart" alt="" src="'+image+'"><div class="tag">'+
+  const deck=document.createElement("div");
+  deck.className="heroDeck"+(direction<0?" heroReverse":"");
+  deck.innerHTML=
+      '<div class="hero hero'+slide+' heroCurrent" data-slide="'+slide+'"><img class="leadart" alt="" src="'+image+'"><div class="tag">'+
       I("Flame")+" 오늘의 추천</div><div class=\"heroEyebrow\">"+pick.label+"</div><h1>"+
       names[i]+"</h1><p>"+pick.description+
       '</p><button class="start" onclick="openGame('+i+')">'+I("Play")+
       ' 바로 플레이</button><div class="dots">'+
-      A(heroPicks.length).map(j=>'<button aria-label="추천 '+(j+1)+'" onclick="slide='+j+';hero()" class="'+(j===slide?'selected':'')+'" '+(j===slide?'aria-current="true"':'')+'></button>').join("")+
-      '</div><div class="switch">'+[-1,1].map(j=>'<button aria-label="추천 전환" onclick="slide=(slide+heroPicks.length+'+j+')%heroPicks.length;hero()">'+I(j<0?"ChevronLeft":"ChevronRight")+'</button>').join("")+
+      A(heroPicks.length).map(j=>'<button aria-label="추천 '+(j+1)+'" onclick="chooseHero('+j+')" class="'+(j===slide?'selected':'')+'" '+(j===slide?'aria-current="true"':'')+'></button>').join("")+
+      '</div><div class="switch">'+[-1,1].map(j=>'<button aria-label="추천 전환" onclick="moveHero('+j+')">'+I(j<0?"ChevronLeft":"ChevronRight")+'</button>').join("")+
       "</div></div>";
+  const incoming=deck.querySelector(".heroCurrent");
+  const animate=previous&&Number(previous.dataset.slide)!==slide&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(animate){
+    previous.classList.remove("heroCurrent","heroEntering");
+    previous.classList.add("heroLeaving");
+    previous.inert=true;
+    previous.setAttribute("aria-hidden","true");
+    incoming.classList.add("heroEntering");
+    deck.prepend(previous);
+    function finish(){
+      previous.remove();
+      incoming.classList.remove("heroEntering");
+    }
+    incoming.addEventListener("animationend",finish,{once:true});
+    setTimeout(finish,560);
+  }
+  host.replaceChildren(deck);
   function next(){
     if(!host.isConnected||nav||q)return;
     if(document.hidden||document.querySelector("dialog[open]")||host.contains(document.activeElement)){
       heroTimer=setTimeout(next,5000);return;
     }
     slide=(slide+1)%heroPicks.length;
-    hero();
+    hero(1);
   }
   heroTimer=setTimeout(next,5000);
 }
