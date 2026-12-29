@@ -31,17 +31,16 @@
 @keyframes hpClip{0%,100%{opacity:0}25%{opacity:1;transform:translateY(33px)}60%{opacity:1;transform:translateY(-6px)}}
 .knock{animation:hpHit 1.3s both;transform-origin:70px 135px}
 @keyframes hpHit{30%{transform:none}48%,100%{transform:translateX(-9px) rotate(-10deg);filter:brightness(1.5)}}
-.atlasWindow{overflow:hidden;max-width:100%;border:1px solid #5a97b8;border-radius:12px;scrollbar-width:none}
-.atlasWindow .field.atlas{max-width:none!important;max-height:none!important;height:auto!important;aspect-ratio:2;margin:0;padding:0;touch-action:none;border:0;border-radius:0;background:radial-gradient(ellipse,#22628a,#10314f);cursor:crosshair}
-.atlas svg{display:block;position:absolute;inset:0}
+.atlasWindow{position:relative;overflow:hidden;max-width:100%;border:1px solid #5a97b8;border-radius:12px;scrollbar-width:none}
+.atlasWindow .field.atlas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto;margin:0;padding:0;touch-action:none;border:0;border-radius:0;background:radial-gradient(ellipse,#22628a,#10314f);cursor:crosshair}
+.atlasWindow .atlas>svg{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none}
 .atlas span{pointer-events:none}
 .card .newCover{display:block;position:relative;width:100%;aspect-ratio:1.78;overflow:hidden;background-size:cover;background-position:center}
 .newCover:before{content:'';position:absolute;inset:-10px;background:inherit;filter:blur(10px) brightness(.56)}
 .card .newCover img{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent 21%,black 27% 73%,transparent 79%)}
 .stage .lobby .intro img[src^="covers/"]{object-fit:contain;background:#0c1020}
 @media(prefers-reduced-motion:reduce){.fighter svg *{animation:none!important}.muzzle,.clipIn{opacity:0}}
-.panel .atlasWindow{width:100%;min-width:0;flex:none}.atlasWindow .atlas{display:block}.atlasWindow .atlas:before{display:block;content:"";padding-top:50%}
-.panel .atlasWindow{aspect-ratio:2;min-height:0;contain:size}
+.panel .atlasWindow{width:100%;min-width:0;flex:none;aspect-ratio:2;min-height:0}.atlasWindow .atlas{display:block}
 .panel #svtime.hpTime,.panel #memTime.hpTime,.panel .bombTimer.hpTime,.panel .tugTime.hpTime{display:block;position:static;transform:none;width:100%;height:8px;padding:0;margin:8px 0;line-height:0}
 .panel .hpTime{flex-shrink:0}
 
