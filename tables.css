@@ -136,11 +136,13 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 }
 .account:not(:has(.nickform)) .talk{border:1px solid #fee500;box-shadow:none}
 .account:not(:has(.nickform)) .talk>svg,
+.account:not(:has(.nickform)) .guest>svg,
 .account:not(:has(.nickform)) .socialLogin>.socialLogo{
- display:block;position:absolute;left:25px;top:50%;
+ display:block;position:absolute;left:35px;top:50%;
  transform:translate(-50%,-50%);width:18px;height:18px;
  flex:none;object-fit:contain;margin:0;pointer-events:none;
 }
+.account:not(:has(.nickform)) .guest>svg{color:#67efdb;width:20px;height:18px}
 .account:not(:has(.nickform)) .socialLogin[data-id=naver]>.socialLogo{
  width:48px;height:48px;
 }
