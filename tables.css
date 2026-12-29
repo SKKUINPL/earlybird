@@ -128,7 +128,7 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 
 /* Shared alignment for the unauthenticated account dialog. Provider branding remains unchanged. */
 .account:not(:has(.nickform)) :is(.talk,.socialLogin,.guest){
- display:grid;grid-template-columns:20px minmax(0,9.5em);align-items:center;justify-content:center;column-gap:8px;position:relative;
+ display:flex;align-items:center;justify-content:center;gap:8px;position:relative;
  width:100%;height:48px;min-height:48px;max-height:48px;
  box-sizing:border-box;margin:8px 0;padding:0 12px;border-radius:12px;
  font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;
@@ -143,13 +143,13 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
  flex:none;object-fit:contain;margin:0;pointer-events:none;
 }
 .account:not(:has(.nickform)) .guest>svg{color:#67efdb;width:20px;height:18px}
+.account:not(:has(.nickform)) .socialLogin[data-id=naver]{overflow:hidden}
 .account:not(:has(.nickform)) .socialLogin[data-id=naver]>.socialLogo{
- width:48px;height:48px;
+ width:48px;height:48px;margin:-14px;clip-path:inset(14px);
 }
 .account:not(:has(.nickform)) :is(.talk,.socialLogin,.guest)>span{
- font:inherit;line-height:inherit;margin:0;min-width:0;text-align:left;
+ font:inherit;line-height:inherit;margin:0;min-width:0;text-align:center;
 }
-html[lang=en] .account:not(:has(.nickform)) :is(.talk,.socialLogin,.guest){grid-template-columns:20px minmax(0,11em)}
 @media(max-width:360px){
  .account:not(:has(.nickform)) :is(.talk,.socialLogin,.guest){font-size:14px;padding-inline:10px}
 }
