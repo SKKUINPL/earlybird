@@ -652,7 +652,7 @@ async function connect(id, match = false,token) {
 }
 async function play() {
   if(room)await api(room,"p"+me,(g===58||g===26)?[nicks[me],pointProof,g===58?"om3":"coin1"]:[nicks[me],uid()]);
-  beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
+  clearResultAd();beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58&&!isSolo(g)){
     gen++;$(".invite").hidden=true;
