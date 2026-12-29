@@ -53,8 +53,8 @@ function account(first=false,guestStart=null,ranked=true){
  <p class="challengeInfo">${first?'닉네임과 프로필 사진을 설정해 주세요.':name?esc(provider)+' 계정으로 로그인했어요.':challenge||'처음이라면 로그인 후 프로필을 설정해 주세요.'}</p>
  ${name?`<form class="nickform"><label for="accountNick">닉네임</label><input name="nickname" id="accountNick" maxlength="12" minlength="2" required placeholder="2~12자" value="${first?'':esc(name)}"><small class="nickHint">한글·영문·숫자, _ 또는 -</small>${avatarPicker()}<button type="submit" class="saveNick">${first?'가입 완료':'프로필 저장'}</button></form>`:''}
  ${name?'<p class="badgeHelp"><a href="support.html">한판각 응원하기</a><span>크티 인증코드를 등록하면 무지개 휘장을 바로 받을 수 있어요.</span></p>':''}
- <button class="talk">${talkIcon}${name?'로그아웃':'카카오로 로그인하기'}</button>
- <button class="guest">${!name?logo:''}${guestStart?'게스트로 플레이하기':first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</button>
+ <button class="talk">${talkIcon}<span>${name?'로그아웃':'카카오로 로그인하기'}</span></button>
+ <button class="guest">${!name?logo:''}<span>${guestStart?'게스트로 플레이하기':first?'나중에 설정':name?'게임으로 돌아가기':'게스트로 계속하기'}</span></button>
  <output aria-live="polite"></output>
  <details><summary>계정 정보 안내</summary>앱별 회원번호를 해시한 값과 가입 시각을 서버에 저장해 가입 여부를 확인해요. 이름, 전화번호, 이메일은 요청하지 않아요. 로그인은 이 탭에서 최대 24시간 유지돼요. 게임별 승리 및 최고 기록은 서버에 저장하며 랭킹에는 설정한 닉네임, 프로필 사진, 후원자 배지 여부, 승수 또는 기록, 계급이 공개돼요. 즐겨찾기는 이 브라우저에 저장돼요. 로그인한 서비스의 계정 설정에서 연결을 해제할 수 있어요.</details>`;
  document.body.append(dialog);
