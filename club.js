@@ -43,7 +43,7 @@ function rating(el){
 // Result-page display ad: separate from game controls, one request per match.
 let lastResultAdMatch='';
 function clearResultAd(){
- document.querySelectorAll('.resultAd').forEach(el=>el.remove())
+ document.querySelectorAll('.resultAd,.gameReviews').forEach(el=>el.remove())
 }
 function mountResultAd(anchor){
  if(!anchor.isConnected||!matchKey||lastResultAdMatch===matchKey||!/^\d+$/.test(rankAdSlot))return;
@@ -68,7 +68,7 @@ function showResult(box,t){
  d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==1)dismiss();actions[i]()});
  rating(d);box.after(d);d.querySelector('h2').after(resultRanks(g));d.onclose=dismiss;
  // Use an ordinary in-page results screen rather than an ad over the game board.
- box.classList.add('resultBoardHidden');d.show();mountResultAd(d);d.scrollIntoView({block:'start'})
+ box.classList.add('resultBoardHidden');d.show();mountResultAd(d);mountGameReviews(d,g);d.scrollIntoView({block:'start'})
 }
 function complete(box,t,modal=false){
  guard();impact('end',.12);box.classList.add('cool');
@@ -81,7 +81,7 @@ function complete(box,t,modal=false){
  if(!modal){
   const ranks=resultRanks(g),actions=box.querySelector('.choices');
   if(actions)actions.before(ranks);else box.append(ranks);
-  rating(box);mountResultAd(box)
+  rating(box);mountResultAd(box);mountGameReviews(box,g)
  }
  setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('cool');if(modal)showResult(box,label)},1100)
 }
@@ -204,7 +204,7 @@ function cardRating(i){
 let pendingResultRank;
 function trackResultRank(request){
  pendingResultRank={key:matchKey,game:g,promise:request.then(data=>{
-  championStamp=0;championMap=null;
+  championStamp=0;championMap=null;featuredRankAt=0;
   return data
  }).catch(()=>null)}
 }
