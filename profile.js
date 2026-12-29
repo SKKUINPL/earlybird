@@ -1,6 +1,16 @@
-const ranksTiers=[[1000,'레전드','legend'],[600,'마스터','master'],[350,'다이아','diamond'],[180,'골드','gold'],[75,'실버','silver'],[1,'브론즈','bronze'],[0,'새싹','rookie']];
+const ranksTiers=[[3000,'레전드','legend'],[1500,'마스터','master'],[750,'다이아','diamond'],[300,'골드','gold'],[100,'실버','silver'],[1,'브론즈','bronze'],[0,'새싹','rookie']];
 function tierFor(score){return ranksTiers.find(t=>Number(score)>=t[0])||ranksTiers.at(-1)}
-function rankBadge(score){const [,name,cl]=tierFor(score);return '<span class="grade '+cl+'"><i>◆</i> '+name+'</span>'}
+// Original Hanpangak rank crests. Color, silhouette and center insignia distinguish each tier.
+const rankCrests={
+ rookie:'<path fill="#24483b" stroke="#8ad1ad" stroke-width="1.6" d="M8 8 16 4 24 8v13l-8 7-8-7Z"/><path fill="#b0edb4" d="M16 23v-7c-5 0-7-3-7-6 4 0 7 2 7 5 0-4 4-7 8-7 0 5-2 8-7 9v6Z"/><path stroke="#d9ffd9" stroke-linecap="round" d="M12 24h8"/>',
+ bronze:'<path fill="#452b26" stroke="#e6a879" stroke-width="1.5" d="m5 7 11-4 11 4-2 15-9 7-9-7Z"/><path fill="#a9623d" d="m8 9 8-3 8 3-2 12-6 5-6-5Z"/><path fill="#ffc79b" d="m10 12 6 4 6-4v4l-6 5-6-5Z"/><path fill="#e9aa7b" d="m5 7-3 3 3 9 3 2Z M27 7l3 3-3 9-3 2Z"/>',
+ silver:'<path fill="#34495d" stroke="#d0e5f4" stroke-width="1.5" d="m5 7 11-4 11 4-2 15-9 7-9-7Z"/><path fill="#738ba5" d="m8 9 8-3 8 3-2 12-6 5-6-5Z"/><path fill="#e5f3ff" d="m9 11 7 5 7-5v4l-7 5-7-5Zm3 10 4 3 4-3-4 6Z"/><path fill="#a5bfd4" d="m1 8 5 3 1 9-4-3Zm30 0-5 3-1 9 4-3Z"/>',
+ gold:'<path fill="#533419" stroke="#ffe29a" stroke-width="1.5" d="m5 8 11-5 11 5-2 14-9 8-9-8Z"/><path fill="#b67a27" d="m8 10 8-4 8 4-2 11-6 6-6-6Z"/><path fill="#ffdc73" d="m9 10 4 4 3-6 3 6 4-4-2 10H11Z"/><path fill="#fff1b4" d="M11 21h10v2H11Z"/><path fill="#e8ac42" d="m1 9 5 3 2 9-5-4Zm30 0-5 3-2 9 5-4Z"/>',
+ diamond:'<path fill="#153d50" stroke="#9df6f0" stroke-width="1.5" d="m5 8 11-5 11 5-2 14-9 8-9-8Z"/><path fill="#1e7583" d="m8 10 8-4 8 4-2 11-6 6-6-6Z"/><path fill="#85f6ed" d="m16 6 9 10-9 10-9-10Z"/><path fill="#d7fff8" d="m16 6 3 10H7Z"/><path fill="#43bdcf" d="m19 16 6 0-9 10Z"/><path fill="#e8ffff" d="m16 6 9 10h-6Z"/><path fill="#6bcbd5" d="m1 9 5 2 2 10-5-5Zm30 0-5 2-2 10 5-5Z"/>',
+ master:'<path fill="#6653ba" stroke="#bdafff" stroke-width="1.2" d="M2 6 12 11l-3 10-6-5-2-6Zm28 0-10 5 3 10 6-5 2-6Z"/><path fill="#31265e" stroke="#c2b0ff" stroke-width="1.5" d="m16 2 10 7-1 13-9 8-9-8-1-13Z"/><path fill="#7463c9" d="m16 5 7 5-1 11-6 6-6-6-1-11Z"/><path fill="#e6deff" d="m16 7 2.5 6.1 6.5.6-5 4.3 1.6 6.4-5.6-3.5-5.6 3.5 1.6-6.4-5-4.3 6.5-.6Z"/><path fill="#af9aff" d="m16 7 0 10 9-3.3-6.5-.6Z"/>',
+ legend:'<path fill="#a53a37" stroke="#ffba73" stroke-width="1.25" d="M1 4 12 11l-4 12-5-4 2-5-4-5Zm30 0-11 7 4 12 5-4-2-5 4-5Z"/><path fill="#59283b" stroke="#ffd185" stroke-width="1.5" d="m16 2 10 7-1 13-9 8-9-8-1-13Z"/><path fill="#b95338" d="m16 5 7 5-1 11-6 6-6-6-1-11Z"/><path fill="#ffe4a1" d="m9 7 4 3 3-6 3 6 4-3-2 7H11Z"/><path fill="#ffb65d" d="M16 12c1 4 6 5 6 9 0 3-3 6-6 6s-6-3-6-6c0-3 3-5 3-7 1 2 2 2 3 2Z"/><path fill="#fff1bc" d="M16 18c2 3 3 3 3 5a3 3 0 1 1-6 0c0-2 2-3 3-5Z"/>'
+};
+function rankBadge(score){const [,name,cl]=tierFor(score);return '<span class="grade '+cl+'"><svg aria-hidden="true" focusable="false" class="tierCrest" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">'+rankCrests[cl]+'</svg><span>'+name+'</span></span>'}
 function clearMember(){['hp-member','hp-ticket','hp-needs-nick','hp-avatar','hp-supporter','hp-badge-admin'].forEach(k=>sessionStorage.removeItem(k));if($('.profile'))$('.profile').innerHTML=profileLabel()}
 async function memberRequest(path,data={}){
  const r=await fetch(service+'/'+path,{method:'POST',body:JSON.stringify({...data,ticket:ticket()}),signal:AbortSignal.timeout(9000)});
