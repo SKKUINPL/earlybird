@@ -35,7 +35,7 @@ function mountGameReviews(anchor,id){
  if(!anchor.isConnected||document.querySelector('.gameReviews'))return;
  const en=lang==='en',T=(ko,english)=>en?english:ko;
  const root=document.createElement('section');root.className='gameReviews';root.setAttribute('data-no-localize','');
- root.innerHTML='<div class="reviewsHead"><h3>'+(I('MessageCircle')||'')+T('게임 리뷰','Game reviews')+'</h3></div><p class="reviewPublicNotice">'+T('등록한 댓글과 닉네임·프로필·작성일은 공개됩니다. 본인 댓글은 삭제할 수 있어요.','Reviews, nickname, profile and date are public. You can delete your own reviews.')+'</p><div class="reviewComposer"></div><div class="reviewList" aria-live="polite"></div><button type="button" class="reviewMore" hidden>'+T('댓글 더 보기','More reviews')+'</button><p class="reviewStatus" role="status"></p>';
+ root.innerHTML='<div class="reviewsHead"><h3>'+(I('MessageCircle')||'')+T('게임 리뷰','Game reviews')+'</h3></div><p class="reviewPublicNotice">'+T('등록한 댓글과 닉네임·프로필·작성일은 공개됩니다.','Reviews, nickname, profile and date are public.')+'</p><div class="reviewComposer"></div><div class="reviewList" aria-live="polite"></div><button type="button" class="reviewMore" hidden>'+T('댓글 더 보기','More reviews')+'</button><p class="reviewStatus" role="status"></p>';
  (document.querySelector('.resultAd')||anchor).after(root);
  const composer=root.querySelector('.reviewComposer'),list=root.querySelector('.reviewList'),status=root.querySelector('.reviewStatus'),more=root.querySelector('.reviewMore');
  let cursor,loading=false,admin=false;
