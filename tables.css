@@ -158,3 +158,11 @@ body svg.podiumMedal{display:inline-block;vertical-align:middle;width:19px;heigh
 .account:has(.nickform) .talk .logoutProviderLogo{display:inline-flex;position:relative;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;overflow:hidden;border-radius:5px;line-height:1;margin:0;padding:0;pointer-events:none}
 .account:has(.nickform) .talk .logoutProviderLogo>img{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19px;height:19px;max-width:none;max-height:none;object-fit:contain;margin:0}
 .account:has(.nickform) .talk .logoutProviderLogo[data-provider=naver]>img{width:48px;height:48px}
+
+/* Recommendation metadata sits on its own line between the tag and title. */
+.hero .heroEyebrow{display:block;margin:11px 0 0;color:#8af3dd;font-size:14px;font-weight:700;line-height:1.35;word-break:keep-all}
+.hero .heroEyebrow+h1{margin-top:4px}
+@media(max-width:600px){.hero .heroEyebrow{margin-top:9px;font-size:12px}.hero .heroEyebrow+h1{margin-top:3px}}
+/* NAVER's original opaque green mark is cropped and screened onto the dark logout button, leaving just the white N. */
+.account:has(.nickform) .talk .logoutProviderLogo[data-provider=naver]{mix-blend-mode:screen}
+.account:has(.nickform) .talk .logoutProviderLogo[data-provider=naver]>img{filter:grayscale(1) brightness(.65) contrast(8)}
