@@ -192,6 +192,13 @@ const phrases=`
 내 계정|My account
 로그인 또는 회원가입|Sign in or register
 카카오 로그인|Sign in with Kakao
+카카오로 로그인하기|Sign in with Kakao
+구글로 로그인하기|Sign in with Google
+네이버로 로그인하기|Sign in with Naver
+네이버 로그인 준비 중|Naver sign-in coming soon
+카카오·구글·네이버로 로그인|Sign in with Kakao, Google or Naver
+로그인하고 도전해야 랭킹에 기록이 올라가요. 게스트 기록은 이 기기에만 저장돼요.|Sign in before playing to join the rankings. Guest records stay on this device.
+게스트로 플레이하기|Play as guest
 로그인|Sign in
 로그아웃|Sign out
 닫기|Close
