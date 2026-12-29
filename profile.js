@@ -53,7 +53,7 @@ async function refreshOverall(){
  const pending=Symbol();side._rankRequest=pending;
  try{
   const v=await memberRequest('ranks',{overall:true});if(!side.isConnected||side._rankRequest!==pending)return;
-  me.innerHTML=ticket()?'<b class="rankNickname" data-no-localize>'+avatarMarkup(memberAppearance())+esc(profileName())+'</b><div><small>나의 계급</small>'+rankBadge(v.mine?.score||0)+'</div><strong>'+Number(v.mine?.score||0).toLocaleString('ko-KR')+'<small> P</small></strong><span>'+ (v.mine?Number(v.mine.placement)+'위 · '+Number(v.mine.games)+'개 게임 순위권':'아직 순위권 기록이 없어요')+'</span>':'<p>로그인하고 나만의 계급에 도전하세요.</p><button onclick="account()">카카오 로그인</button>';
+  me.innerHTML=ticket()?'<b class="rankNickname" data-no-localize>'+avatarMarkup(memberAppearance())+esc(profileName())+'</b><div><small>나의 계급</small>'+rankBadge(v.mine?.score||0)+'</div><strong>'+Number(v.mine?.score||0).toLocaleString('ko-KR')+'<small> P</small></strong><span>'+ (v.mine?Number(v.mine.placement)+'위 · '+Number(v.mine.games)+'개 게임 순위권':'아직 순위권 기록이 없어요')+'</span>':'<p>로그인하고 나만의 계급에 도전하세요.</p><button onclick="account()">카카오·구글·네이버로 로그인</button>';
   rows.innerHTML=v.rows.length?v.rows.map(r=>'<div class="overallrow"><b class="place p'+Number(r.placement)+'">'+podiumMedal(r.placement)+'<span class="rankNumber">'+Number(r.placement)+'</span></b><div><strong>'+avatarMarkup(r)+esc(r.name)+'</strong><small>'+Number(r.games)+'개 게임 순위권</small></div><div class="points">'+rankBadge(r.score)+'<strong>'+Number(r.score).toLocaleString('ko-KR')+'P</strong></div></div>').join(''):'<div class="rankempty">'+I('Trophy')+'<p>아직 순위권 기록이 없어요.</p><small>첫 번째 챔피언이 되어 보세요!</small></div>'
  }catch{if(side.isConnected&&side._rankRequest===pending)rows.textContent='순위를 불러오지 못했어요.'}
 }
