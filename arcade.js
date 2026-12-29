@@ -226,52 +226,38 @@ function search(v) {
   hero();
   catalog();
 }
+const heroPicks=[
+  {id:58,label:"데블스 플랜3 출연 게임",description:"세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요."},
+  {id:89,label:"기록깨기 게임",description:"정확한 타이밍으로 층을 쌓고 최고 기록에 도전하세요."},
+  {id:4,label:"기록깨기 게임",description:"눈대중으로 정답을 맞히고 나의 최고 점수를 깨 보세요."}
+];
+let heroTimer=null;
 function hero() {
-  let i = [58, 60, 59][slide];
-  $("#hero").innerHTML =
-    nav || q
-      ? ""
-      : '<div class="hero hero' +
-        slide +
-        '"><img class="leadart" alt="" src="' + Arena.art[i-58] + '"><div class="tag">' +
-        I("Flame") +
-        " 오늘의 추천</div><h1>" +
-        names[i] +
-        "</h1><p>" +
-        [
-          "세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요.",
-          "선을 겹치지 않고 모든 색을 연결하세요.",
-          "한 걸음 먼저 길을 막고 별을 차지하세요.",
-        ][slide] +
-        '</p><button class="start" onclick="openGame(' +
-        i +
-        ')">' +
-        I("Play") +
-        ' 바로 플레이</button><div class="dots">' +
-        A(3)
-          .map(
-            (j) =>
-              '<button aria-label="추천 ' +
-              (j + 1) +
-              '" onclick="slide=' +
-              j +
-              ';hero()" class="' +
-              (j == slide ? "selected" : "") +
-              '"></button>',
-          )
-          .join("") +
-        '</div><div class="switch">' +
-        [-1, 1]
-          .map(
-            (j) =>
-              '<button aria-label="추천 전환" onclick="slide=(slide+3+' +
-              j +
-              ')%3;hero()">' +
-              I(j < 0 ? "ChevronLeft" : "ChevronRight") +
-              "</button>",
-          )
-          .join("") +
-        "</div></div>";
+  clearTimeout(heroTimer);
+  heroTimer=null;
+  const host=$("#hero");
+  if(!host)return;
+  if(nav||q){host.innerHTML="";return}
+  const pick=heroPicks[slide],i=pick.id;
+  const image=i===58?Arena.art[0]:poster(i);
+  host.innerHTML=
+      '<div class="hero hero'+slide+'"><img class="leadart" alt="" src="'+image+'"><div class="tag">'+
+      I("Flame")+" 오늘의 추천</div><div class=\"heroEyebrow\">"+pick.label+"</div><h1>"+
+      names[i]+"</h1><p>"+pick.description+
+      '</p><button class="start" onclick="openGame('+i+')">'+I("Play")+
+      ' 바로 플레이</button><div class="dots">'+
+      A(heroPicks.length).map(j=>'<button aria-label="추천 '+(j+1)+'" onclick="slide='+j+';hero()" class="'+(j===slide?'selected':'')+'" '+(j===slide?'aria-current="true"':'')+'></button>').join("")+
+      '</div><div class="switch">'+[-1,1].map(j=>'<button aria-label="추천 전환" onclick="slide=(slide+heroPicks.length+'+j+')%heroPicks.length;hero()">'+I(j<0?"ChevronLeft":"ChevronRight")+'</button>').join("")+
+      "</div></div>";
+  function next(){
+    if(!host.isConnected||nav||q)return;
+    if(document.hidden||document.querySelector("dialog[open]")||host.contains(document.activeElement)){
+      heroTimer=setTimeout(next,5000);return;
+    }
+    slide=(slide+1)%heroPicks.length;
+    hero();
+  }
+  heroTimer=setTimeout(next,5000);
 }
 function fav(i) {
   favs = favs.includes(i) ? favs.filter((v) => v != i) : [i, ...favs];
