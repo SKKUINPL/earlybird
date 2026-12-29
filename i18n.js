@@ -97,6 +97,11 @@ const phrases=`
 소리 전환|Toggle sound
 계정 · 로그인 또는 회원가입|Account · Sign in or register
 오늘의 추천|Today's Pick
+데블스 플랜3 출연 게임|Featured in The Devil's Plan 3
+기록깨기 게임|High Score Challenge
+정확한 타이밍으로 층을 쌓고 최고 기록에 도전하세요.|Stack floors with precise timing and challenge your high score.
+눈대중으로 정답을 맞히고 나의 최고 점수를 깨 보세요.|Estimate the answers and beat your best score.
+세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요.|Three spots, ten points. Read the AI's moves and connect five stones.
 세 자리, 열 점. AI의 수를 읽고 다섯 돌을 이으세요. 같은 금액이면 후공이 이겨요|Three spots, ten points. Outsmart the AI and connect five stones. The second player wins tied bids
 선을 겹치지 않고 모든 색을 연결하세요|Connect every color without crossing lines
 한 걸음 먼저 길을 막고 별을 차지하세요|Block the path and claim the stars
