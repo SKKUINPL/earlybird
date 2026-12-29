@@ -23,3 +23,5 @@
 .heroRankPlace{font-size:11px;font-weight:850;white-space:nowrap;flex-basis:23px;color:#ffdb8f}.heroRankPlace.p2{color:#e2eafa}.heroRankPlace.p3{color:#ffbd92}.heroRankAvatar .hpAvatar{--avatar-size:20px}.reviewAvatar .hpAvatar{--avatar-size:32px}@media(max-width:600px){.heroRankRow{grid-template-columns:19px 20px minmax(0,1fr)}.heroRankPlace{width:19px;font-size:10px}}
 
 .heroRankVacant{font-size:11px;color:#8da2b1;grid-column:2/4;white-space:nowrap}
+
+.reviewPublicNotice{font-size:12px;line-height:1.5;color:#a4bac3;margin:0 0 12px}
