@@ -267,8 +267,9 @@ function hero(direction=1) {
       I("Flame")+" 오늘의 추천</div><div class=\"heroEyebrow\">"+pick.label+"</div><h1>"+
       names[i]+"</h1><p>"+pick.description+
       '</p><button class="start" onclick="openGame('+i+')">'+I("Play")+
-      ' 바로 플레이</button></div>';
+      ' 바로 플레이</button><section class="heroTop3" aria-label="추천 게임 TOP 3" data-game="'+i+'"></section></div>';
   const incoming=template.content.firstElementChild;
+  paintFeaturedRanks(incoming);refreshFeaturedRanks();
   const animate=previous&&Number(previous.dataset.slide)!==slide&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(animate){
     previous.classList.remove("heroCurrent","heroEntering");
