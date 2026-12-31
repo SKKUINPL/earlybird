@@ -239,6 +239,59 @@ function chooseHero(index,direction){
   slide=(index+heroPicks.length)%heroPicks.length;
   hero(direction??(slide>previous?1:-1));
 }
+// A horizontal touch gesture changes the recommendation; vertical scrolling and pinch zoom stay native.
+function bindHeroSwipe(deck){
+  deck.style.touchAction="pan-y pinch-zoom";
+  let gesture=null,suppressClickUntil=0;
+  function endGesture(){
+    const current=gesture;
+    gesture=null;
+    deck.heroSwipeActive=false;
+    return current;
+  }
+  deck.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||(e.pointerType!=="touch"&&e.pointerType!=="pen"))return;
+    suppressClickUntil=0;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
+    deck.heroSwipeActive=true;
+  });
+  function updateGesture(e){
+    if(!gesture||gesture.id!==e.pointerId)return null;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=12){
+      if(Math.abs(dx)>Math.abs(dy)*1.25){
+        gesture.axis="x";
+        // Capture only after recognizing a swipe so ordinary button taps work.
+        try{deck.setPointerCapture(e.pointerId)}catch{}
+      }else if(Math.abs(dy)>Math.abs(dx))gesture.axis="y";
+    }
+    return {dx,dy};
+  }
+  deck.addEventListener("pointermove",updateGesture);
+  deck.addEventListener("pointerup",e=>{
+    const delta=updateGesture(e);
+    if(!delta)return;
+    const current=endGesture();
+    if(current.axis!=="x")return;
+    suppressClickUntil=Date.now()+700;
+    const {dx,dy}=delta;
+    if(Math.abs(dx)<42||Math.abs(dx)<=Math.abs(dy)*1.25)return;
+    const direction=dx<0?1:-1;
+    chooseHero(slide+direction,direction);
+  });
+  function cancelGesture(e){
+    if(gesture?.id===e.pointerId)endGesture();
+  }
+  deck.addEventListener("pointercancel",cancelGesture);
+  deck.addEventListener("lostpointercapture",e=>{if(e.target===deck)cancelGesture(e)});
+  deck.addEventListener("click",e=>{
+    if(e.detail!==0&&Date.now()<suppressClickUntil){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      suppressClickUntil=0;
+    }
+  },true);
+}
 function hero(direction=1) {
   clearTimeout(heroTimer);
   heroTimer=null;
@@ -251,6 +304,7 @@ function hero(direction=1) {
   if(!deck){
     deck=document.createElement("div");
     deck.className="heroDeck";
+    bindHeroSwipe(deck);
     const dots=document.createElement("div");
     dots.className="dots heroPager";
     dots.innerHTML=A(heroPicks.length).map(j=>'<button aria-label="추천 '+(j+1)+'" onclick="chooseHero('+j+')"></button>').join("");
@@ -293,7 +347,7 @@ function hero(direction=1) {
   });
   function next(){
     if(!host.isConnected||nav||q)return;
-    if(document.hidden||document.querySelector("dialog[open]")||deck.querySelector(".heroCurrent")?.contains(document.activeElement)){
+    if(deck.heroSwipeActive||document.hidden||document.querySelector("dialog[open]")||deck.querySelector(".heroCurrent")?.contains(document.activeElement)){
       heroTimer=setTimeout(next,5000);return;
     }
     slide=(slide+1)%heroPicks.length;
