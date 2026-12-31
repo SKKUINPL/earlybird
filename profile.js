@@ -38,7 +38,7 @@ function addNickname(dialog,first){
   try{
    const v=await memberRequest('profile',{name:form.elements.nickname.value,avatar:safeAvatar(form.elements.avatar.value)});
    updateMember(v);out.textContent=first?'가입 완료! 반가워요.':'프로필을 저장했어요.';
-   if(dialog.isConnected){dialog.querySelector('h2').innerHTML='<span data-no-localize>'+esc(v.name)+'</span>님';form.elements.nickname.value=v.name;form.querySelector('.avatarPreview').innerHTML=avatarMarkup(v);championStamp=0;refreshChampions();}
+   if(dialog.isConnected){dialog.querySelector('h2').innerHTML='<span data-no-localize>'+esc(v.name)+'</span>님';form.elements.nickname.value=v.name;form.querySelector('.avatarPreview').innerHTML=avatarMarkup(v);championStamp=0;refreshChampions();if(typeof featuredRankAt!=='undefined'){featuredRankAt=0;refreshFeaturedRanks()}}
    if(first){dialog.close();if($('.ladder'))openGame(g);else refreshOverall()}
    else{refreshOverall();if($('.ladder'))openGame(g)}
   }catch(e){out.textContent=e.message;button.disabled=false;return}
