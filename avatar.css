@@ -38,3 +38,16 @@
 #rankSide .supportMini .supportIcon{flex:0 0 32px;height:32px}
 #rankSide .supportMini .supportArrow{flex:0 0 auto;margin:0}
 @media(max-width:460px){.account:has(.nickform){padding:18px 16px 14px;max-height:calc(100dvh - 20px)}}
+
+.account .avatarChoice.photoAdd{border:1px dashed #59dac5;background:#133337;color:#70f1da;display:grid;place-items:center}
+.account .photoAdd span{font:400 32px/1 Arial,sans-serif}
+.account .photoMsg:not(:empty){display:block;margin:8px 0;color:#9ce9da;font-size:12px;line-height:1.5}
+dialog.hpCrop{box-sizing:border-box;width:min(92vw,392px);max-height:94dvh;overflow:auto;padding:20px;background:#101c30;border:1px solid #375063;border-radius:20px;color:#f6fafc;text-align:center;margin:auto;overscroll-behavior:contain}
+.hpCrop::backdrop{background:#020916c9}
+.hpCrop h2{font-size:20px;margin:0}.hpCrop p{font-size:14px;color:#c1d4e1;margin:8px 0 16px}
+.hpCrop canvas{display:block;width:min(100%,52dvh);height:auto;aspect-ratio:1;margin:auto;border-radius:8px;touch-action:none;cursor:grab}
+.hpCrop canvas:active{cursor:grabbing}
+.hpCrop label,.hpCrop>div{display:flex;align-items:center;gap:12px;font-size:14px}
+.hpCrop label{margin:12px 0 16px}.hpCrop input[type=range]{flex:1;min-width:0;width:auto;height:32px;padding:0;accent-color:#60efd3;touch-action:pan-y}
+.hpCrop button{flex:1;border-radius:12px;border:0;height:46px;font-size:15px;font-weight:750;background:#27364c;color:white}
+.hpCrop button:last-child{background:#60efd3;color:#07232b}
