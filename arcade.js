@@ -546,11 +546,67 @@ function point(s, html = "", ratio = 1.5) {
       }),
   );
 }
+let duelClock=null;
+function stopDuelClock(){
+ if(!duelClock)return;
+ clearInterval(duelClock.timer);
+ duelClock.label.remove();
+ duelClock=null
+}
+function updateDuelClock(c,data){
+ if(!c||duelClock!==c||c.gen!==gen||c.room!==room)return false;
+ if(!data){c.label.hidden=true;c.target=null;return false}
+ const [target,winner,left]=data;
+ c.target=target;c.deadline=performance.now()+left;c.winner=winner;
+ if(left>0){c.paint();return false}
+ stopDuelClock();
+ gen++;
+ panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));
+ const won=winner===me;
+ finish(winner===0?[1,0]:[0,1],lang==='en'?(won?'You win · Opponent timed out':'You lose · Time expired'):(won?'상대 시간 초과 · 승리':'내 시간 초과 · 패배'));
+ return true
+}
+function startDuelClock(){
+ stopDuelClock();
+ if(!room||g===58||isSolo(g))return;
+ const label=document.createElement('div');
+ label.style.cssText='text-align:center;font-size:14px;font-weight:700;margin:6px auto;font-variant-numeric:tabular-nums';
+ label.hidden=true;panel().before(label);
+ const c=duelClock={label,room,gen,last:0,seq:0};
+ c.paint=()=>{
+  if(!c.target)return;
+  const sec=Math.max(0,Math.ceil((c.deadline-performance.now())/1000)),mine=c.winner!==me;
+  label.hidden=false;
+  label.style.color=sec<=10?'#ffab88':'#63efd8';
+  label.textContent=(lang==='en'?(mine?'Your time':'Opponent time'):(mine?'내 선택 시간':'상대 선택 시간'))+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
+ };
+ c.timer=setInterval(async()=>{
+  if(duelClock!==c)return;
+  if(c.gen!==gen||c.room!==room||!label.isConnected)return stopDuelClock();
+  c.paint();
+  if(c.busy||Date.now()-c.last<(c.target?1350:3500))return;
+  const seq=c.seq;c.busy=true;c.last=Date.now();
+  try{
+   const data=g===26?await memberRequest('table',{action:'coins',room,round:0,seat:me,key:pointKey,value:[]}):await postGame(room,undefined,undefined,{});
+   if(c.seq!==seq||Array.isArray(data)&&Array.isArray(data[0]))return;
+   updateDuelClock(c,g===26?(data.timeout!=null?['bid',data.timeout,0]:data.clock):data)
+  }catch{}finally{c.busy=false}
+ },250)
+}
+function waitForMove(target){
+ return api(room,undefined,undefined,{target,seat:me,key:pointKey})
+}
 async function api(channel, slot, payload, match) {
   let v = gen;
   for (;;) {
     try {
+      const c=channel===room?duelClock:null;
+      if(c){c.seq++;c.last=Date.now()}
       let rows=await postGame(channel,slot,payload,match);
+      if(c&&v===gen&&Array.isArray(rows)){
+        const clock=rows.at(-1)?.[0]===null?rows.pop()[1]:null;
+        if(updateDuelClock(c,clock))return new Promise(()=>{})
+      }
       if(v===gen){$(".retry")?.remove();return rows}
     } catch {}
     if (v !== gen) return new Promise(() => {});
@@ -658,7 +714,7 @@ async function connect(id, match = false,token) {
   me = id ? 1 : 0;
   room = id || token || uid();
   show(txt("방을 준비하고 있어요…"));
-  if(g===58||g===26){await registerPointSeat();if(generation!==gen)return}
+  {await registerPointSeat();if(generation!==gen)return}
   if (match) {
     show(title("상대 찾는 중…") + txt("같은 게임에 참가한 상대를 기다려요."));
     while (true) {
@@ -669,7 +725,7 @@ async function connect(id, match = false,token) {
         room = r.slot;
         break;
       }
-      await api(room, "p0", g===26?[name||"1P",pointProof,"coin1"]:[name || "1P", ""]);
+      await api(room, "p0", g===26?[name||"1P",pointProof,"coin1"]:[name || "1P", pointProof]);
       if ((await api(room)).some((a) => a[0] == "p1")) break;
       await wait(1400);
     }
@@ -688,7 +744,7 @@ async function connect(id, match = false,token) {
     if (window.QR) QR.toCanvas($("#qr"), url, { width: 175 });
     else $("#qr").remove();
   }
-  const seat=g===58||g===26?pointProof:uid();
+  const seat=pointProof;
   let rows = await api(room, "p" + me, [name || (me ? "2P" : "1P"), seat, g===58?"om3":g===26?"coin1":"v1"]);
   if(!me&&!match)offerCode($(".roomCode"),room,g);
   if (me && rows.find((r) => r[0] == "p1")?.[1]?.[1] !== seat) {
@@ -706,15 +762,15 @@ async function connect(id, match = false,token) {
   play();
 }
 async function play() {
-  if(room)await api(room,"p"+me,(g===58||g===26)?[nicks[me],pointProof,g===58?"om3":"coin1"]:[nicks[me],uid()]);
+  if(room)await api(room,"p"+me,(g===58||g===26)?[nicks[me],pointProof,g===58?"om3":"coin1"]:[nicks[me],pointProof]);
   clearResultAd();beginMatch();previousChoice=0;ammo=1;guesses=A(900).map(x=>String(x+100));
   recent=[g,...recent.filter(x=>x!==g)];save("recent",recent);
   if(g>=58&&!isSolo(g)){
-    gen++;$(".invite").hidden=true;
+    gen++;startDuelClock();$(".invite").hidden=true;
     panel().replaceWith(Object.assign(document.createElement("div"),{className:"panel"}));return (g>=77||g===63)?Survival.run(g):g===58?PointMatch(panel()):Arena.run(g-58,panel())
   }
   if(room)$(".invite").hidden=true;
-  gen++;
+  gen++;startDuelClock();
   recent = [g, ...recent.filter((i) => i != g)];
   save("recent", recent);
   if (!room && !ticket() && $("#nick")?.value.trim())
@@ -734,7 +790,7 @@ async function sync(values,keep=false) {
   if(!keep)show(title("상대방을 기다리는 중…") + txt("두 사람의 선택이 끝나면 공개돼요."));
   while (![0, 1].every((i) => rows.some((a) => a[0] == key + i))) {
     await wait(750);
-    rows = await api(room);
+    rows = await waitForMove(key+(1-me));
   }
   return [0, 1].map((i) => rows.find((a) => a[0] == key + i)[1]);
 }

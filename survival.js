@@ -76,13 +76,13 @@ async function run(id){
  if(p===self){let v=await local();if(room){draw('…');await api(room,key,v)}return v}
  draw(who(p)+t(' 선택 중…',' is thinking…'));
  if(!room||p>1){await wait(330);return ai()}
- while(gen===serial){let r=(await api(room)).find(a=>a[0]===key);if(r)return r[1];await wait(650)}
+ while(gen===serial){let r=(await waitForMove(key)).find(a=>a[0]===key);if(r)return r[1];await wait(650)}
  return new Promise(()=>{})
  }
  async function both(local,ai){
  if(!room)return [await local(),ai()];
  let v=await local(),key='sv'+id+'_'+step+++'_';draw(t('상대 선택 대기 중','Waiting for opponent'));await api(room,key+self,v);
- while(gen===serial){let r=(await api(room)).find(a=>a[0]===key+opp);if(r)return self?[r[1],v]:[v,r[1]];await wait(650)}
+ while(gen===serial){let r=(await waitForMove(key+opp)).find(a=>a[0]===key+opp);if(r)return self?[r[1],v]:[v,r[1]];await wait(650)}
  return new Promise(()=>{})
  }
  async function review(msg){impact('lock');while(await input(msg,row(btn(9999,t('계속','Continue'),'primary')))!==9999){}}

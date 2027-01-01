@@ -71,6 +71,7 @@ function showResult(box,t){
  box.classList.add('resultBoardHidden');d.show();mountResultAd(d);mountGameReviews(d,g);d.scrollIntoView({block:'start'})
 }
 function complete(box,t,modal=false){
+ stopDuelClock();
  guard();impact('end',.12);box.classList.add('cool');
  const label=String(t).replace(/<[^>]*>/g,' ').slice(0,120);
  if(room){$('.invite').remove();installInvite(g,'')}else if(bot&&!isSolo(g)&&$('.invite')&&!$('.invite .host')){$('.invite').remove();installInvite(g,'');$('.invite').hidden=true}

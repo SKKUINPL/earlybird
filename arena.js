@@ -31,15 +31,16 @@ function run(k,box){
 let n=7,done=false,act,render,level=1;
 const live=!!room,serial=gen;let started=Date.now();
 let busy=false,turnId=0;
-async function exchange(value,apply,dual=false){
+async function exchange(value,apply,dual=false,accepted){
  const key='a'+k+'_'+turnId+++'_',send=value!==undefined;
  busy=true;
  let rows=await api(room,send?key+me:undefined,value);
+ if(accepted){accepted();draw()}
  if(!send||dual){
   while(serial===gen){
    let row=rows.find(r=>r[0]===key+(1-me));
    if(row){busy=false;apply(row[1]);draw();return}
-   await wait(730);rows=await api(room)
+   await wait(730);rows=await waitForMove(key+(1-me))
   }
  }else if(!done)exchange(undefined,apply)
 }
@@ -88,7 +89,7 @@ function check(){let p=area(pos[0]),q=area(pos[1]);if(p.includes(pos[1]))return 
 act=i=>{if(i==='back'){dest=null;return}
 if(dest===null){if(reach(pos[0],2,pos[1]).includes(i))dest=i;return}
 if(!free(dest).includes(i))return;
-walls.set(key(dest,i),0);pos[0]=dest;dest=null;if(live){exchange([pos[0],i],reply);check();return}if(check())return;
+walls.set(key(dest,i),0);pos[0]=dest;dest=null;if(live){exchange([pos[0],i],reply,false,check);return}if(check())return;
 let best=-Infinity,move;for(let a of reach(pos[1],2,pos[0]))for(let b of free(a)){
 let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*tier(18,3,.25):100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(difficulty===0)s=Math.random();if(s>best){best=s;move=[a,edge]}}
 if(move){pos[1]=move[0];walls.set(move[1],1)}check()};
@@ -165,7 +166,7 @@ function reply(v){
 if(live&&me)exchange(undefined,reply);
 act=v=>{if(typeof v==='string'){source=-Number(v.slice(1))-1;return}
 if(boardState[v]>0){source=source===v?null:v;return}
-let m=moves(boardState,1).find(([i,j])=>i===source&&j===v);if(!m)return;source=null;if(live){exchange(m,reply);place(m,1);return}if(place(m,1))return;
+let m=moves(boardState,1).find(([i,j])=>i===source&&j===v);if(!m)return;source=null;if(live){exchange(m,reply,false,()=>place(m,1));return}if(place(m,1))return;
 let best=-Infinity,ai;for(let a of moves(boardState,-1)){let b=boardState.slice(),score=Math.random()*tier(20,3,1)+[0,100,4,3,2,6][Math.abs(b[a[1]])];if(apply(b,a,-1,false))score+=1000;
 if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(difficulty===0&&Math.random()<.55)score=Math.random()*28;if(difficulty===2)score-=moves(b,1).reduce((mx,[,j])=>Math.max(mx,Math.abs(b[j])),0);if(score>best){best=score;ai=a}}
 busy=true;

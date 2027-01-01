@@ -45,6 +45,10 @@ const DuelTables=(()=>{
      try{state=await memberRequest('table',{action:'coins',room:id,round:r,seat:me,key,value:[amount]})}
      catch{if(gen!==serial)return;panel().querySelector('.dt p').textContent=t('다시 연결 중…','Reconnecting…');await wait(1300);continue}
      if(gen!==serial)return;
+     if(duelClock){
+      duelClock.seq++;duelClock.last=Date.now();
+      if(updateDuelClock(duelClock,state.timeout!=null?['bid',state.timeout,0]:state.clock))return
+     }
      if(state.upgrade)return show(txt(t('두 사람 모두 새로고침 후 새 방을 열어 주세요.','Refresh both screens and create a new room.')));
      if(state.history?.length>=r){
       if(state.recap)recap=state.recap;const row=state.history[r-1];past[me].push(row);balances[me]=state.balance;winner=row.winner;break
