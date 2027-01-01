@@ -235,32 +235,35 @@ const Upgrades=(()=>{
   }return result(compare(steps,true),'이동 횟수 '+steps.join(' / '))
  }
  async function westernSolo(){
-  const scene='<div class="hpCinema hpSunset"><div class="hpSky"><i></i></div><div class="hpDust"></div><div class="hpCue"></div><div class="hpBlast"></div></div>';
-  const art=new Image();art.src='hp-frontier.webp';
-  await next('<section class="upgrade western">'+header(T('서부의 결투','Wild West'),T('5회 도전','5 rounds'))+scene+txt(T('해가 완전히 지고 DRAW!가 뜨면 발사하세요. 1초 안에 쏠수록 점수가 높아집니다. 조기 발사는 0점입니다.','Fire when the sun disappears and DRAW! appears. Shoot within one second to score. Early shots score zero.'))+'</section>',T('도전 시작','Start'));
+  const scene='<div class="hpCinema hpSunset"><div class="hpSky"><i></i></div><div class="hpDust"></div><div class="hpRival" aria-hidden="true"><img src="hp-outlaw.webp" alt="" draggable="false"></div><div class="hpStrike"></div><div class="hpCue"></div><div class="hpBlast"></div></div>';
+  const art=['hp-frontier.webp','hp-outlaw.webp'].map(src=>{const image=new Image();image.src=src;return image});
+  await next('<section class="upgrade western">'+header(T('서부의 결투','Wild West'),T('5회 도전','5 rounds'))+scene+txt(T('해가 갑자기 떨어집니다. DRAW!가 뜨면 화면을 눌러 상대를 쏘세요. 1초 안에 빠르게 쏠수록 고득점! 먼저 쏘면 0점입니다.','Watch for the sudden sunset. Tap the scene or Fire on DRAW! Shoot within one second to score. Early shots score zero.'))+'</section>',T('도전 시작','Start'));
   let score=0,details=[],session=gen;
-  try{await Promise.race([art.decode(),wait(1800)])}catch{}
+  try{await Promise.race([Promise.all(art.map(image=>image.decode())),wait(1800)])}catch{}
   for(let r=0;r<5;r++){
    if(session!==gen)return new Promise(()=>{});
    ui('western',header('ROUND '+(r+1)+' / 5',score+T('점',' pts'))+scene+action('shoot',duelIcon(0)+T('발사','Fire'),'primary hpFire'));
    const el=root(),sky=el.querySelector('.hpSky'),sun=sky.querySelector('i'),cue=el.querySelector('.hpCue'),button=el.querySelector('.hpFire'),view=el.querySelector('.hpSunset');
    const elapsed=await new Promise(resolve=>{
     let start=null,done=false,expiry,frame,first=null;
-    const duration=1500+rnd(3000);
+    // The slow drift never tracks the hidden trigger time.
+    const dropAt=1100+rnd(3601),drift=4+rnd(4),fallMs=105;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function finish(v){
      if(done||session!==gen)return;
      done=true;cancelAnimationFrame(frame);clearTimeout(expiry);button.disabled=true;
      el.onpointerdown=null;button.onclick=null;
-     if(v!==null){bang();el.classList.add('hasFired')}
+     if(v!==null){bang();el.classList.add('hasFired',v<0?'hpMiss':'hpHit')}
      resolve(v)
     }
     function descend(ts){
      if(done||!el.isConnected||session!==gen)return;
      first??=ts;
-     const p=Math.min(1,(ts-first)/duration);
-     sun.style.top=(18+82*p)+'%';
-     view.style.setProperty('--dusk',String(.07+.52*p));
-     if(p<1){frame=requestAnimationFrame(descend);return}
+     const age=ts-first,slow=12+Math.min(age,dropAt)*drift/1000;
+     const fall=age<dropAt?0:reduced?1:Math.min(1,(age-dropAt)/fallMs);
+     sun.style.top=(slow+(100-slow)*fall*fall)+'%';
+     view.style.setProperty('--dusk',String(.06+.002*slow+.45*fall));
+     if(fall<1){frame=requestAnimationFrame(descend);return}
      sky.hidden=true;cue.textContent='DRAW!';el.classList.add('hpDraw');
      start=now();impact('glass');expiry=setTimeout(()=>finish(null),2000)
     }
