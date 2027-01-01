@@ -33,7 +33,82 @@ function PointMatch(box){
   }
   return w;
  }
+ // Hard mode only. Evaluate the final board after all three bids resolve.
+ function runAt(i,d,color){
+  let count=1;
+  for(const step of [d,-d]){
+   for(let j=i+step;j>=0&&j<225&&Math.abs(j%15-(j-step)%15)<=1&&board[j]===color;j+=step)count++;
+  }
+  return count;
+ }
+ function outcome(cells,mask){
+  cells.forEach((p,j)=>board[p]=(mask>>j&1)?2:1);
+  let human=false,cpu=false,pressure=0;
+  for(const p of cells)for(const d of dirs){
+   const color=board[p],n=runAt(p,d,color);
+   if(n===5){if(color===1)human=true;else cpu=true}
+   pressure+=(color===2?1:-1)*([0,0,1,6,23,0,0][n]||0);
+  }
+  cells.forEach(p=>board[p]=0);
+  return {human,cpu,pressure};
+ }
+ function longTrap(cells){
+  const d=cells[1]-cells[0];
+  return (runAt(cells[0],d,1)===5||runAt(cells[2],d,1)===5)&&!outcome(cells,0).human;
+ }
+ function hardPick(w){
+  // When the CPU nominates the three cells, ties go to the human.
+  // Prefer a guaranteed exact five if our bank can cover the opponent's maximum.
+  const traps=choices.filter(longTrap);
+  const value=a=>sum(a.map(i=>w[i]));
+  const best=list=>list.reduce((a,b)=>value(a)>value(b)?a:b);
+  const wins=choices.filter(a=>a.some((p,j)=>w[p]>=270&&dirs.some(d=>runAt(p,d,2)===5)&&
+   [0,1,2,3,4,5,6,7].every(mask=>!(mask>>j&1)||outcome(a,mask).cpu)));
+  if(wins.length&&bank[peer]>bank[self])return best(wins);
+  if(traps.length)return best(traps);
+  if(wins.length)return best(wins);
+  return best(choices);
+ }
+ function hardBids(){
+  if(owner===peer&&longTrap(pts))return [1,1,1];
+  const budget=bank[peer],humanBank=bank[self],values=pts.map(weight);
+  const states=Array.from({length:8},(_,m)=>outcome(pts,m));
+  const stake=values.map(v=>Math.pow(v,.78)),likely=[];
+  // Reuse only revealed bids, adjusted to today's available points.
+  for(const h of hist.slice(0,8)){
+   const portion=h.bid.map(x=>(x-1)/Math.max(1,sum(h.bid)-3));
+   const available=Math.max(0,humanBank-3-Math.min(h.add*2,humanBank-3));
+   likely.push(portion.map(x=>1+Math.floor(x*available)));
+  }
+  for(let t=0;t<32;t++){
+   const a=[1,1,1],mix=t%4?stake:[1,1,1];
+   for(let k=3;k<humanBank-(t%5===0?2:0);k++){
+    const q=Math.random()*sum(mix);a[q<mix[0]?0:q<mix[0]+mix[1]?1:2]++;
+   }
+   likely.push(a);
+  }
+  for(let i=0;i<3;i++){
+   const a=[1,1,1];a[i]=humanBank-2;likely.push(a,a);
+  }
+  let best=-Infinity,answer;
+  const utility=states.map(({human,cpu,pressure},mask)=>{
+   if(cpu||human)return cpu&&human?0:cpu?100000:-110000;
+   return pressure+sum(values.map((v,j)=>(mask>>j&1?1:-1)*Math.min(55,Math.sqrt(v)*2)));
+  });
+  for(let a=1;a<=budget-2;a++)for(let b=1;b<=budget-a-1;b++)for(let c=1;c<=budget-a-b;c++){
+   const bet=[a,b,c];let score=0;
+   for(const h of likely){
+    let mask=0;
+    for(let k=0;k<3;k++)if(bet[k]>h[k]||(bet[k]===h[k]&&owner===self))mask|=1<<k;
+    score+=utility[mask];
+   }
+   score=score/likely.length+carry(budget-a-b-c)*3.5+Math.random()*.4;
+   if(score>best){best=score;answer=bet}
+  }
+  return answer;
+ }
  function robot(){
+  if(hard){other=hardBids();return}
   const scores=pts.map(i=>Math.pow(weight(i),tier(.06,.45,.78))*(.6+Math.random()));
   other=[1,1,1];
   for(let k=3;k<bank[peer]-1;k++){
@@ -152,7 +227,7 @@ function PointMatch(box){
   else if(phase==='pick'){const options=choices.filter(a=>pts.every(i=>a.includes(i)));pts=[...options[rnd(options.length)]];confirm()}
   else if(phase==='think'){
    const w=board.map((x,i)=>x?0:weight(i));
-   pts=choices.map(a=>[a,sum(a.map(i=>w[i]))+Math.random()*tier(140,15,3)]).sort((a,b)=>b[1]-a[1])[0][0];bet()
+   pts=hard?hardPick(w):choices.map(a=>[a,sum(a.map(i=>w[i]))+Math.random()*tier(140,15,3)]).sort((a,b)=>b[1]-a[1])[0][0];bet()
   }
  }
  function draw(){

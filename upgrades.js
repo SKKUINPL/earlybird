@@ -92,16 +92,44 @@ const Upgrades=(()=>{
    if(hit){result(winner(1-i),T('지뢰 단어: ','Mine word: ')+esc(mines[1-i]));const html='<section class="upRecap mineRecap"><h3>'+T('전체 대화 기록','Conversation history')+' · '+log.length+T('문장',' messages')+'</h3><p>'+label(0)+': '+esc(mines[0])+'　·　'+label(1)+': '+esc(mines[1])+'</p>'+transcript(true)+'</section>';const rank=panel().querySelector('.endRanks');if(rank)rank.insertAdjacentHTML('beforebegin',html);else recap(html);return}
   }
  }
+ function bang(){
+  if(!sound)return;
+  try{
+   audio??=new AudioContext();const ctx=audio,t=ctx.currentTime;
+   if(ctx.state==='suspended')ctx.resume();
+   const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.42),ctx.sampleRate),samples=buffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++){
+    const u=i/ctx.sampleRate;
+    samples[i]=(Math.random()*2-1)*(.38*Math.exp(-u*35)+.07*Math.exp(-u*8))+.22*Math.sin(6.283*(125*u-100*u*u))*Math.exp(-u*18);
+   }
+   const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);source.start(t)
+  }catch{}
+ }
+ const duelIcon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+[
+ '<circle cx="12" cy="12" r="8"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/><circle cx="12" cy="12" r="1"/>',
+ '<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/>',
+ '<path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3M4 13a8 8 0 0 0 15 3"/>'
+ ][k]+'</svg>';
+ function canyon(i,a,ammo,guards){
+  const people=[i,1-i];
+  const stats=people.map(p=>'<div><b data-no-localize>'+label(p)+'</b><span>'+T('탄약','Ammo')+' <strong>'+ammo[p]+'</strong>　'+T('방패','Shield')+' <strong>'+guards[p]+'</strong></span></div>').join('');
+  const fx=people.map((p,k)=>{
+   const act=a[p];if(act==null)return '';
+   const hit=act===2&&a[1-p]===0;
+   return '<div class="hpMove side'+k+' move'+act+(hit?' hit':'')+'"><i></i><b>'+duelIcon(act)+(hit?T('피격','Hit'):[T('공격','Fire'),T('방어','Guard'),T('장전','Reload')][act])+'</b></div>'
+  }).join('');
+  return '<div class="hpDuel"><div class="hpStats">'+stats+'</div><div class="hpCinema hpCanyon"><div class="hpDust"></div>'+fx+'</div></div>';
+ }
  async function shot(){
   let ammo=[1,1],guards=[3,3],history=[],pts=[0,0];
-  const choices=['공격','방어','장전'];
+  const choices=[T('공격','Fire'),T('방어','Guard'),T('장전','Reload')];
   for(let r=1;r<=12;r++){
-   let draw=i=>selection('<section class="upgrade gun">'+header('ROUND '+r+' / 12','행동 선택')+showdownArt(i,[],ammo,guards)+'<div class="upActions">'+choices.map((v,x)=>'<button data-command="'+x+'" '+((x===0&&!ammo[i]||x===1&&!guards[i])?'disabled':'')+'>'+v+'</button>').join('')+'</div><p>상대가 장전할 때 공격하면 승리해요. 방패는 총 3회 사용할 수 있어요.</p></section>',15000,'2').then(Number);
+   let draw=i=>selection('<section class="upgrade gun">'+header('ROUND '+r+' / 12','행동 선택')+canyon(i,[],ammo,guards)+'<div class="upActions">'+choices.map((v,x)=>'<button data-command="'+x+'" '+((x===0&&!ammo[i]||x===1&&!guards[i])?'disabled':'')+'>'+duelIcon(x)+v+'</button>').join('')+'</div><p>'+T('상대가 장전할 때 공격하면 승리합니다. 방패는 총 3회 사용할 수 있습니다.','Fire while your opponent reloads to win. You have three shields.')+'</p></section>',15000,'2').then(Number);
    let a=await pair(draw,()=>pick([2,...(ammo[1]?[0,0]:[]),...(guards[1]?[1]:[])]));
    for(let i=0;i<2;i++){if(a[i]===0)ammo[i]--;if(a[i]===1)guards[i]--;if(a[i]===2)ammo[i]++}
    let w=a.includes(0)&&a.includes(2)?a.indexOf(0):-1;
-   history.push(a);impact(a.includes(0)?'poison':a.includes(1)?'lock':'card');
-   ui('gun',header('ROUND '+r+' / 12','행동 공개')+showdownArt(room?me:0,a,ammo,guards)+'<h2>'+(w>=0?nicks[w]+' 공격 성공':a.includes(1)&&a.includes(0)?'방어 성공':a.includes(0)?'동시 사격':'다음 턴 준비')+'</h2>');
+   history.push(a);if(a.includes(0))bang();else impact(a.includes(1)?'lock':'card');
+   ui('gun',header('ROUND '+r+' / 12','행동 공개')+canyon(room?me:0,a,ammo,guards)+'<h2>'+(w>=0?label(w)+' 공격 성공':a.includes(1)&&a.includes(0)?'방어 성공':a.includes(0)?'동시 사격':'다음 턴 준비')+'</h2>');
    await wait(1800);
    if(w>=0)return result(winner(w),'공격 성공');
    if(r===12){pts=ammo;return result(pts,'12턴 종료 · 남은 탄약으로 승부')}
@@ -207,12 +235,45 @@ const Upgrades=(()=>{
   }return result(compare(steps,true),'이동 횟수 '+steps.join(' / '))
  }
  async function westernSolo(){
-  await next(title(T('서부의 결투 · 5회 도전','Wild West · 5 attempts'))+txt(T('DRAW! 신호 뒤에 사격하세요. 1000ms 이내의 빠른 반응이 높은 점수로 이어집니다. 조기 발사와 시간 초과는 0점입니다.','Shoot after DRAW! Faster than 1000ms earns more points. Early shots and timeouts score zero.')),T('도전 시작','Start'));
+  const scene='<div class="hpCinema hpSunset"><div class="hpSky"><i></i></div><div class="hpDust"></div><div class="hpCue"></div><div class="hpBlast"></div></div>';
+  const art=new Image();art.src='hp-frontier.webp';
+  await next('<section class="upgrade western">'+header(T('서부의 결투','Wild West'),T('5회 도전','5 rounds'))+scene+txt(T('해가 완전히 지고 DRAW!가 뜨면 발사하세요. 1초 안에 쏠수록 점수가 높아집니다. 조기 발사는 0점입니다.','Fire when the sun disappears and DRAW! appears. Shoot within one second to score. Early shots score zero.'))+'</section>',T('도전 시작','Start'));
   let score=0,details=[],session=gen;
+  try{await Promise.race([art.decode(),wait(1800)])}catch{}
   for(let r=0;r<5;r++){
-   ui('western',header('ROUND '+(r+1)+' / 5',score+T('점',' pts'))+'<div class="westScene"><div class="sun"></div><div class="rival cowboy"><b></b><span></span></div><div class="dust"></div><div class="myGun">▰</div><div class="signal">'+T('대기','WAIT')+'</div></div>'+action('shoot',T('발사','Shoot'),'primary'));
-   let elapsed=await new Promise(resolve=>{let start=null,el=root(),done=false,expiry;const b=el.querySelector('button');const finish=v=>{if(done||session!==gen)return;done=true;clearTimeout(timer);clearTimeout(expiry);b.disabled=true;b.onpointerdown=null;b.onclick=null;if(v!==null){impact('poison');el.classList.add('flash')}resolve(v)};let timer=setTimeout(()=>{if(!el.isConnected||session!==gen)return;start=now();el.querySelector('.signal').textContent='DRAW!';el.classList.add('ready');el.querySelector('.signal').insertAdjacentHTML('afterend',timeRail(2000));impact('glass');expiry=setTimeout(()=>finish(null),2000)},1500+rnd(3000));const shoot=()=>finish(start===null?-1:Math.max(1,Math.round(now()-start)));b.onpointerdown=e=>{e.preventDefault();shoot()};b.onclick=e=>{if(e.detail===0)shoot()}});
-   let points=elapsed===null||elapsed<0?0:Math.max(0,1000-elapsed);score+=points;details.push(elapsed===null?T('시간 초과','Timeout'):elapsed<0?T('조기 발사','Early shot'):elapsed+'ms');root().querySelector('.signal').textContent=points+T('점',' pts');await wait(650)
+   if(session!==gen)return new Promise(()=>{});
+   ui('western',header('ROUND '+(r+1)+' / 5',score+T('점',' pts'))+scene+action('shoot',duelIcon(0)+T('발사','Fire'),'primary hpFire'));
+   const el=root(),sky=el.querySelector('.hpSky'),sun=sky.querySelector('i'),cue=el.querySelector('.hpCue'),button=el.querySelector('.hpFire'),view=el.querySelector('.hpSunset');
+   const elapsed=await new Promise(resolve=>{
+    let start=null,done=false,expiry,frame,first=null;
+    const duration=1500+rnd(3000);
+    function finish(v){
+     if(done||session!==gen)return;
+     done=true;cancelAnimationFrame(frame);clearTimeout(expiry);button.disabled=true;
+     el.onpointerdown=null;button.onclick=null;
+     if(v!==null){bang();el.classList.add('hasFired')}
+     resolve(v)
+    }
+    function descend(ts){
+     if(done||!el.isConnected||session!==gen)return;
+     first??=ts;
+     const p=Math.min(1,(ts-first)/duration);
+     sun.style.top=(18+82*p)+'%';
+     view.style.setProperty('--dusk',String(.07+.52*p));
+     if(p<1){frame=requestAnimationFrame(descend);return}
+     sky.hidden=true;cue.textContent='DRAW!';el.classList.add('hpDraw');
+     start=now();impact('glass');expiry=setTimeout(()=>finish(null),2000)
+    }
+    const shoot=()=>finish(start===null?-1:Math.max(1,Math.round(now()-start)));
+    el.onpointerdown=e=>{if(e.button===0&&e.isPrimary&&(view.contains(e.target)||button.contains(e.target))){e.preventDefault();shoot()}};
+    button.onclick=e=>{if(e.detail===0)shoot()};
+    frame=requestAnimationFrame(descend);
+   });
+   const points=elapsed===null||elapsed<0?0:Math.max(0,1000-elapsed);
+   score+=points;
+   const message=elapsed===null?T('시간 초과','Timeout'):elapsed<0?T('조기 발사','Early shot'):elapsed+' ms';
+   details.push(message);cue.textContent=message;el.classList.add('hpScored');
+   button.textContent='+'+points+T('점',' pts');await wait(900)
   }
   return {score,detail:details.map((x,i)=>(i+1)+': '+x).join(' · ')}
  }
