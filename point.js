@@ -78,9 +78,11 @@ function PointMatch(box){
   for(const h of hist.slice(0,8)){
    const portion=h.bid.map(x=>(x-1)/Math.max(1,sum(h.bid)-3));
    const available=Math.max(0,humanBank-3-Math.min(h.add*2,humanBank-3));
-   likely.push(portion.map(x=>1+Math.floor(x*available)));
+   const guess=portion.map(x=>1+Math.floor(x*available));
+   likely.push(guess);
+   if(hist.length>=3)likely.push(guess);
   }
-  for(let t=0;t<32;t++){
+  for(let t=0;t<44;t++){
    const a=[1,1,1],mix=t%4?stake:[1,1,1];
    for(let k=3;k<humanBank-(t%5===0?2:0);k++){
     const q=Math.random()*sum(mix);a[q<mix[0]?0:q<mix[0]+mix[1]?1:2]++;
@@ -102,7 +104,7 @@ function PointMatch(box){
     for(let k=0;k<3;k++)if(bet[k]>h[k]||(bet[k]===h[k]&&owner===self))mask|=1<<k;
     score+=utility[mask];
    }
-   score=score/likely.length+carry(budget-a-b-c)*3.5+Math.random()*.4;
+   score=score/likely.length+carry(budget-a-b-c)*3.5+Math.random()*.22;
    if(score>best){best=score;answer=bet}
   }
   return answer;

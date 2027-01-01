@@ -195,7 +195,7 @@ if(id===78){
  function paint(){head='R'+r+' / 14　★ '+who(lead);body=row(map(lanes,(a,i)=>'<div class="svlane">'+colors[i]+' <b>'+sum(a)+'/13</b><p>'+a.join(' · ')+'</p></div>'))+row(map(rank(),p=>'<small>'+who(p)+' −'+pts[p]+'</small>'))}
  paint();
  function cpu(p){let options=cards[p].flatMap(v=>chips[p].map(c=>[v,c]));if(!lv||lv===1&&random(2))return rand(options);
- return options.map(a=>[a,(a[1]===3?8:risk(a[1],a[0]))-a[0]+random(9)]).sort((a,b)=>a[1]-b[1])[0][0]}
+ return options.map(a=>[a,(a[1]===3?8:risk(a[1],a[0]))-a[0]+random(lv===2?7:9)]).sort((a,b)=>a[1]-b[1])[0][0]}
  let plays=await both(async()=>{let v=await input(t('바위 무게','Rock weight'),row(map(cards[self],i=>btn(i,i))));return [v,await input('+'+v+t(' · 칩 선택',' · Pick a chip'),row(map(chips[self],i=>btn(i,colors[i]))))]},()=>cpu(1));
  for(let i=2;i<7;i++)plays.push(cpu(i));
  plays.forEach(([v,c],p)=>{cards[p].splice(cards[p].indexOf(v),1);chips[p].splice(chips[p].indexOf(c),1)});
@@ -243,12 +243,12 @@ if([80,82,83].includes(id)){
  }
  function cpu(p,opts){
  if(!lv&&random(3)===0)return rand(opts);
- let memory=new Set(moves.slice(-[3,8,36][lv]).map(m=>m[1]));
+ let memory=new Set(moves.slice(-[3,8,42][lv]).map(m=>m[1]));
  function power(j,u){let score=0;
  for(let d of dirs){let n=1,ends=0;for(let e of [d,-d]){let k=j;while((k=neighbor(k,e))!=null&&owner(k)===u&&(!blind||memory.has(k)))n++;if(k!=null&&(!height(k)||blind&&!memory.has(k)))ends++}
  score+=n===(cup?3:5)||blind&&n>5?100000:Math.pow(8,n)*(ends+.25)}
  return score}
- let rated=opts.map(m=>{let [i,j,z]=m,block=power(j,1-p),v=power(j,p)+block*.9+random(30)-i*.001;
+ let rated=opts.map(m=>{let [i,j,z]=m,block=power(j,1-p),v=power(j,p)+block*(lv===2?.94:.9)+random(lv===2?22:30)-i*.001;
  if(!blind){apply(m,p);let lose=win(1-p),victory=win(p);v=lose&&(cup||!victory)?-1e7:victory?1e7:v+z*4+height(j)*30;if(lv&&cup&&v<1e7&&legal(1-p).some(x=>{apply(x,1-p);let loss=win(1-p)&&!win(p);undo(x,1-p);return loss}))v-=2e6;undo(m,p)}
  return [m,v]}).sort((a,b)=>b[1]-a[1]);return rated[0][0]}
  function board(reveal=false,src=null,targets=[]){
@@ -399,7 +399,7 @@ if(id===87){
  paint(p,phase+t('차 베팅',' · Bet'));let v=await turn(p,()=>input(t('내 차례','Your turn')+' · '+(diff?t('콜까지 ','To call ')+diff:t('최소 1칩','Minimum 1')),row(btn(-1,t('폴드','Fold'))+(!open?btn(0,t('콜','Call')+' '+diff,'primary'):'')+wager(roomLeft,diff))),()=>{
  let k=Math.floor(assess(pub,hands[p]).key/11),strength=lv?k+Math.random():Math.random()*3;
  if(strength<.5||diff>8&&strength<1.4)return -1;
- if(!open&&(strength<2.2||!roomLeft||Math.random()<.7))return 0;
+ if(!open&&(strength<2.2||!roomLeft||Math.random()<(lv===2?.63:.7)))return 0;
  return Math.min(roomLeft,Math.max(1,Math.floor(strength*2)))
  });
  log.push(who(p)+' · '+(v<0?t('폴드','Fold'):v===0?t('콜 ','Call ')+diff:t('베팅 ','Bet ')+(diff+v)));
@@ -416,7 +416,7 @@ if(id===87){
  },()=>{
  if(!lv)return random(7)*11+1+random(10);
  let pool=seq(40).map(i=>i%10+1);for(let v of pub.concat(hands[p]))pool.splice(pool.indexOf(v),1);
- let mine=assess(pub,hands[p]),freq={};for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++){let a=assess(pub,[pool[i],pool[j]]);if(!shots.includes(a.key)&&a.key!==mine.key)freq[a.key]=(freq[a.key]||0)+(a.value>mine.value?5:1)}
+ let mine=assess(pub,hands[p]),freq={};for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++){let a=assess(pub,[pool[i],pool[j]]);if(!shots.includes(a.key)&&a.key!==mine.key)freq[a.key]=(freq[a.key]||0)+(a.value>mine.value?(lv===2?6:5):1)}
  return Number(Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0]??-1)
  });
  shots.push(shot);log.push(who(p)+' ◎ '+label(shot))
@@ -498,7 +498,7 @@ for(let r=1;;r++){
  },()=>{
  let s=double?(side[p]===-1?(faces.includes(2)&&Math.min(...h[p])>h[o][0]&&Math.min(...h[p])>=7?2:+(h[p][1]>h[p][0])):side[p]):-1;
  let strength=ind?(11-h[o][0])/10:double?((s===2?Math.min(...h[p]):h[p][s])-Math.max(5,h[o][0])+5)/10:metal?h[p][0]*.5+h[p][1]*.15:phase===2?rank(h[p],pub)/54000:pub.includes(h[p][0])?.66:.35;
- if(lv===0)strength=Math.random();else strength+=Math.random()*(lv===1?.4:.2)-.1;
+ if(lv===0)strength=Math.random();else strength+=lv===1?Math.random()*.4-.1:(Math.random()-.5)*.14;
  let more=limit(s)-price;
  if((diff||double&&open)&&strength<.16+diff/(pot+diff)*.6&&side[o]!==2)return [s,-1];
  if(more&&(open||strength>.63&&raises<2&&Math.random()<.76))return [s,price+Math.min(more,metal?strength>.88?6:3:Math.max(1,Math.floor(strength*5)))];

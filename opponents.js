@@ -7,10 +7,10 @@ function opponent(mine){
  switch(g){
  case 25:return sampleCells(12,2);
  case 26:case 32:{
-  const v=j===4?botCash:Math.min(botCash,Math.max(0,Math.round(botCash/(5-j)*(tier(.5,.8,.95)+Math.random()*tier(1.5,.6,.45)))));
+  const v=j===4?botCash:Math.min(botCash,Math.max(0,Math.round(botCash/(5-j)*(tier(.5,.8,.93)+Math.random()*tier(1.5,.6,.40)))));
   botCash-=v;return v
  }
- case 28:case 36:{let v=Math.random()<tier(.08,.26,.48)?1:previousChoice;previousChoice=mine;return v}
+ case 28:case 36:{let v=Math.random()<tier(.08,.26,.52)?1:previousChoice;previousChoice=mine;return v}
  case 30:return j?difficulty===2?[22,57,82]:sampleCells(100,3):rnd(100);
  case 31:{let v=ammo?(Math.random()<tier(.25,.49,.64)?0:pick([1,2])):pick([1,2,2]);ammo+=v-1;return v}
  case 33:return j&&guesses.length&&difficulty?pick(guesses):String(100+rnd(900));
@@ -38,11 +38,11 @@ function opponent(mine){
 function cpuCard(hands){
  const options=A(16).map(n=>[n%4,Math.floor(n/4)]);
  const value=([a,b])=>Math.abs(30-sum(hands[1])+hands[1][a]-hands[0][b]);
- return Math.random()<tier(.15,.55,.95)?options.sort((a,b)=>value(a)-value(b))[0]:pick(options)
+ return Math.random()<tier(.15,.55,.98)?options.sort((a,b)=>value(a)-value(b))[0]:pick(options)
 }
 function cpuMove(p,walls,h,hunt){
  let opts=A(49).filter(x=>!walls.includes(x)&&dist(x,p[1],7)<=1);
- if(Math.random()<tier(.2,.55,.82))opts.sort((a,b)=>(!hunt||h===1?1:-1)*(dist(a,p[0],7)-dist(b,p[0],7)));
+ if(Math.random()<tier(.2,.55,.88))opts.sort((a,b)=>(!hunt||h===1?1:-1)*(dist(a,p[0],7)-dist(b,p[0],7)));
  else opts=[pick(opts)];
  return [opts[0],false,-1]
 }
@@ -50,7 +50,7 @@ function botTrail(){
  let x=50,y=50,tx=50,ty=50;
  return A(160).map(i=>{
   if(i%tier(24,15,10)===0){tx=8+rnd(84);ty=10+rnd(80)}
-  let speed=tier(2,3,5);
+  let speed=tier(2,3,5.3);
   x+=Math.max(-speed,Math.min(speed,tx-x));y+=Math.max(-speed,Math.min(speed,ty-y));return [x,y]
  })
 }
@@ -97,14 +97,14 @@ async function practiceSolo(){
   for(let i=0;i<5;i++){
    const opts=sampleCells(3,3),n=10+rnd(90);
    const guess=await choose(round()+txt('거짓 문장을 찾아요.'),opts.map(j=>[n+'은 '+(n%2?'홀수':'짝수')+'다',n+'에 3을 더하면 '+(n+4)+'다',n+'의 두 배는 '+(2*n)+'다'][j]));
-   a+=+(opts[guess]===1);b+=+(Math.random()<tier(.4,.7,.92));await next(title('거짓 문장 · '+(opts.indexOf(1)+1)+'번'))
+   a+=+(opts[guess]===1);b+=+(Math.random()<tier(.4,.7,.95));await next(title('거짓 문장 · '+(opts.indexOf(1)+1)+'번'))
   }
  }else{
   const list=shuffle(qs).slice(0,7);
   for(const opts of list){
    const crowd=A(11).map(()=>rnd(2)),major=+(sum(crowd)>5),answer=g===7?1-major:major;
    const x=await choose(round()+txt('모의 투표 11표 · '+(g===7?'소수':'다수')+' 의견을 예상해요.'),opts);
-   const y=Math.random()<tier(.34,.54,.74)?answer:1-answer;
+   const y=Math.random()<tier(.34,.54,.79)?answer:1-answer;
    a+=+(x===answer);b+=+(y===answer);
    await next(title(opts[0]+' '+(11-sum(crowd))+'표 · '+opts[1]+' '+sum(crowd)+'표')+txt('AI 선택 · '+opts[y]))
   }

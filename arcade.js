@@ -869,6 +869,7 @@ function end(message, sub = "", soloValue=null) {
 function finish(a, sub = "") {
   let w = a[0] == a[1] ? -1 : +(a[1] > a[0]);
   if(w===(room?me:0))recordVictory();
+  if(practiceAI())return end(w<0?"무승부":who(w)+" 승리!",score(a)+"\n"+sub);
   let stats = get("stats" + g, [0, 0, 0]);
   if (!room || !get("seen" + room, false)) {
     stats[w + 1]++;

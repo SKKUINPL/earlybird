@@ -217,6 +217,12 @@ function resultRanks(id,lobbyOnly=false){
  const root=document.createElement('section');
  root.className='endRanks';root.setAttribute('data-no-localize','');
  root.innerHTML='<div class="erHead">'+I('Trophy')+label+'<span>TOP 10</span></div><div class="erMine" role="status"></div><div class="erList"></div>';
+ if(mode==='ai'&&!isSolo(id)){
+  const note=document.createElement('div');
+  note.style.cssText='font-size:12px;line-height:1.5;padding:8px 12px;color:#bcd4df;word-break:keep-all';
+  note.textContent=practiceAI()?tr(levels[difficulty]+' 난이도는 연습 경기예요. 어려움에서 이긴 경기만 AI전 랭킹에 반영돼요.','This is a practice match. Only wins on Hard count toward the AI leaderboard.'):aiRankNotice();
+  root.querySelector('.erHead').after(note)
+ }
  const mine=root.querySelector('.erMine'),list=root.querySelector('.erList');
  mine.textContent=tr('순위 확인 중…','Loading ranks…');
  const pending=!lobbyOnly&&pendingResultRank?.game===id&&pendingResultRank.key===matchKey?pendingResultRank.promise:null;

@@ -125,7 +125,14 @@ const Upgrades=(()=>{
   const choices=[T('공격','Fire'),T('방어','Guard'),T('장전','Reload')];
   for(let r=1;r<=12;r++){
    let draw=i=>selection('<section class="upgrade gun">'+header('ROUND '+r+' / 12','행동 선택')+canyon(i,[],ammo,guards)+'<div class="upActions">'+choices.map((v,x)=>'<button data-command="'+x+'" '+((x===0&&!ammo[i]||x===1&&!guards[i])?'disabled':'')+'>'+duelIcon(x)+v+'</button>').join('')+'</div><p>'+T('상대가 장전할 때 공격하면 승리합니다. 방패는 총 3회 사용할 수 있습니다.','Fire while your opponent reloads to win. You have three shields.')+'</p></section>',15000,'2').then(Number);
-   let a=await pair(draw,()=>pick([2,...(ammo[1]?[0,0]:[]),...(guards[1]?[1]:[])]));
+   let a=await pair(draw,()=>{
+    if(difficulty===2){
+     if(!ammo[0])return ammo[1]&&(!guards[0]||Math.random()<.68)?0:2;
+     if(!ammo[1]&&guards[1]&&Math.random()<.64)return 1;
+     if(ammo[1]&&!guards[0]&&Math.random()<.52)return 0
+    }
+    return pick([2,...(ammo[1]?[0,0]:[]),...(guards[1]?[1]:[])])
+   });
    for(let i=0;i<2;i++){if(a[i]===0)ammo[i]--;if(a[i]===1)guards[i]--;if(a[i]===2)ammo[i]++}
    let w=a.includes(0)&&a.includes(2)?a.indexOf(0):-1;
    history.push(a);if(a.includes(0))bang();else impact(a.includes(1)?'lock':'card');
@@ -148,7 +155,7 @@ const Upgrades=(()=>{
   let s='';
   for(let j=0;j<40;j++){let i=j%2;
    if(room&&me!==i)ui('memory',header('상대의 기억력 확인 중',s.length+'자리')+'<div class="bombFace"><span class="lamp"></span>•••</div>');
-   let v=await exchange(i,async()=>{if(s&&await keypad(s)!==s)return null;return keypad('',true)},()=>j>4+difficulty*5&&Math.random()<.42?null:String(rnd(10)));
+   let v=await exchange(i,async()=>{if(s&&await keypad(s)!==s)return null;return keypad('',true)},()=>j>4+difficulty*5&&Math.random()<(difficulty===2?.36:.42)?null:String(rnd(10)));
    if(v===null)return result(winner(1-i),'정답 '+s);s+=v;impact('drop');
    ui('memory',header('기억하세요',s.length+'자리')+timeRail(Math.min(3200,1300+s.length*90))+'<div class="bombFace revealDigits">'+esc(s)+'</div>');await wait(Math.min(3200,1300+s.length*90))
   }
@@ -178,7 +185,7 @@ const Upgrades=(()=>{
       let p=pos[z];balls[z].animate([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-50%) translateY(24px)'},{transform:'translate(-50%,-50%)'}],ms)
     }}[pos[u],pos[w]]=[pos[w],pos[u]];await wait(ms+10)}
    let chosen=await new Promise(resolve=>{balls.forEach((b,i)=>b.onclick=()=>resolve(i));root().querySelector('header strong').textContent='원래 민트색 공을 선택하세요'});points+=+(chosen===k);impact(chosen===k?'glass':'poison');balls[k].classList.add('target');await wait(600)
-  }return points},()=>Math.min(5,Math.max(0,difficulty+1+rnd(3))));
+  }return points},()=>Math.min(5,Math.max(0,difficulty+1+rnd(3)+(difficulty===2&&Math.random()<.22?1:0))));
   return result(a,'5개 표적 추적')
  }
  let drumBuffer=null,drumLoad=null,drumVoices=[];
@@ -208,7 +215,7 @@ const Upgrades=(()=>{
    return new Promise(resolve=>{const tap=()=>{if(gen!==session||times.length>=5)return;times.push(now());drumStrike(scene,times.length);if(times.length===5){b.onpointerdown=null;b.onclick=null;b.disabled=true;resolve(times.slice(1).map((x,j)=>Math.round(x-times[j])))}};b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();tap()};b.onclick=e=>{if(e.detail===0)tap()}})
   }
   let original=await pair(()=>pattern(T('내 리듬 만들기','Create your rhythm')),()=>A(4).map(()=>300+rnd(650)));
-  let errors=await pair(async i=>{ui('rhythm',rhythmStage(T('상대 리듬 듣기','Listen to the opponent'),true));let scene=root();await wait(600);let count=0;for(let t of [0,...original[1-i]]){await wait(t);if(gen!==session)return 0;drumStrike(scene,++count)}await wait(500);let a=await pattern(T('같은 리듬으로 연주하세요','Play the same rhythm'));return sum(a.map((x,j)=>Math.abs(x-original[1-i][j])))},()=>150+rnd(800));
+  let errors=await pair(async i=>{ui('rhythm',rhythmStage(T('상대 리듬 듣기','Listen to the opponent'),true));let scene=root();await wait(600);let count=0;for(let t of [0,...original[1-i]]){await wait(t);if(gen!==session)return 0;drumStrike(scene,++count)}await wait(500);let a=await pattern(T('같은 리듬으로 연주하세요','Play the same rhythm'));return sum(a.map((x,j)=>Math.abs(x-original[1-i][j])))},()=>difficulty===2?145+rnd(710):150+rnd(800));
   return result(compare(errors,true),'총 박자 오차 '+errors.join(' / ')+'ms')
  }
  function board(n,render){return '<div class="upGrid" style="--n:'+n+'">'+A(n*n).map(i=>action(i,render(i))).join('')+'</div>'}
@@ -216,7 +223,13 @@ const Upgrades=(()=>{
   let owned=[[0],[35]];
   for(let j=0;j<70;j++){let i=j%2,valid=A(36).filter(x=>!owned.flat().includes(x)&&owned[i].some(y=>dist(x,y,6)===1));if(!valid.length){if(owned.flat().length===36||!A(36).some(x=>!owned.flat().includes(x)&&owned[1-i].some(y=>dist(x,y,6)===1)))break;continue}
    const draw=()=>'<section class="upgrade land">'+header(label(i)+' 차례',owned.map(x=>x.length).join(' : '))+board(6,k=>'<i class="landTile '+(owned[0].includes(k)?'side0':owned[1].includes(k)?'side1':valid.includes(k)?'available':'')+'">'+(valid.includes(k)?'+':'')+'</i>')+'</section>';
-   if(room&&me!==i)show(draw());let v=await exchange(i,async()=>{for(;;){let x=+await selection(draw());if(valid.includes(x))return x}},()=>pick(valid),false);owned[i].push(v);impact('drop')
+   if(room&&me!==i)show(draw());let v=await exchange(i,async()=>{for(;;){let x=+await selection(draw());if(valid.includes(x))return x}},() => {
+    if(difficulty!==2||Math.random()<.45)return pick(valid);
+    const free=A(36).filter(x=>!owned.flat().includes(x));
+    const rank=x=>free.filter(y=>dist(x,y,6)===1&&!owned[i].some(z=>dist(y,z,6)===1)).length+
+     Number(owned[1-i].some(y=>dist(x,y,6)===1))*2;
+    return valid.slice().sort((a,b)=>rank(b)-rank(a))[0]
+   },false);owned[i].push(v);impact('drop')
   }return result(owned.map(x=>x.length),'점령한 영역')
  }
  function path(s,w){let q=[s],seen=new Set(q);for(let x of q){if(x===35)return true;for(let i of A(36))if(dist(x,i,6)===1&&!w.includes(i)&&!seen.has(i)){seen.add(i);q.push(i)}}return false}
@@ -229,7 +242,13 @@ const Upgrades=(()=>{
    for(;p!==35&&turns<60;){let valid=A(36).filter(k=>dist(k,p,6)===1&&!walls.includes(k));if(room&&me!==attacker)show(view('공격자 이동 중',valid));
     p=await exchange(attacker,async()=>{for(;;){let k=+await selection(view('출구를 향해 이동하세요',valid));if(valid.includes(k))return k}},()=>{let q=[[p,-1]],seen=new Set([p]);for(let [x,first] of q){if(x===35)return first;for(let k of A(36))if(dist(x,k,6)===1&&!walls.includes(k)&&!seen.has(k)){seen.add(k);q.push([k,first<0?k:first])}}return valid[0]},false);turns++;impact('tap');if(p===35)break;
     let opts=options();if(!opts.length)continue;if(room&&me!==defender)show(view('방어자 장애물 설치 중'));
-    let move=await exchange(defender,async()=>{let shape=0;for(;;){let a=opts.filter(o=>o.shape===shape),v=await selection(view('장애물 설치 또는 패스',a.map(o=>o.k)).replace('</section>','<div class="upActions">'+action('p','기둥')+action('h','가로 버스')+action('v','세로 버스')+action('skip','패스','primary')+'</div></section>'));if(v==='skip')return null;if(['p','h','v'].includes(v)){shape=['p','h','v'].indexOf(v);continue}let o=a.find(o=>o.k===+v);if(o)return o}},()=>Math.random()<.65?pick(opts):null,false);
+    let move=await exchange(defender,async()=>{let shape=0;for(;;){let a=opts.filter(o=>o.shape===shape),v=await selection(view('장애물 설치 또는 패스',a.map(o=>o.k)).replace('</section>','<div class="upActions">'+action('p','기둥')+action('h','가로 버스')+action('v','세로 버스')+action('skip','패스','primary')+'</div></section>'));if(v==='skip')return null;if(['p','h','v'].includes(v)){shape=['p','h','v'].indexOf(v);continue}let o=a.find(o=>o.k===+v);if(o)return o}},() => {
+     if(difficulty===2&&Math.random()<.32){
+      const blocks=opts.filter(o=>o.cells.some(x=>dist(x,p,6)===1&&dist(x,35,6)<dist(p,35,6)));
+      if(blocks.length)return pick(blocks)
+     }
+     return Math.random()<.65?pick(opts):null
+    },false);
     if(move){walls.push(...move.cells);move.cells.forEach((c,j)=>obstacles.set(c,move.shape?(j?'▬':'🚌'):'▦'));stock[move.shape?1:0]--;impact('stone')}
    }steps[attacker]=p===35?turns:61;await next(title(label(attacker)+' · '+(p===35?turns+'번 이동해 탈출':'탈출 실패'))+txt(attacker===0?'공격과 방어 역할을 교대합니다.':'두 플레이어 기록을 비교합니다.'),attacker===0?'역할 교대':'결과')
   }return result(compare(steps,true),'이동 횟수 '+steps.join(' / '))
@@ -294,7 +313,7 @@ const Upgrades=(()=>{
   while(remaining>0){let delay=250+140*r,limit=remaining;
    const view=()=>header('남은 시간','PASS '+r)+'<div class="bombTimer"></div><div class="bombTable"><div>'+label(0)+'</div><div class="bombIcon '+(i?'right':'left')+'">💣</div><div>'+label(1)+'</div></div>'+action('pass','폭탄 넘기기','primary');
    if(!root()?.classList.contains('bomb'))ui('bomb',view());let el=root(),start=now();el.querySelector('header small').textContent='PASS '+r;el.querySelector('.bombIcon').className='bombIcon '+(i?'right':'left');el.querySelector('button').disabled=!!room&&me!==i||bot&&i===1;let ticker=setInterval(()=>{if(!el.isConnected){clearInterval(ticker);return}timeFill(el.querySelector('.bombTimer'),(limit-now()+start)/duration)},50);
-   let t=await exchange(i,()=>new Promise(resolve=>{let b=el.querySelector('button');b.disabled=true;let timer=setTimeout(()=>resolve(limit),limit);setTimeout(()=>{if(el.isConnected)b.disabled=false},delay);b.onclick=()=>{clearTimeout(timer);b.disabled=true;impact('drop');resolve(Math.min(limit,Math.max(delay,now()-start)))}}),async()=>{let t=Math.min(limit,delay+300+rnd(450));await wait(t);return t},false);
+   let t=await exchange(i,()=>new Promise(resolve=>{let b=el.querySelector('button');b.disabled=true;let timer=setTimeout(()=>resolve(limit),limit);setTimeout(()=>{if(el.isConnected)b.disabled=false},delay);b.onclick=()=>{clearTimeout(timer);b.disabled=true;impact('drop');resolve(Math.min(limit,Math.max(delay,now()-start)))}}),async()=>{let t=Math.min(limit,delay+(difficulty===2?280+rnd(410):300+rnd(450)));await wait(t);return t},false);
    clearInterval(ticker);remaining-=t;if(remaining>0){i=1-i;r++;impact('tap')}
   }impact('poison');return result(winner(1-i),'폭탄이 '+label(i)+' 손에서 터졌어요.')
  }
@@ -308,7 +327,7 @@ const Upgrades=(()=>{
   let handler=e=>{if(!e.repeat&&['KeyA','KeyL'].includes(e.code))hit(+(e.code==='KeyL'))};window.addEventListener('keydown',handler);
   let serial=gen,slot=0,busy=false;
   if(room){let tick=async()=>{if(busy||gen!==serial||!el.isConnected)return;busy=true;try{let rows=await api(room+'-tug','t'+me+'_'+slot++,pts[me]);let vals=rows.filter(r=>r[0].startsWith('t'+(1-me)+'_'));if(vals.length)pts[1-me]=Math.max(...vals.map(r=>r[1]));paint()}finally{busy=false}};let id=setInterval(tick,450);setTimeout(()=>clearInterval(id),duration+3500)}
-  while(Date.now()<startAt+duration){let left=startAt+duration-Date.now();timeFill(el.querySelector('.tugTime'),left/duration);if(bot&&Date.now()>=startAt&&Math.random()<.15+difficulty*.06){pts[1]++;paint()}await wait(45)}
+  while(Date.now()<startAt+duration){let left=startAt+duration-Date.now();timeFill(el.querySelector('.tugTime'),left/duration);if(bot&&Date.now()>=startAt&&Math.random()<.15+difficulty*.06+(difficulty===2?.018:0)){pts[1]++;paint()}await wait(45)}
   window.removeEventListener('keydown',handler);let final=room?await sync(pts[me],true):pts;return result(final,'클릭 줄다리기')
  }
  function huntStatus(i,role,r,pulse){

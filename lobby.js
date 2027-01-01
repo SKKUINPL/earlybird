@@ -1,21 +1,26 @@
 const levels=['쉬움','보통','어려움'];
-let difficulty=1,bot=false,matchKey='',botStep=0,botCash=100,ranked=false;
+let difficulty=2,bot=false,matchKey='',botStep=0,botCash=100,ranked=false;
 const ticket=()=>sessionStorage.getItem('hp-ticket');
+function aiRankNotice(){
+ return lang==='en'?'Only wins on Hard count toward the AI leaderboard. Easy and Normal are unranked.':'AI전 랭킹에는 어려움에서 이긴 경기만 집계돼요. 쉬움과 보통에서 거둔 승리는 포함되지 않아요.'
+}
+function practiceAI(){return bot&&!room&&!isSolo(g)&&difficulty!==2}
 async function ranking(mode,match){
- const r=await fetch(service+'/ranks',{method:'POST',body:JSON.stringify({mode,game:g,ticket:ticket(),match}),signal:AbortSignal.timeout(8500)});
+ const r=await fetch(service+'/ranks',{method:'POST',body:JSON.stringify({mode,game:g,ticket:ticket(),match,difficulty:mode==='ai'&&match?difficulty:undefined}),signal:AbortSignal.timeout(8500)});
  const v=await r.json();
  if(v.expired){clearMember()}
  if(!r.ok)throw Error();
  return v
 }
 function recordVictory(){
- if(isSolo(g)||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
+ if(practiceAI()||isSolo(g)||ranked||!ticket()||sessionStorage.getItem("hp-needs-nick")||(!room&&!bot))return;
  ranked=true;
  trackResultRank(ranking(room?'friend':'ai',room||matchKey))
 }
 function lobby(i,join){
  bot=false;ranked=false;
  if(isSolo(i))return soloLobby(i,panel());
+ difficulty=2;
  const box=panel(),single=false,puzzle=i===60||i===64;
  const desc=i>=58?Arena.rules[i-58]:rules[i];
  box.className='panel lobby';
@@ -24,9 +29,15 @@ function lobby(i,join){
  <div class="options"></div></div>`;
  const board=document.createElement('section');board.className='ladder';
  board.innerHTML=`<div class="rankTop"><h3>${I('Trophy')} 승리 랭킹</h3><div><button data-rank="ai">AI전</button>${single?'':'<button data-rank="friend">친구전</button>'}</div></div><div class="rankBody"></div><div class="rankFoot"></div>`;
+ const notice=document.createElement('p');
+ notice.setAttribute('data-no-localize','');
+ notice.style.cssText='font-size:13px;line-height:1.55;color:#afc6d3;margin:8px 0 12px;text-align:left;word-break:keep-all';
+ notice.textContent=aiRankNotice();
+ board.querySelector('.rankBody').before(notice);
  box.after(board);
  let serial=0;
  async function list(mode){
+  notice.hidden=mode!=='ai';
   const id=++serial,body=board.querySelector('.rankBody'),foot=board.querySelector('.rankFoot');
   board.querySelectorAll('[data-rank]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rank===mode));
   body.textContent='순위를 불러오고 있어요.';

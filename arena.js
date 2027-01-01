@@ -91,7 +91,7 @@ if(dest===null){if(reach(pos[0],2,pos[1]).includes(i))dest=i;return}
 if(!free(dest).includes(i))return;
 walls.set(key(dest,i),0);pos[0]=dest;dest=null;if(live){exchange([pos[0],i],reply,false,check);return}if(check())return;
 let best=-Infinity,move;for(let a of reach(pos[1],2,pos[0]))for(let b of free(a)){
-let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*tier(18,3,.25):100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(difficulty===0)s=Math.random();if(s>best){best=s;move=[a,edge]}}
+let edge=key(a,b);walls.set(edge,1);let zone=area(a),s=zone.includes(pos[0])?reach(a,2,pos[0]).length-reach(pos[0],2,a).length+Math.random()*tier(18,3,.18):100*(score(zone)-score(area(pos[0])));walls.delete(edge);if(difficulty===0)s=Math.random();if(s>best){best=s;move=[a,edge]}}
 if(move){pos[1]=move[0];walls.set(move[1],1)}check()};
 render=()=>line('● '+playerLabel(),'벽 '+walls.size,botLabel()+' ○')+board(36,i=>{let v=pos[0]===i?'●':pos[1]===i?'○':stars.includes(i)?'★':'',css='';for(let [j,side] of [[i+1,'right'],[i+n,'bottom']])if(walls.has(key(i,j)))css+='border-'+side+':5px solid '+(walls.get(key(i,j))?'#76c7ff':'#ff9363')+';';return [v,(dest===i?'spot':(dest===null?reach(pos[0],2,pos[1]):free(dest)).includes(i)?'hint':'')+(pos[0]===i?' mine':pos[1]===i?' foe':''),css]},'isles')+(done?'':dest===null?note('주황색 말의 이동 칸을 선택하세요 · ★ 2점'):line('벽을 세울 이웃 칸 선택',button('취소','back')))
 }
@@ -124,7 +124,7 @@ p.push(i)
 }}
 if(old!==JSON.stringify(paths)){history.push(old);mark='';impact('pick',0,paths.flat().length%5)}
 if(paths.flat().length===n*n&&(k===6||paths.every(complete))){if(live){drag=false;race();return}if(bot){
- const secs=(Date.now()-started)/1000,goal=tier(3,1.65,.85)*n*n;
+ const secs=(Date.now()-started)/1000,goal=tier(3,1.65,.80)*n*n;
  end((secs<goal?'승리!':botLabel()+' 승리')+' · '+playerLabel()+' '+secs.toFixed(1)+'초 / '+botLabel()+' '+goal.toFixed(1)+'초')
 }else end('스테이지 '+level+' 완성!');save(stageKey,level+1)}
 }
@@ -135,7 +135,7 @@ function track(e,start){if(done||busy)return;let el=document.elementFromPoint(e.
 box.onpointerdown=e=>{if(!busy&&!done&&e.target.closest('.tiles button')){drag=true;box.setPointerCapture(e.pointerId);track(e,true)}};
 box.onpointermove=e=>{if(drag)track(e,false)};box.onpointerup=box.onpointercancel=()=>drag=false;
 const ink=['#69eddb','#ff9a67','#bb99ff','#ffe16b','#f88053','#80baff'];
-render=()=>line('STAGE '+level,bot?botLabel()+' '+(tier(3,1.65,.85)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
+render=()=>line('STAGE '+level,bot?botLabel()+' '+(tier(3,1.65,.80)*n*n).toFixed(1)+'초':n+' × '+n,paths.flat().length+' / '+n*n)+board(n*n,i=>{
 let j=paths.findIndex(p=>p.includes(i)),t=k===2?ends(i):clues.indexOf(i),p=paths[j]||[],idx=p.indexOf(i),col=ink[k===6?0:j<0?t:j];
 let dirs=j<0?'':join([p[idx-1],p[idx+1]].filter(v=>v!==undefined),v=>'<i class="d'+(v===i-1?'l':v===i+1?'r':v<i?'u':'b')+'"></i>');
 return [dirs+(t>=0?'<b>'+(k===2?'◆●▲★✚■'[t]:t+1)+'</b>':p.at(-1)===i?'<i class="end"></i>':''),j>=0?'traced':'','--ink:'+(col||'#fff')]},'paths')+note(mark||(k===2?'같은 기호를 잇고 모든 칸을 채우세요':'1부터 숫자 순서대로 모든 칸을 지나세요'))+(live&&done?'':done?button('다음 퍼즐 →','next','go'):line(button('되돌리기','undo'),button('첫 길 보기','hint'),button('비우기','clear')))
@@ -168,7 +168,7 @@ act=v=>{if(typeof v==='string'){source=-Number(v.slice(1))-1;return}
 if(boardState[v]>0){source=source===v?null:v;return}
 let m=moves(boardState,1).find(([i,j])=>i===source&&j===v);if(!m)return;source=null;if(live){exchange(m,reply,false,()=>place(m,1));return}if(place(m,1))return;
 let best=-Infinity,ai;for(let a of moves(boardState,-1)){let b=boardState.slice(),score=Math.random()*tier(20,3,1)+[0,100,4,3,2,6][Math.abs(b[a[1]])];if(apply(b,a,-1,false))score+=1000;
-if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(difficulty===0&&Math.random()<.55)score=Math.random()*28;if(difficulty===2)score-=moves(b,1).reduce((mx,[,j])=>Math.max(mx,Math.abs(b[j])),0);if(score>best){best=score;ai=a}}
+if(moves(b,1).some(([,j])=>b[j]===-1))score-=200;if(b[a[1]]===-1&&a[1]>=9)score+=20;if(difficulty===0&&Math.random()<.55)score=Math.random()*28;if(difficulty===2)score-=moves(b,1).reduce((mx,[,j])=>Math.max(mx,[0,100,4,3,2,6][Math.abs(b[j])]),0);if(score>best){best=score;ai=a}}
 busy=true;
 setTimeout(()=>{
  if(gen!==serial||!box.isConnected||done)return;
@@ -204,7 +204,7 @@ function deal(){spent=false;
  if(hit){limit=13+Math.floor(Math.random()*7);deck=seq(24).map(i=>i%6+1);hands=[[pop(deck),pop(deck)],[pop(deck),pop(deck)]]}else if(difficulty===1)cpu=pop(enemy);else{
  const wantHigh=(round%3!==0)===(difficulty===2);
  const sorted=[...enemy].sort((a,b)=>wantHigh?b-a:a-b);
- cpu=sorted[Math.floor(Math.random()*Math.min(3,enemy.length))];enemy.splice(enemy.indexOf(cpu),1)
+ cpu=sorted[Math.floor(Math.random()*Math.min(difficulty===2?2:3,enemy.length))];enemy.splice(enemy.indexOf(cpu),1)
 }}
 deal();
 function finish(d,gain){if(d)points[d>0?0:1]+=gain;spent=true;if(round===(hit?5:9))end(points[0]===points[1]?'무승부':points[0]>points[1]?'승리!':botLabel()+' 승리')}
